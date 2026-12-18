@@ -8,15 +8,7 @@ CM_CURS     equ 0x80
 CM_STAT     equ 0x01
 CM_TILDE    equ 0x81
 
-redraw:
-        push af
-        push bc
-        push de
-        push hl
-        call ensure_visible
-        call x_vis_prep
-        call render_text
-        call render_status
+redraw: jp x_redraw              ; (aux: the windows)
 redraw_abort:
         pop hl
         pop de
@@ -42,12 +34,14 @@ ensure_visible:
         ld hl,(cur_line)        ; cursor above the screen
         ld (top_line),hl
         jr .vok
-.below: ld de,TROWS
+.below: ld a,(wrows)
+        ld e,a
+        ld d,0
         or a
         sbc hl,de
         jr c,.vok
         ld hl,(cur_line)        ; below: cursor on the last row
-        ld de,TROWS-1
+        call wr1
         or a
         sbc hl,de
         ld (top_line),hl
@@ -147,6 +141,8 @@ render_text:
         ld (r_eof),a
 .row:   call render_row
         ld a,(rrow)
+        ld hl,wy
+        add a,(hl)              ; the window's first row
         call blit_row
         ld hl,(rline)
         inc hl
@@ -154,8 +150,12 @@ render_text:
         ld a,(rrow)
         inc a
         ld (rrow),a
-        cp TROWS
+        ld hl,wrows
+        cp (hl)
         ret z
+        ld a,(no_abort)
+        or a
+        jr nz,.row
         call key_ready          ; a key is waiting: draw the rest later
         jr z,.row
         pop hl                  ; return from redraw at once
@@ -246,6 +246,9 @@ render_row:
         jr z,.eof
         xor a
         ld (r_gap),a
+        ld a,(r_nocur)          ; (the other window: no cursor)
+        or a
+        jr nz,.nocur
         ld a,ixl
         or a
         jr z,.nocur
@@ -513,7 +516,10 @@ render_status:
 .mode:  call x_stat_hl            ; mode / visual / recording / version
         ld de,linebuf
         call copy_z
-.ruler: ; file name, [+], line,col at column 46
+.ruler: ld a,(no_ruler)         ; 2 windows: they have their own
+        or a
+        jr nz,.blit
+.ruler2: ; file name, [+], line,col at column 46
         ld de,linebuf+46
         ld hl,fname+1
         ld a,(fname)
@@ -545,7 +551,7 @@ render_status:
         inc de
         call cursor_col1
         call fmt_dec
-.blit:  ld a,TROWS
+.blit:  ld a,(wst)
         jp blit_row
 
 ; status line, left part (no message): HL = text
@@ -669,6 +675,8 @@ fmt_num5:
 
 ; mark the whole screen for a redraw
 force_redraw:
+        ld hl,o_force
+        ld (hl),1
         ld hl,shadow
         ld de,shadow+1
         ld bc,SROWS*SHW-1
@@ -690,6 +698,19 @@ row_addr:
         ld l,a
         ret
 
+; DE = rows of the window - 1 / - 2 / half
+wr1:    ld a,(wrows)
+        dec a
+        jr wrd
+wr2:    ld a,(wrows)
+        sub 2
+        jr wrd
+wrh:    ld a,(wrows)
+        srl a
+wrd:    ld e,a
+        ld d,0
+        ret
+
 ; fill rowtab with the initial row addresses
 init_rowtab:
         ld hl,(vbase)
@@ -708,7 +729,12 @@ init_rowtab:
 ; (EXOS moves the line pointers, no copying) when the step is small
 scroll_page:
         ld hl,(top_line)
-        ld de,(disp_top)
+        ld a,(win_n)
+        dec a
+        jr z,.one
+        ld (disp_top),hl        ; 2 windows: no page scrolling
+        ret
+.one:   ld de,(disp_top)
         ld (disp_top),hl
         or a
         sbc hl,de

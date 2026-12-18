@@ -33,7 +33,7 @@ YANK_E      equ 0xFFF0
 UNDO1       equ 0x0C00      ; undo log of a 1 / 2 segment buffer
 UNDO2       equ 0x1800
 POOLMAX     equ 128
-NBUF        equ 32
+NBUF        equ 64
 
 ; ---- key codes (EXOS keyboard) ---------------------------------------
 K_UP        equ 0xB0

@@ -4,6 +4,7 @@
         INCLUDE "x_cmds.asm"
         INCLUDE "x_ex.asm"
         INCLUDE "x_buf.asm"
+        INCLUDE "x_win.asm"
         INCLUDE "x_vars3.asm"
 ; messages
 m_rec:      db 'recording',0
@@ -21,4 +22,7 @@ m_e89:      db 'E89: No write since last change for this buffer (add ! to overri
 m_e162:     db 'E162: No write since last change for buffer ',0
 m_e141:     db 'E141: No file name for a buffer',0
 m_line:     db 'line ',0
+m_e36:      db 'E36: Not enough room (2 windows at most)',0
+m_e444:     db 'E444: Cannot close last window',0
 m_presskey: db 'Press a key to continue',0
+m_more:     db '-- More --',0

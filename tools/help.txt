@@ -1,4 +1,4 @@
- EPVI 1.1 - vim-like editor for the Enterprise 128      (key: next page, ESC)
+ EPVI 1.2 - vim-like editor for the Enterprise 128      (key: next page, ESC)
 
  MOVE   h j k l / arrows   w b e W B E ge  words   0 ^ $ g_ |  in the line
         gg G  5G or :5   H M L   f F t T <ch> ; ,   { } paragraph  % bracket
@@ -24,7 +24,7 @@
 
  :help  page 1/2                                                        EPVI
 ----
- EPVI 1.1 - command line                                (key: next page, ESC)
+ EPVI 1.2 - command line                                (key: next page, ESC)
 
  RANGES  :5  :1,10  :.,$  :%  :'a,'b  :.,+3  :$-2   (visual mode: selection)
 
@@ -34,18 +34,18 @@
          :g/pat/cmd  :g!/pat/cmd  :v/pat/cmd   e.g. :g/TODO/d  :v/x/s/a/b/
          @:  repeat the last command line
 
- FILES   :w  :w name  :sav name  :up  :e name  :e!  :r name  :new  :f name
-         :wq  :x  ZZ  :q  :q!  ZQ     Ctrl-G info   Ctrl-L redraw
-
+ FILES   :w  :w name  :sav name  :up  :e name  :e!  :r name  :f name
+         :wq  :x  ZZ  :q  :q!  ZQ   :wa  :qa  :wqa   Ctrl-G info  Ctrl-L redraw
+ BUFFERS :e name opens a new buffer   :ls  list   :b N  :b name  :bn  :bp
+         :b#  :e #  the other one   :enew  empty   :bd[!] [N]  delete
+ WINDOWS :sp [name]  :new  split the screen   Ctrl-W w j k  go to the other
+         :close  Ctrl-W c    :only  Ctrl-W o    :q  closes the window
  SET     :set nu nonu  ic noic (ignore case)  scs noscs (smart case)
          :set ai noai (autoindent)   several at once: :set nu ic
-
  OTHER   :u  :red    count before commands: 3j 5x 2dd 4p 3.
-         one register (yank/delete); "x before a command is ignored
+         one register (yank/delete, 14 KB); "x before a command is ignored
 
- Up to 32 KB of text.  CR LF is kept.  Names without a device use
- the default device (disk/SD); in the emulator write FILE:name.
-
-
+ A buffer holds up to 25 KB (more memory = more buffers).  CR LF is kept.
+ Names without a device: default device; in the emulator write FILE:name.
 
  :help  page 2/2                                                        EPVI

@@ -151,7 +151,13 @@ ex_tab:
         db 'help',0 : dw ex_help
         db 'f',0 : dw ex_file
         db 'file',0 : dw ex_file
-        db 'new',0 : dw x_enew
+        db 'new',0 : dw x_wnew
+        db 'sp',0 : dw x_split
+        db 'split',0 : dw x_split
+        db 'clo',0 : dw x_close
+        db 'close',0 : dw x_close
+        db 'on',0 : dw x_only
+        db 'only',0 : dw x_only
         db 'enew',0 : dw x_enew
         db 'ls',0 : dw x_ls
         db 'buffers',0 : dw x_ls

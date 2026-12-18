@@ -275,7 +275,7 @@ m_M:
 ; HL = last line on the screen
 screen_bottom:
         ld hl,(top_line)
-        ld de,TROWS-1
+        call wr1
         add hl,de
 clamp_bottom:
         ld de,(tot_lf)

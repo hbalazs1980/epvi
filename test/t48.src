@@ -1,0 +1,25 @@
+B
+T :e file:hello.c{ENTER}
+wait 40
+T :sp file:words.txt{ENTER}
+wait 80
+S sp
+T {C-w}jG
+wait 60
+S wj
+T {C-w}kdd
+wait 60
+S dd
+T :q{ENTER}
+wait 60
+S q
+T :sp{ENTER}
+wait 80
+T Onew line{ESC}
+wait 80
+S same
+T :only{ENTER}
+wait 60
+S only
+T :w file:o.txt{ENTER}
+wait 40

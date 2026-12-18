@@ -1,0 +1,12 @@
+B
+T :e file:big.txt{ENTER}
+wait 80
+T :e file:b18.txt{ENTER}
+wait 150
+S a
+T :e file:long.txt{ENTER}
+wait 60
+S b
+T :ls{ENTER}
+wait 60
+S c

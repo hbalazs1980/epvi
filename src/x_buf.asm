@@ -517,13 +517,19 @@ x_enew: call cur_empty
 
 ; ---------------------------------------------------------------------
 ; quitting.  :q :q! :qa :qa! :wq :x :wqa :xa
-x_quit: ld a,(ex_bang)
+x_quit: ld a,(win_n)            ; 2 windows: this one closes
+        dec a
+        jp nz,win_close
+        ld a,(ex_bang)
         or a
         jp nz,quit_editor
         ld a,(modified)
         or a
         jp nz,not_saved
-x_qchk: call others_saved
+x_qchk: ld a,(win_n)
+        dec a
+        jp nz,win_close
+        call others_saved
         ret nz
         jp quit_editor
 x_qa:   ld a,(ex_bang)
@@ -696,6 +702,8 @@ x_bd:   ld a,(cur_buf)
         call buf_switch
         pop bc
 .other: ld a,(bd_slot)
+        call win_fixbuf
+        ld a,(bd_slot)
         call buf_free
         jp force_redraw
 .last:  ; the only buffer: it becomes empty
@@ -788,6 +796,8 @@ x_ls:   xor a
         pop af
         inc a
         ld (hrow),a
+        cp TROWS
+        call nc,ls_more         ; the screen is full
 .nx:    pop bc
         inc b
         ld a,b
@@ -813,6 +823,19 @@ x_ls:   xor a
         call blit_row
         call wait_key
         jp force_redraw
+ls_more:
+        call blank_lb
+        ld hl,m_more
+        ld de,linebuf
+        call copy_z
+        ld a,CM_STAT
+        ld (row_mask),a
+        ld a,TROWS
+        call blit_row
+        call wait_key
+        xor a
+        ld (hrow),a
+        ret
 blank_lb:
         ld hl,linebuf
         ld de,linebuf+1
@@ -831,11 +854,14 @@ ls_row: push bc
         ld a,b
         ld (bd_slot),a
         ld de,linebuf+1
-        ld l,b
+        cp 9
+        jr nc,.w2
+        inc de                  ; right aligned
+.w2:    ld l,b
         inc l
         ld h,0
         call fmt_dec
-        inc de
+        ld de,linebuf+4
         ld a,(cur_buf)
         cp b
         ld a,'%'

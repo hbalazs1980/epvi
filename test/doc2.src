@@ -17,3 +17,22 @@ T {ESC}qa
 wait 20
 S rec
 T q
+wait 20
+T :set nonu{ENTER}:e file:words.txt{ENTER}
+wait 40
+T :e file:long.txt{ENTER}
+wait 40
+T :b1{ENTER}
+wait 40
+T :ls{ENTER}
+wait 80
+S ls
+T {ESC}
+wait 40
+T :b2{ENTER}
+wait 40
+T :sp file:words.txt{ENTER}
+wait 100
+T jwcwBETA{ESC}
+wait 60
+S split

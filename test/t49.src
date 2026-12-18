@@ -1,0 +1,23 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T :new{ENTER}
+wait 80
+T ione{ESC}
+wait 30
+S new
+T {C-w}wdd{C-w}o
+wait 60
+S only
+T :sp file:long.txt{ENTER}
+wait 80
+T {C-w}c
+wait 60
+S close
+T :b2{ENTER}
+wait 40
+T :w file:o.txt{ENTER}
+wait 40
+T :ls{ENTER}
+wait 60
+S ls

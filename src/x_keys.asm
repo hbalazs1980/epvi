@@ -3,12 +3,14 @@
 ;  (runs in page 3; page 3 is the aux segment outside blit_row)
 ; =====================================================================
 RPD     equ 4                   ; replay stack depth
-NMARK   equ 32
+NMARK   equ 34
 MK_Q    equ 26                  ; '' (previous context)
 MK_LT   equ 27                  ; '<
 MK_GT   equ 28                  ; '>
 MK_DOT  equ 29                  ; '.  last change
 MK_INS  equ 30                  ; '^  where insert mode was left
+MK_W0   equ 32                  ; the windows' cursors
+MK_W1   equ 33
 
 ; get_key: replayed keys first, then the keyboard; every key is recorded
 x_get_key:

@@ -21,6 +21,7 @@ more_tab:
         db 'z' : dw x_z
         db '"' : dw x_reg
         db 0x1E : dw x_alt
+        db 0x17 : dw x_ctlw
         db 0
 
 ; motions that do_motion does not know (A = key).  CF = none
@@ -421,12 +422,18 @@ x_z:    call get_key
         jr z,.t
         cp K_ENTER
         jr z,.tn
-        ld b,TROWS/2
+        push af
+        call wrh
+        ld b,e
+        pop af
         cp 'z'
         jr z,.t
         cp '.'
         jr z,.tn
-        ld b,TROWS-1
+        push af
+        call wr1
+        ld b,e
+        pop af
         cp 'b'
         jr z,.t
         cp '-'

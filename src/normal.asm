@@ -829,37 +829,37 @@ c_info:
 ; scrolling
 c_pgdn:
         ld hl,(top_line)
-        ld de,TROWS-2
+        call wr2
         add hl,de
         call clamp_bottom
         ld (top_line),hl
         jp scr_to
 c_pgup:
         ld hl,(top_line)
-        ld de,TROWS-2
+        call wr2
         or a
         sbc hl,de
         jr nc,.ok
         ld hl,0
 .ok:    ld (top_line),hl
-        ld de,TROWS-1
+        call wr1
         add hl,de
         call clamp_bottom
         jr scr_to
 c_halfdn:
-        ld de,TROWS/2
+        call wrh
         ld hl,(top_line)
         add hl,de
         call clamp_bottom
         ld (top_line),hl
         ld hl,(cur_line)
-        ld de,TROWS/2
+        call wrh
         add hl,de
         call clamp_bottom
         jr scr_to
 c_halfup:
         ld hl,(top_line)
-        ld de,TROWS/2
+        call wrh
         or a
         sbc hl,de
         jr nc,.ok
@@ -894,14 +894,14 @@ c_scr_up:                       ; Ctrl-Y: the text down by one line
         ret z
         dec hl
         ld (top_line),hl
-        ld de,TROWS-1
+        call wr1
         add hl,de
         ld de,(cur_line)
         or a
         sbc hl,de
         ret nc
         ld hl,(top_line)
-        ld de,TROWS-1
+        call wr1
         add hl,de
 ; HL = line: cursor there at want_col
 scr_to:
