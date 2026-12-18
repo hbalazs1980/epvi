@@ -541,6 +541,10 @@ x_ins_ctrl:
         jr z,i_cd
         cp 0x12
         jr z,i_cr
+        cp 0x0E
+        jp z,x_cnext
+        cp 0x10
+        jp z,x_cprev
         ret
 i_cw:   call at_bol             ; Ctrl-W: the word before the cursor
         jp z,del_back

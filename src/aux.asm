@@ -7,6 +7,7 @@
         INCLUDE "x_win.asm"
         INCLUDE "x_regs.asm"
         INCLUDE "x_rx.asm"
+        INCLUDE "x_comp.asm"
         INCLUDE "x_vars3.asm"
 ; messages
 m_rec:      db 'recording',0
@@ -28,3 +29,4 @@ m_e36:      db 'E36: Not enough room (2 windows at most)',0
 m_e444:     db 'E444: Cannot close last window',0
 m_presskey: db 'Press a key to continue',0
 m_more:     db '-- More --',0
+m_orig:     db 'Back at original',0

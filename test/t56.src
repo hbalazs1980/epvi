@@ -1,0 +1,8 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T Goep{C-n} th{C-p}{C-p} ka{C-n}{C-n}{C-n} zz{C-n}{ESC}
+wait 30
+T :w file:o.txt{ENTER}
+wait 40
+S end

@@ -56,3 +56,16 @@ rx_pe:      dw 0
 rx_end:     dw 0
 rx_max:     dw 0
 rx_neg:     db 0
+cp_on:      db 0
+cp_dir:     db 0
+cp_n:       db 0            ; characters inserted by the last press
+cp_ln:      db 0
+cp_cn:      db 0
+cp_plen:    db 0
+cp_start:   dw 0
+cp_pos:     dw 0
+cp_end:     dw 0
+cp_len:     dw 0
+cp_pre:     ds 32
+cp_cand:    ds 40
+cp_last:    ds 40
