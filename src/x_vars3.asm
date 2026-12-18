@@ -2,7 +2,7 @@
 g_pat:      ds 64
 g_cbuf:     ds COLS+2
 sub_pat:    ds 64
-sub_m:      ds 64
+sub_m:      ds 128
 last_ex:    ds COLS+2
 pool_n:     db 0            ; free segments we own
 pool:       ds POOLMAX
@@ -50,3 +50,9 @@ yk_dst:     dw 0
 yk_src:     dw 0
 rl_i:       db 0
 rl_key:     db 0
+m_len:      dw 0            ; length of the last match
+sub_ml:     db 0
+rx_pe:      dw 0
+rx_end:     dw 0
+rx_max:     dw 0
+rx_neg:     db 0

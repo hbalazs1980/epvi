@@ -868,20 +868,33 @@ subst_again:
         call goto_line
 .line:  call pk
         call line_start
-.scan:  call at_eol
-        jr z,.nextl
-        call match_cursor
-        jr nz,.adv
+.scan:  call match_cursor        ; (also at the line end: $)
+        jr z,.rep
+        call at_eol
+        jp z,.nextl
+        jp .adv
+.rep:
         ; replace: remember the matched text (for &), delete it
+        ld bc,(m_len)
+        push bc
+        ld a,b
+        or a
+        jr nz,.big
+        ld a,c
+        cp 128
+        jr c,.cp
+.big:   ld bc,127
+.cp:    ld a,c
+        ld (sub_ml),a
         ld hl,(ge)
         ld de,sub_m
-        ld a,(pat_len)
-        ld c,a
-        ld b,0
-        push bc
+        or a
+        jr z,.cp0
         ldir
-        pop bc
-        call del_n
+.cp0:   pop bc
+        ld a,b
+        or c
+        call nz,del_n
         ld hl,sub_rep
         ld a,(rep_len)
         ld b,a
@@ -901,13 +914,15 @@ subst_again:
         push hl
         push bc
         ld hl,sub_m
-        ld a,(pat_len)
+        ld a,(sub_ml)
+        or a
+        jr z,.am0
         ld b,a
 .am:    ld a,(hl)
         call ins_char
         inc hl
         djnz .am
-        pop bc
+.am0:   pop bc
         pop hl
         jr .nx
 .one:   call ins_char
@@ -921,10 +936,17 @@ subst_again:
         ld (sub_last),hl
         ld a,(sub_g)
         or a
-        jr nz,.scan
-        jr .nextl
+        jr z,.nextl
+        ld hl,(m_len)           ; an empty match: step over a character
+        ld a,h
+        or l
+        jp nz,.scan
+        call at_eol
+        jr z,.nextl
+        call right1
+        jp .scan
 .adv:   call right1
-        jr .scan
+        jp .scan
 .nextl: ld hl,(cur_line)
         ld de,(sub_end)
         or a
@@ -1048,6 +1070,13 @@ match_cursor:
         ld (s_p),hl
 ; Z = search_pat at logical position s_p
 match_at:
+        ld a,(s_word)
+        or a
+        jp z,rx_at              ; / ? :s :g : regular expression
+        ld a,(pat_len)
+        ld (m_len),a
+        xor a
+        ld (m_len+1),a
         ld a,(s_word)
         or a
         jr z,.go

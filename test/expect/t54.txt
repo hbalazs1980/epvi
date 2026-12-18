@@ -1,0 +1,5 @@
+foo Q Q
+xNy N!
+ndented line
+aaa Xbb
+-he end

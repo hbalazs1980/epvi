@@ -1,0 +1,22 @@
+B
+T :e file:rx.txt{ENTER}
+wait 40
+T :g/\d/s/$/!/{ENTER}
+wait 20
+T :1s/ba./Q/g{ENTER}
+wait 20
+T :2s/\d\+/N/g{ENTER}
+wait 20
+T :3s/^\s*//{ENTER}
+wait 20
+T :4s/a*b/X/{ENTER}
+wait 20
+T :5s/\<END\>$/end/{ENTER}
+wait 20
+T :5s/[^a-z ]/-/g{ENTER}
+wait 20
+T gg/i.d{ENTER}x
+wait 20
+T :w file:o.txt{ENTER}
+wait 40
+S end
