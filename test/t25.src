@@ -1,0 +1,15 @@
+B
+wait 20
+S welcome
+T :help{ENTER}
+wait 60
+S help
+T x
+T :e file:hello.c{ENTER}
+wait 40
+T :set nu{ENTER}6Gwcwwhile{ESC}
+wait 40
+S edit
+T :%s/i/j/g
+wait 20
+S cmd

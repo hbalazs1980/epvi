@@ -171,7 +171,7 @@ do_operator:
         ld a,(op_key)
         cp b
         ld a,b
-        jr z,op_lines
+        jp z,op_lines
         ; count = op_count * count (stays 0 when neither was given)
         push af
         ld hl,(count)
@@ -197,13 +197,40 @@ do_operator:
         cp 'W'
         jr nz,.mot
 .cw:    ld b,a
+        ld c,0
+        cp 'W'
+        jr nz,.cw1
+        inc c
+.cw1:   ld a,c
+        ld (bigword),a
         call cur_class
         or a
-        ld a,b
-        jr z,.mot
+        jr z,.cw_m
         cp 3
+        jr z,.cw_m
+        push af                 ; class under the cursor
+        call cur_pos
+        inc hl
+        call char_at
+        jr c,.cw_end
+        call char_class
+        pop de
+        cp d
+        jr z,.cw_e
+        jr .cw_last
+.cw_end: pop af
+.cw_last:                       ; on the last char of a word: it counts as one
+        call count1
+        dec hl
+        ld (count),hl
+        ld a,h
+        or l
+        ld a,'l'
         jr z,.mot
+.cw_e:  ld a,b
         add a,'e'-'w'           ; w -> e, W -> E
+        jr .mot
+.cw_m:  ld a,b
 .mot:   ld b,a
         ld a,1
         ld (op_mode),a

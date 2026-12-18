@@ -916,8 +916,10 @@ ex_help:
         inc a
         cp SROWS
         jr nz,.row
+        call poll_keys
+        call fifo_get
+        ret nc
         call sys_in
         ld a,CH_KBD
         EXOS 5
-        call sys_out
-        ret
+        jp sys_out

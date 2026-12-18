@@ -1,0 +1,3 @@
+B
+wait 20
+dump 3E0000 20000 /tmp/epvi/run/t26/all.bin

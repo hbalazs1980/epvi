@@ -56,7 +56,8 @@ LF          equ 10
         INCLUDE "data.asm"
 prog_end:
         ASSERT help_end-help_text <= 0x800
+        ; save before the variables: their ds would overwrite the help text
+        SAVEBIN "../build/epvi.com",0x00F0,prog_end-0x00F0
         ORG ovl_start
         INCLUDE "vars.asm"
         ASSERT vars_end <= 0x3F00
-        SAVEBIN "../build/epvi.com",0x00F0,prog_end-0x00F0

@@ -1,0 +1,8 @@
+B
+T ia(b) foo bar{ENTER}a(b) foo bar{ENTER}a(b) foo bar{ENTER}one two three{ESC}
+T gglcwX{ESC}
+T j0cwY{ESC}
+T j0fo;c2wZ{ESC}
+T j0cwQ{ESC}
+T :w file:o27.txt{ENTER}
+wait 30
