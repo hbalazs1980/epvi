@@ -8,6 +8,7 @@
         INCLUDE "x_regs.asm"
         INCLUDE "x_rx.asm"
         INCLUDE "x_comp.asm"
+        INCLUDE "x_draw.asm"
         INCLUDE "x_vars3.asm"
 ; messages
 m_rec:      db 'recording',0
