@@ -1,0 +1,12 @@
+B
+T :e file:long.txt{ENTER}
+wait 40
+T :r file:words.txt{ENTER}
+wait 40
+S g0
+T 3G
+wait 30
+S g1
+T d2w
+wait 30
+S g2

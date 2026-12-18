@@ -24,6 +24,9 @@ gl_t:       dw 0
 gl_p:       dw 0
 gv_t:       dw 0
 
+KQ_SIZE     equ 16
+kq_n:       db 0
+kq_buf:     ds KQ_SIZE
 ; drawing
 rp:         dw 0
 rline:      dw 0
@@ -50,6 +53,7 @@ keep_want:  db 0
 op_mode:    db 0
 op_key:     db 0
 op_count:   dw 0
+op_raw:     dw 0
 op_start:   dw 0
 op_end:     dw 0
 ra:         dw 0
@@ -70,6 +74,7 @@ ind_last:   dw 0
 put_before: db 0
 put_n:      dw 0
 put_at:     dw 0
+put_save:   dw 0
 yank_len:   dw 0
 yank_line:  db 0
 
@@ -88,6 +93,8 @@ ue_len:     dw 0
 ue_pos:     dw 0
 ue_data:    dw 0
 ue_next:    dw 0
+ib_src:     dw 0
+ib_len:     dw 0
 
 ; command line / search / files
 cmd_active: db 0

@@ -1,0 +1,12 @@
+B
+T :e file:big.txt{ENTER}
+wait 60
+T 100yy
+wait 40
+peek 2845 4
+T G
+wait 40
+peek 2845 4
+T p
+wait 80
+peek 2845 4

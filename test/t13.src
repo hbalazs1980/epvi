@@ -1,0 +1,35 @@
+B
+T :e file:long.txt{ENTER}
+wait 40
+T j$
+wait 30
+S h1
+T 0
+wait 30
+S h2
+T :set nu{ENTER}
+T j$
+wait 30
+S h3
+T :set nonu{ENTER}
+T ggiabc{ENTER}def{LEFT}{LEFT}{ERASE}{ERASE}X{DEL}{UP}{RIGHT}Y{ESC}
+wait 30
+S h4
+T Rqwerty{ESC}
+wait 30
+S h5
+T /line{ENTER}nnN
+wait 30
+S h6
+T :r file:words.txt{ENTER}
+wait 40
+S h7
+T 3G
+wait 30
+S k1
+T d2w
+wait 30
+S k2
+T j
+wait 30
+S k3

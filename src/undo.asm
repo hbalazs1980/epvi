@@ -10,6 +10,7 @@ U_MARK  equ 3
 map_aux:
         push af
         ld a,(seg_aux)
+        ld (cur_p3),a
         out (0xB3),a
         pop af
         ret
@@ -285,6 +286,7 @@ log_shrink:
 ; ---------------------------------------------------------------------
 ; u: undo one group.  CF = nothing to undo
 do_undo:
+        call pk
         call map_aux
         ld hl,(ulp)
         ld de,UNDO_B
@@ -407,13 +409,100 @@ undo_end:
 ue_insert:
         ld hl,(ue_data)
         ld bc,(ue_len)
-.lp:    ld a,b
-        or c
-        jr z,.dn
-        ld a,(hl)
-        call ins_char
-        inc hl
-        dec bc
-        jr .lp
-.dn:    ld hl,(ue_pos)
+        call ins_block
+        ld hl,(ue_pos)
         jp goto_pos
+
+; ---------------------------------------------------------------------
+; insert BC bytes from HL (page 0 or the aux segment) at the cursor in
+; one go; logged as one entry.  CF = no room (nothing inserted)
+ins_block:
+        ld a,b
+        or c
+        ret z
+        ld (ib_src),hl
+        ld (ib_len),bc
+        ld hl,(ge)
+        ld de,(gs)
+        or a
+        sbc hl,de
+        sbc hl,bc
+        jr nc,.room
+        ld a,1
+        ld (buf_full),a
+        scf
+        ret
+.room:  call map_aux
+        ld a,(log_off)
+        or a
+        jr nz,.ins
+        call log_prep
+        ; room in the log for 5 + len + 3 bytes?
+        ld hl,UNDO_E-8-8
+        ld de,(ulp)
+        or a
+        sbc hl,de
+        ld bc,(ib_len)
+        sbc hl,bc
+        jr nc,.log
+        call log_overflow
+        ld a,1
+        ld (mark_pending),a
+        call log_prep
+        ld hl,UNDO_E-8-8
+        ld de,(ulp)
+        or a
+        sbc hl,de
+        ld bc,(ib_len)
+        sbc hl,bc
+        jr c,.ins               ; too big to undo
+.log:   ld hl,(ulp)
+        ld (hl),U_INS
+        inc hl
+        push hl
+        call cur_pos
+        ex de,hl
+        pop hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld bc,(ib_len)
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        inc hl
+        ex de,hl
+        ld hl,(ib_src)
+        ldir
+        ex de,hl
+        ld bc,(ib_len)
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        inc hl
+        ld (hl),U_INS
+        inc hl
+        ld (ulp),hl
+        ld (ulmax),hl
+        xor a
+        ld (last_ok),a
+.ins:   call pk
+        ld hl,(ib_src)
+        ld de,(gs)
+        ld bc,(ib_len)
+        ldir
+        ld hl,(gs)
+        ld (gs),de
+        ld bc,(ib_len)
+        call count_lf
+        ld hl,(cur_line)
+        add hl,de
+        ld (cur_line),hl
+        ld hl,(tot_lf)
+        add hl,de
+        ld (tot_lf),hl
+        ld a,1
+        ld (modified),a
+        or a
+        ret

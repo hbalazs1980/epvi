@@ -1,0 +1,5 @@
+B
+T :e file:big.txt{ENTER}
+wait 100
+T 100yy
+prof 60 /tmp/epvi/run/t21/prof.txt

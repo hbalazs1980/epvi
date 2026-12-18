@@ -255,9 +255,20 @@ ex_w:
         jr z,.cur
         ld a,(fname)            ; no name yet: this becomes the name
         or a
-        call z,set_fname
-        ld de,argname
+        jr nz,.other
+        call set_fname
+        ld de,fname
         jr write_to
+.other: ld a,(modified)         ; another file: the buffer stays modified
+        push af
+        ld de,argname
+        call write_to
+        pop bc
+        ret nz
+        ld a,b
+        ld (modified),a
+        xor a
+        ret
 .cur:   ld a,(fname)
         or a
         jr z,no_name
@@ -568,7 +579,8 @@ ex_subst:
         ld (sub_end),hl
         ld (sub_last),hl
 .go:    call goto_line
-.line:  call line_start
+.line:  call pk
+        call line_start
 .scan:  call at_eol
         jr z,.nextl
         call match_cursor
@@ -763,6 +775,9 @@ pat_not_found:
 ; next position in s_dir (with wrap).  CF = back at the start
 s_step:
         ld hl,(s_p)
+        ld a,l
+        or a
+        call z,pk
         ld a,(s_dir)
         or a
         jr nz,.back

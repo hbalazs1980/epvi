@@ -1,0 +1,18 @@
+B
+T :e file:big.txt{ENTER}
+wait 60
+T yG
+wait 100
+S n1
+T 100yy
+wait 100
+S n2
+T G
+wait 100
+S n3
+T p
+prof 200 /tmp/epvi/run/t15/prof.txt
+S n4
+T u
+wait 200
+S n5

@@ -1,0 +1,33 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T wcwBETA{ESC}
+T jdw
+T jA END{ESC}
+T jIstart {ESC}
+T j0fmx;x
+T ggJ
+T Gyyp
+T kP
+T 2Gr*~~
+T 3G>>
+wait 40
+S w1
+T u
+wait 20
+S w2
+T {C-r}
+wait 20
+S w3
+T :w file:o1.txt{ENTER}
+wait 40
+S w4
+T :q{ENTER}
+wait 30
+S w5
+T :help{ENTER}
+wait 40
+S w6
+T x
+wait 40
+S w7

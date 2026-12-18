@@ -154,6 +154,8 @@ cmd_tab:
 ; operators d c y > <
 do_operator:
         ld (op_key),a
+        ld hl,(count)
+        ld (op_raw),hl
         call count1
         ld (op_count),hl
         ld hl,0
@@ -170,13 +172,20 @@ do_operator:
         cp b
         ld a,b
         jr z,op_lines
-        ; count = op_count * count
+        ; count = op_count * count (stays 0 when neither was given)
         push af
+        ld hl,(count)
+        ld de,(op_raw)
+        ld a,h
+        or l
+        or d
+        or e
+        jr z,.nocnt
         call count1
         ld de,(op_count)
         call mul16
         ld (count),hl
-        pop af
+.nocnt: pop af
         ; cw on a non-blank works like ce
         ld b,a
         ld a,(op_key)
@@ -227,6 +236,7 @@ op_lines:
 
 ; range op_start..op_end with mtype -> ra, rb (rb exclusive)
 op_apply:
+        call pk
         ld hl,(op_start)
         ld de,(op_end)
         or a
@@ -378,6 +388,7 @@ yank_range:
         ld hl,(ge)
         ld de,YANK_B
         ldir
+        call pk
 .e:     ld a,(mtype)
         cp MT_LINE
         ld a,0
@@ -659,7 +670,9 @@ put2:   ld (put_before),a
         jr nz,.has
         ld hl,m_noreg
         jp set_msg
-.has:   call count1
+.has:   call cur_pos
+        ld (put_save),hl
+        call count1
         ld (put_n),hl
         ld a,(yank_line)
         or a
@@ -705,14 +718,8 @@ put_text:
 .n:     push bc
         ld hl,YANK_B
         ld bc,(yank_len)
-.lp:    ld a,(hl)
-        call ins_char
+        call ins_block
         jr c,.full
-        inc hl
-        dec bc
-        ld a,b
-        or c
-        jr nz,.lp
         pop bc
         dec bc
         ld a,b
@@ -720,8 +727,11 @@ put_text:
         jr nz,.n
         ret
 .full:  pop bc
+        ld hl,(put_save)        ; no room: the cursor goes back
+        call goto_pos
         ld hl,m_full
-        jp set_msg
+        call set_msg
+        jp normal_loop
 
 ; ZZ / ZQ
 c_Z:    call get_key

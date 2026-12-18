@@ -9,6 +9,7 @@ seg_tmp:    dw 0
 seg_t:      ds 2            ; text segments (pages 1, 2)
 seg_aux:    db 0
 tend:       dw 0
+cur_p3:     db 0xFC
 
 m_welcome:  db 'EPVI 1.0 - vim-like editor for Enterprise 128.  :help for keys',0
 m_insert:   db '-- INSERT --',0

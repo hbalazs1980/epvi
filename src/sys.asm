@@ -44,6 +44,8 @@ sys_out:
         push af
         ld a,(seg_t+1)
         out (0xB2),a
+        ld a,(cur_p3)           ; EXOS may leave another segment in page 3
+        out (0xB3),a
         pop af
         ret
 
@@ -295,6 +297,7 @@ vmap:
         rlca
         and 3
         or 0xFC
+        ld (cur_p3),a
         out (0xB3),a
         ld a,h
         or 0xC0
@@ -303,15 +306,16 @@ vmap:
         ret
 
 ; ---------------------------------------------------------------------
-; get_key: redraw while nothing is waiting, then read one key -> A
+; get_key: redraw while nothing is waiting, then read one key -> A.
+; EXOS keeps only one key, so keys are also collected into our own
+; FIFO (poll_keys) while the screen is drawn.
 get_key:
-        call sys_in
-        ld a,CH_KBD
-        EXOS 9                  ; C = 0: a character is waiting
-        call sys_out
-        ld a,c
-        or a
-        call nz,redraw
+        call poll_keys
+        call fifo_get
+        ret nc
+        call redraw
+        call fifo_get
+        ret nc
         call sys_in
         ld a,CH_KBD
         EXOS 5
@@ -319,15 +323,78 @@ get_key:
         ld a,b
         ret
 
-; key_ready: Z = a key is waiting
-key_ready:
+; move waiting EXOS keys into the FIFO.  NZ = the FIFO has keys
+poll_keys:
+        push bc
+        push de
+        push hl
+.lp:    ld a,(kq_n)
+        cp KQ_SIZE
+        jr nc,.dn
         call sys_in
         ld a,CH_KBD
         EXOS 9
         call sys_out
         ld a,c
         or a
+        jr nz,.dn
+        call sys_in
+        ld a,CH_KBD
+        EXOS 5
+        call sys_out
+        ld a,(kq_n)
+        ld e,a
+        inc a
+        ld (kq_n),a
+        ld d,0
+        ld hl,kq_buf
+        add hl,de
+        ld (hl),b
+        jr .lp
+.dn:    ld a,(kq_n)
+        or a
+        pop hl
+        pop de
+        pop bc
         ret
+
+; pk: poll the keyboard from long operations (all registers kept)
+pk:     push af
+        call poll_keys
+        pop af
+        ret
+
+; A = oldest key from the FIFO; CF = empty
+fifo_get:
+        ld a,(kq_n)
+        or a
+        scf
+        ret z
+        push bc
+        push de
+        push hl
+        dec a
+        ld (kq_n),a
+        ld hl,kq_buf
+        ld b,(hl)
+        jr z,.one
+        ld c,a
+        ld de,kq_buf
+        inc hl
+        push bc
+        ld b,0
+        ldir
+        pop bc
+.one:   ld a,b
+        pop hl
+        pop de
+        pop bc
+        or a
+        ret
+
+; key_ready: NZ = a key is waiting (it is moved into the FIFO)
+key_ready:
+        jp poll_keys
 
 ; ---------------------------------------------------------------------
 ; leave the editor and start IS-BASIC

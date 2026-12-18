@@ -24,7 +24,8 @@ file_insert:
         ret nz
         ld a,1
         ld (fi_opened),a
-.blk:   call sys_in
+.blk:   call pk
+        call sys_in
         ld a,CH_FILE
         ld de,iobuf
         ld bc,IOBUF_N

@@ -1,0 +1,16 @@
+B
+T :e file:big.txt{ENTER}
+wait 60
+T 100yyGp
+wait 50
+T p
+wait 50
+T p
+wait 50
+S f1
+T uuu
+wait 100
+S f2
+T ihello{ESC}
+wait 30
+S f3

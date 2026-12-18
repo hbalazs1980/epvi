@@ -242,6 +242,7 @@ goto_pos:
 
 ; move the gap right over BC characters (BC > 0)
 move_right_n:
+        call pk
         push bc
         ld hl,(ge)
         call count_lf
@@ -258,6 +259,7 @@ move_right_n:
 
 ; move the gap left over BC characters (BC > 0)
 move_left_n:
+        call pk
         push bc
         ld hl,(gs)
         or a
@@ -376,6 +378,9 @@ del_n:
         ld a,b
         or c
         ret z
+        ld a,c
+        or a
+        call z,pk
         push bc
         call del_fwd
         pop bc
@@ -452,6 +457,7 @@ goto_line:
         ld de,(ge)
         or a
         sbc hl,de               ; bytes to move
+        call pk
         ld b,h
         ld c,l
         ld hl,(ge)
@@ -495,6 +501,7 @@ goto_line:
         ex de,hl
         or a
         sbc hl,de               ; bytes to move
+        call pk
         ld b,h
         ld c,l
         ld a,b

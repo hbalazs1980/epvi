@@ -1,0 +1,29 @@
+B
+T :e file:hello.c{ENTER}
+wait 30
+T 6G$%
+wait 20
+S m1
+T x:q{ENTER}
+wait 20
+S m2
+T {C-g}
+wait 20
+S m3
+T :e!{ENTER}
+wait 30
+S m4
+T :e file:big.txt{ENTER}
+wait 60
+T yG
+wait 30
+S m5
+T 100yyGp
+wait 60
+S m6
+T pppp
+wait 100
+S m7
+T u
+wait 60
+S m8

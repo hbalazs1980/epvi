@@ -23,8 +23,10 @@ SHIFT, CTRL = 0x07, 0x0F
 out = []
 def key(code, mods=()):
     for m in mods: out.append('down %02X' % m)
+    if mods: out.append('wait 2')
     out.append('down %02X' % code); out.append('wait 3')
     out.append('up %02X' % code)
+    if mods: out.append('wait 2')
     for m in mods: out.append('up %02X' % m)
     out.append('wait 3')
 def typ(t):

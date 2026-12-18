@@ -1,0 +1,11 @@
+B
+T :e file:big.txt{ENTER}
+wait 60
+T yG
+wait 100
+S n1
+peek 27EF 1
+peek 27F3 1
+peek 27FA 4
+peek 2814 2
+peek 29AE 20

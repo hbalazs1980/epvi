@@ -156,7 +156,7 @@ render_text:
         cp TROWS
         ret z
         call key_ready          ; a key is waiting: draw the rest later
-        jr nz,.row
+        jr z,.row
         pop hl                  ; return from redraw at once
         jp redraw_abort
 
