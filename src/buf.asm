@@ -1,0 +1,548 @@
+; =====================================================================
+;  gap buffer.  Text before the cursor: [TB,gs), after it: [ge,tend).
+;  The gap is always at the cursor.  cur_line = LFs before the cursor,
+;  tot_lf = all LFs.  Lines end with LF; the buffer has no final LF.
+; =====================================================================
+
+buf_clear:
+        ld hl,TB
+        ld (gs),hl
+        ld hl,(tend)
+        ld (ge),hl
+        ld hl,0
+        ld (cur_line),hl
+        ld (tot_lf),hl
+        ld (top_line),hl
+        ld (leftcol),hl
+        ld (want_col),hl
+        xor a
+        ld (modified),a
+        ret
+
+; HL = cursor position (logical)
+cur_pos:
+        ld hl,(gs)
+        ld de,TB
+        or a
+        sbc hl,de
+        ret
+
+; HL = text length
+buf_len:
+        push de
+        ld hl,(tend)
+        ld de,(ge)
+        or a
+        sbc hl,de
+        ex de,hl
+        ld hl,(gs)
+        add hl,de
+        ld de,TB
+        or a
+        sbc hl,de
+        pop de
+        ret
+
+; HL = logical position -> A = character, CF = past the end
+char_at:
+        push de
+        ld de,TB
+        add hl,de
+        ld de,(gs)
+        or a
+        sbc hl,de
+        jr c,.before
+        ld de,(ge)
+        add hl,de
+        ld de,(tend)
+        or a
+        sbc hl,de
+        jr nc,.end
+        add hl,de
+        ld a,(hl)
+        pop de
+        or a
+        ret
+.before:
+        add hl,de
+        ld a,(hl)
+        pop de
+        or a
+        ret
+.end:   pop de
+        scf
+        ret
+
+; A = character under the cursor; Z = LF or end of text; CF = end
+cur_char:
+        push hl
+        push de
+        ld hl,(ge)
+        ld de,(tend)
+        or a
+        sbc hl,de
+        jr z,.eof
+        ld hl,(ge)
+        ld a,(hl)
+        pop de
+        pop hl
+        cp LF
+        scf
+        ccf                     ; CF = 0, Z kept
+        ret
+.eof:   pop de
+        pop hl
+        xor a
+        scf
+        ret
+
+; A = character before the cursor; CF = at the start of the text
+prev_char:
+        push hl
+        push de
+        ld hl,(gs)
+        ld de,TB
+        or a
+        sbc hl,de
+        jr z,.bof
+        ld hl,(gs)
+        dec hl
+        ld a,(hl)
+        pop de
+        pop hl
+        or a
+        ret
+.bof:   pop de
+        pop hl
+        ld a,LF
+        scf
+        ret
+
+; at_eof: Z = cursor at the end of the text
+at_eof:
+        push hl
+        push de
+        ld hl,(ge)
+        ld de,(tend)
+        or a
+        sbc hl,de
+        pop de
+        pop hl
+        ret
+
+; at_eol: Z = cursor on an LF or at the end
+at_eol:
+        call at_eof
+        ret z
+        push hl
+        ld hl,(ge)
+        ld a,(hl)
+        pop hl
+        cp LF
+        ret
+
+; at_bol: Z = cursor at the start of a line
+at_bol:
+        call prev_char
+        cp LF
+        ret
+
+; ---------------------------------------------------------------------
+; move the cursor one character.  CF = could not move
+left1:
+        push hl
+        push de
+        ld hl,(gs)
+        ld de,TB
+        or a
+        sbc hl,de
+        jr z,.no
+        ld hl,(gs)
+        dec hl
+        ld (gs),hl
+        ld de,(ge)
+        dec de
+        ld (ge),de
+        ld a,(hl)
+        ld (de),a
+        cp LF
+        jr nz,.ok
+        ld hl,(cur_line)
+        dec hl
+        ld (cur_line),hl
+.ok:    pop de
+        pop hl
+        or a
+        ret
+.no:    pop de
+        pop hl
+        scf
+        ret
+
+right1:
+        push hl
+        push de
+        ld hl,(ge)
+        ld de,(tend)
+        or a
+        sbc hl,de
+        jr z,.no
+        ld hl,(ge)
+        ld de,(gs)
+        ld a,(hl)
+        ld (de),a
+        inc hl
+        ld (ge),hl
+        inc de
+        ld (gs),de
+        cp LF
+        jr nz,.ok
+        ld hl,(cur_line)
+        inc hl
+        ld (cur_line),hl
+.ok:    pop de
+        pop hl
+        or a
+        ret
+.no:    pop de
+        pop hl
+        scf
+        ret
+
+; HL = logical position: move the cursor there (fast block moves)
+goto_pos:
+        push hl
+        call buf_len            ; HL = length
+        pop de                  ; DE = target
+        or a
+        sbc hl,de
+        jr nc,.inr
+        add hl,de               ; target > length: use the length
+        ex de,hl
+.inr:   push de
+        call cur_pos
+        ex de,hl                ; DE = cursor
+        pop hl                  ; HL = target
+        or a
+        sbc hl,de               ; HL = target - cursor
+        ret z
+        jr c,.left
+        ; right by HL characters
+        ld b,h
+        ld c,l
+        jp move_right_n
+.left:  ; left by -HL characters
+        ex de,hl
+        ld hl,0
+        or a
+        sbc hl,de
+        ld b,h
+        ld c,l
+        jp move_left_n
+
+; move the gap right over BC characters (BC > 0)
+move_right_n:
+        push bc
+        ld hl,(ge)
+        call count_lf
+        ld hl,(cur_line)
+        add hl,de
+        ld (cur_line),hl
+        pop bc
+        ld hl,(ge)
+        ld de,(gs)
+        ldir
+        ld (ge),hl
+        ld (gs),de
+        ret
+
+; move the gap left over BC characters (BC > 0)
+move_left_n:
+        push bc
+        ld hl,(gs)
+        or a
+        sbc hl,bc
+        call count_lf
+        ld hl,(cur_line)
+        or a
+        sbc hl,de
+        ld (cur_line),hl
+        pop bc
+        ld hl,(gs)
+        dec hl
+        ld de,(ge)
+        dec de
+        lddr
+        inc hl
+        ld (gs),hl
+        inc de
+        ld (ge),de
+        ret
+
+; DE = number of LFs in HL..HL+BC-1
+count_lf:
+        ld de,0
+        ld a,b
+        or c
+        ret z
+        ld a,LF
+.lp:    cpir
+        ret nz                  ; not found, BC = 0
+        inc de
+        jp pe,.lp               ; BC <> 0
+        ret
+
+; ---------------------------------------------------------------------
+; A = character to insert at the cursor (the cursor goes after it).
+; CF = buffer full
+ins_char:
+        push hl
+        push de
+        ld hl,(gs)
+        ld de,(ge)
+        or a
+        sbc hl,de
+        jr z,.full
+        ld hl,(gs)
+        ld (hl),a
+        push af
+        call log_ins            ; logs the char at the cursor position
+        pop af
+        inc hl
+        ld (gs),hl
+        cp LF
+        jr nz,.ok
+        ld hl,(cur_line)
+        inc hl
+        ld (cur_line),hl
+        ld hl,(tot_lf)
+        inc hl
+        ld (tot_lf),hl
+.ok:    ld a,1
+        ld (modified),a
+        pop de
+        pop hl
+        or a
+        ret
+.full:  pop de
+        pop hl
+        ld a,1
+        ld (buf_full),a
+        scf
+        ret
+
+; delete the character under the cursor -> A.  CF = nothing there
+del_fwd:
+        push hl
+        push de
+        ld hl,(ge)
+        ld de,(tend)
+        or a
+        sbc hl,de
+        jr z,.no
+        ld hl,(ge)
+        ld a,(hl)
+        push af
+        call log_del
+        pop af
+        inc hl
+        ld (ge),hl
+        cp LF
+        jr nz,.ok
+        ld hl,(tot_lf)
+        dec hl
+        ld (tot_lf),hl
+.ok:    push af
+        ld a,1
+        ld (modified),a
+        pop af
+        pop de
+        pop hl
+        or a
+        ret
+.no:    pop de
+        pop hl
+        scf
+        ret
+
+; delete the character before the cursor -> A.  CF = at the start
+del_back:
+        call left1
+        ret c
+        jr del_fwd
+
+; delete BC characters forward
+del_n:
+        ld a,b
+        or c
+        ret z
+        push bc
+        call del_fwd
+        pop bc
+        ret c
+        dec bc
+        jr del_n
+
+; ---------------------------------------------------------------------
+; line helpers (cursor moves)
+line_start:
+        call at_bol
+        ret z
+        call left1
+        jr line_start
+
+line_end:
+        call at_eol
+        ret z
+        call right1
+        jr line_end
+
+; first non-blank of the line
+first_nb:
+        call line_start
+.lp:    call at_eol
+        ret z
+        call cur_char
+        cp ' '
+        jr z,.n
+        cp K_TAB
+        ret nz
+.n:     call right1
+        jr .lp
+
+; normal mode: the cursor may not sit on the LF unless the line is empty
+clamp_normal:
+        call at_eol
+        ret nz
+        call at_bol
+        ret z
+        jp left1
+
+; HL = line number (0-based): go to the start of that line
+goto_line:
+        ld de,(tot_lf)
+        ex de,hl
+        or a
+        sbc hl,de
+        ex de,hl
+        jr nc,.ok
+        ld hl,(tot_lf)          ; clamp to the last line
+.ok:    ld (gl_t),hl
+        ld de,(cur_line)
+        or a
+        sbc hl,de
+        jp z,line_start
+        jr c,.up
+        ; down by HL lines: find the HL-th LF after the gap
+        ex de,hl                ; DE = LFs to find
+        ld hl,(tend)
+        ld bc,(ge)
+        or a
+        sbc hl,bc
+        ld b,h
+        ld c,l                  ; BC = bytes after the gap
+        ld hl,(ge)
+        ld a,LF
+.dn:    cpir                    ; (target <= tot_lf: always found)
+        dec de
+        ld a,d
+        or e
+        ld a,LF
+        jr nz,.dn
+        ld de,(ge)
+        or a
+        sbc hl,de               ; bytes to move
+        ld b,h
+        ld c,l
+        ld hl,(ge)
+        ld de,(gs)
+        ldir
+        ld (ge),hl
+        ld (gs),de
+        ld hl,(gl_t)
+        ld (cur_line),hl
+        ret
+.up:    ; up: find the (n+1)-th LF before the gap (or the buffer start)
+        ld hl,(cur_line)
+        ld de,(gl_t)
+        or a
+        sbc hl,de
+        inc hl
+        ex de,hl                ; DE = LFs to pass
+        ld hl,(gs)
+        ld bc,TB
+        or a
+        sbc hl,bc
+        ld b,h
+        ld c,l                  ; BC = bytes before the gap
+        ld hl,(gs)
+        dec hl
+        ld a,LF
+.ul:    ld a,b
+        or c
+        jr z,.bof
+        ld a,LF
+        cpdr
+        jr nz,.bof
+        dec de
+        ld a,d
+        or e
+        jr nz,.ul
+        inc hl                  ; HL = the LF
+.bof:   inc hl                  ; line start (or TB)
+        ld (gl_p),hl
+        ld de,(gs)
+        ex de,hl
+        or a
+        sbc hl,de               ; bytes to move
+        ld b,h
+        ld c,l
+        ld a,b
+        or c
+        jr z,.ue
+        ld hl,(gs)
+        dec hl
+        ld de,(ge)
+        dec de
+        lddr
+        inc de
+        ld (ge),de
+        ld hl,(gl_p)
+        ld (gs),hl
+.ue:    ld hl,(gl_t)
+        ld (cur_line),hl
+        ret
+
+; HL = visual column: move right on the current line to it (from the start)
+goto_vcol:
+        ld (gv_t),hl
+        call line_start
+        ld hl,0
+.lp:    call at_eol
+        ret z
+        call cur_char
+        ld e,1
+        cp K_TAB
+        jr nz,.w
+        ld a,l
+        and 7
+        neg
+        add a,8
+        ld e,a
+.w:     ld d,0
+        add hl,de               ; HL = vcol after this character
+        push hl
+        ex de,hl
+        ld hl,(gv_t)
+        or a
+        sbc hl,de               ; target - next
+        pop hl
+        ret c                   ; the character spans the target
+        call right1
+        jr .lp
+
+; set want_col from the cursor
+set_want:
+        call cursor_vcol
+        ld (want_col),hl
+        ret

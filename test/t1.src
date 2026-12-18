@@ -1,0 +1,5 @@
+B
+T ihello world{ENTER}second line{ESC}
+T :w file:out.txt{ENTER}
+wait 50
+S a2

@@ -1,0 +1,940 @@
+; =====================================================================
+;  normal mode, operators, insert mode
+; =====================================================================
+normal_loop:
+        ld sp,0x4000
+        xor a
+        ld (op_mode),a
+        ld (mode),a
+        ld (cmd_active),a
+        call clamp_normal
+        call begin_cmd
+        ld hl,0
+        ld (count),hl
+.key:   call get_key
+        call clear_msg
+        call count_digit
+        jr nc,.key
+        ld (nkey),a
+        ; operators
+        cp 'd'
+        jr z,.op
+        cp 'c'
+        jr z,.op
+        cp 'y'
+        jr z,.op
+        cp '>'
+        jr z,.op
+        cp '<'
+        jr z,.op
+        ; commands
+        ld hl,cmd_tab
+.find:  ld c,(hl)
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld b,a
+        ld a,c
+        or a
+        ld a,b
+        jr z,.motion
+        cp c
+        jr nz,.find
+        ex de,hl
+        call jp_hl
+        jr normal_loop
+.op:    call do_operator
+        jr normal_loop
+.motion:
+        call do_motion
+        jr c,normal_loop        ; unknown key
+        ld a,(keep_want)
+        or a
+        call z,set_want
+        jr normal_loop
+
+; A = key: a digit of the count?  CF = it was a digit (consumed)
+count_digit:
+        cp '0'
+        jr c,.no
+        cp '9'+1
+        jr nc,.no
+        cp '0'
+        jr nz,.yes
+        ld hl,(count)           ; a lone 0 is a motion
+        ld b,a
+        ld a,h
+        or l
+        ld a,b
+        jr z,.no
+.yes:   sub '0'
+        ld hl,(count)
+        add hl,hl
+        ld d,h
+        ld e,l
+        add hl,hl
+        add hl,hl
+        add hl,de               ; *10
+        ld e,a
+        ld d,0
+        add hl,de
+        ld (count),hl
+        or a                    ; NC = consumed
+        ret
+.no:    scf
+        ret
+
+clear_msg:
+        push af
+        xor a
+        ld (msg_buf),a
+        pop af
+        ret
+
+; HL = zero-terminated message for the status line
+set_msg:
+        ld de,msg_buf
+.lp:    ld a,(hl)
+        ld (de),a
+        or a
+        ret z
+        inc hl
+        inc de
+        jr .lp
+
+cmd_tab:
+        db 'i' : dw c_i
+        db K_INS : dw c_i
+        db 'a' : dw c_a
+        db 'I' : dw c_I
+        db 'A' : dw c_A
+        db 'o' : dw c_o
+        db 'O' : dw c_O
+        db 'x' : dw c_x
+        db K_DEL : dw c_x
+        db 'X' : dw c_X
+        db 'D' : dw c_D
+        db 'C' : dw c_C
+        db 's' : dw c_s
+        db 'S' : dw c_S
+        db 'Y' : dw c_Y
+        db 'r' : dw c_r
+        db 'R' : dw c_R
+        db 'J' : dw c_J
+        db '~' : dw c_tilde
+        db 'u' : dw c_u
+        db 0x12 : dw c_redo
+        db 'p' : dw c_p
+        db 'P' : dw c_P
+        db ':' : dw ex_command
+        db '/' : dw c_search_f
+        db '?' : dw c_search_b
+        db 'n' : dw c_n
+        db 'N' : dw c_N
+        db '*' : dw c_star
+        db '#' : dw c_hash
+        db 'Z' : dw c_Z
+        db 7 : dw c_info
+        db 12 : dw c_redraw
+        db 6 : dw c_pgdn
+        db K_DOWN+1 : dw c_pgdn
+        db 2 : dw c_pgup
+        db K_UP+1 : dw c_pgup
+        db 4 : dw c_halfdn
+        db K_DOWN+2 : dw c_halfdn
+        db 0x15 : dw c_halfup
+        db K_UP+2 : dw c_halfup
+        db 5 : dw c_scr_dn
+        db 0x19 : dw c_scr_up
+        db 0
+
+; ---------------------------------------------------------------------
+; operators d c y > <
+do_operator:
+        ld (op_key),a
+        call count1
+        ld (op_count),hl
+        ld hl,0
+        ld (count),hl
+        call cur_pos
+        ld (op_start),hl
+.k2:    call get_key
+        call count_digit
+        jr nc,.k2
+        cp K_ESC
+        ret z
+        ld b,a
+        ld a,(op_key)
+        cp b
+        ld a,b
+        jr z,op_lines
+        ; count = op_count * count
+        push af
+        call count1
+        ld de,(op_count)
+        call mul16
+        ld (count),hl
+        pop af
+        ; cw on a non-blank works like ce
+        ld b,a
+        ld a,(op_key)
+        cp 'c'
+        ld a,b
+        jr nz,.mot
+        cp 'w'
+        jr z,.cw
+        cp 'W'
+        jr nz,.mot
+.cw:    ld b,a
+        call cur_class
+        or a
+        ld a,b
+        jr z,.mot
+        cp 3
+        jr z,.mot
+        add a,'e'-'w'           ; w -> e, W -> E
+.mot:   ld b,a
+        ld a,1
+        ld (op_mode),a
+        ld a,b
+        call do_motion
+        jr c,op_abort
+        ld a,(mfail)
+        or a
+        jr nz,op_abort
+        call cur_pos
+        ld (op_end),hl
+        jp op_apply
+op_abort:
+        ld hl,(op_start)
+        jp goto_pos
+
+; dd cc yy >> << with a count
+op_lines:
+        ld hl,(op_count)
+        dec hl
+        ld de,(cur_line)
+        add hl,de
+        call clamp_bottom
+        call goto_line
+        call cur_pos
+        ld (op_end),hl
+        ld a,MT_LINE
+        ld (mtype),a
+        ; fall into op_apply
+
+; range op_start..op_end with mtype -> ra, rb (rb exclusive)
+op_apply:
+        ld hl,(op_start)
+        ld de,(op_end)
+        or a
+        sbc hl,de
+        add hl,de
+        jr c,.ord
+        ex de,hl
+.ord:   ld (ra),hl
+        ld (rb),de
+        ld a,(mtype)
+        cp MT_INCL
+        jr nz,.ni
+        ex de,hl
+        inc hl
+        push hl
+        call buf_len
+        pop de
+        or a
+        sbc hl,de
+        jr nc,.incok
+        add hl,de
+        ex de,hl
+.incok: ld (rb),de
+.ni:    ld a,(mtype)
+        cp MT_LINE
+        jr nz,.go
+        ld hl,(ra)              ; whole lines
+        call goto_pos
+        call line_start
+        call cur_pos
+        ld (ra),hl
+        ld hl,(rb)
+        call goto_pos
+        call line_end
+        call cur_pos
+        ld (rb),hl
+.go:    ld a,(op_key)
+        cp '>'
+        jp z,op_indent
+        cp '<'
+        jp z,op_unindent
+        call yank_range
+        ld a,(op_key)
+        cp 'y'
+        jr z,.yank
+        cp 'c'
+        jr z,.change
+        ; d
+        ld a,(mtype)
+        cp MT_LINE
+        jr nz,.dch
+        call del_lines
+        jp first_nb
+.dch:   ld hl,(ra)
+        call goto_pos
+        call range_len
+        jp del_n
+.change:
+        ld hl,(ra)
+        call goto_pos
+        call range_len
+        call del_n
+        jp insert_mode
+.yank:  ld a,(mtype)
+        cp MT_LINE
+        jr z,.yl
+        ld hl,(ra)
+        jp goto_pos
+.yl:    ld hl,(op_start)
+        call goto_pos
+        ld hl,(ra)
+        ld de,(op_start)
+        or a
+        sbc hl,de
+        ret c
+        ld hl,(ra)
+        jp goto_pos
+
+; BC = rb - ra
+range_len:
+        ld hl,(rb)
+        ld de,(ra)
+        or a
+        sbc hl,de
+        ld b,h
+        ld c,l
+        ret
+
+; delete the lines ra..rb (rb at the LF or the end)
+del_lines:
+        call range_len
+        ld hl,(rb)
+        push bc
+        call buf_len
+        pop bc
+        ld de,(rb)
+        or a
+        sbc hl,de
+        jr z,.last
+        inc bc                  ; with the LF after them
+        ld hl,(ra)
+        call goto_pos
+        jp del_n
+.last:  ld hl,(ra)              ; the last lines: delete the LF before
+        ld a,h
+        or l
+        jr z,.all
+        dec hl
+        inc bc
+.all:   push bc
+        call goto_pos
+        pop bc
+        call del_n
+        jp line_start
+
+; HL*DE -> HL (16 bit)
+mul16:
+        ld b,h
+        ld c,l
+        ld hl,0
+.lp:    ld a,d
+        or e
+        ret z
+        add hl,bc
+        dec de
+        jr .lp
+
+; copy ra..rb into the yank register (+ LF if linewise)
+yank_range:
+        call range_len
+        ld hl,YANK_E-YANK_B-2
+        or a
+        sbc hl,bc
+        jr nc,.ok
+        ld hl,m_yankbig
+        call set_msg
+        ld hl,0
+        ld (yank_len),hl
+        ret
+.ok:    push bc
+        ld hl,(ra)
+        call goto_pos
+        call map_aux
+        pop bc
+        ld (yank_len),bc
+        ld a,b
+        or c
+        jr z,.e
+        ld hl,(ge)
+        ld de,YANK_B
+        ldir
+.e:     ld a,(mtype)
+        cp MT_LINE
+        ld a,0
+        jr nz,.cw
+        ld hl,(yank_len)
+        ld de,YANK_B
+        add hl,de
+        ld (hl),LF
+        ld hl,(yank_len)
+        inc hl
+        ld (yank_len),hl
+        ld a,1
+.cw:    ld (yank_line),a
+        ret
+
+; > and <: indent / unindent the lines ra..rb
+op_indent:
+        xor a
+        jr op_ind2
+op_unindent:
+        ld a,1
+op_ind2:
+        ld (ind_dir),a
+        ld hl,(ra)
+        call goto_pos
+        ld hl,(rb)
+        call goto_pos
+        ld hl,(cur_line)
+        ld (ind_last),hl
+        ld hl,(ra)
+        call goto_pos
+.ln:    ld a,(ind_dir)
+        or a
+        jr nz,.un
+        call at_eol             ; empty lines stay empty
+        jr z,.nx
+        ld a,K_TAB
+        call ins_char
+        jr .nx
+.un:    call cur_char
+        cp K_TAB
+        jr nz,.sp
+        call del_fwd
+        jr .nx
+.sp:    ld b,8
+.spl:   call cur_char
+        cp ' '
+        jr nz,.nx
+        push bc
+        call del_fwd
+        pop bc
+        djnz .spl
+.nx:    ld hl,(cur_line)
+        ld de,(ind_last)
+        or a
+        sbc hl,de
+        jr nc,.done
+        call line_end
+        call right1
+        jr .ln
+.done:  ld hl,(ra)
+        call goto_pos
+        jp first_nb
+
+; ---------------------------------------------------------------------
+; simple commands
+c_i:    jp insert_mode
+c_a:    call at_eol
+        call nz,right1
+        jp insert_mode
+c_I:    call first_nb
+        jp insert_mode
+c_A:    call line_end
+        jp insert_mode
+c_o:    call line_end
+        ld a,LF
+        call ins_char
+        jp insert_mode
+c_O:    call line_start
+        ld a,LF
+        call ins_char
+        call left1
+        jp insert_mode
+
+; x X D C s S Y: an operator with a fixed motion
+c_x:    ld bc,'d'*256+'l'
+        jr op_fixed
+c_X:    ld bc,'d'*256+'h'
+        jr op_fixed
+c_D:    ld bc,'d'*256+'$'
+        jr op_fixed
+c_C:    ld bc,'c'*256+'$'
+        jr op_fixed
+c_s:    ld bc,'c'*256+'l'
+        jr op_fixed
+c_S:    ld a,'c'
+        jr op_line_fixed
+c_Y:    ld a,'y'
+op_line_fixed:
+        ld (op_key),a
+        call count1
+        ld (op_count),hl
+        call cur_pos
+        ld (op_start),hl
+        jp op_lines
+op_fixed:
+        ld a,b
+        ld (op_key),a
+        call cur_pos
+        ld (op_start),hl
+        ld a,1
+        ld (op_mode),a
+        ld a,c
+        call do_motion
+        ld a,(mfail)
+        or a
+        jr z,.ok
+        ld a,(op_key)           ; x on an empty line: nothing
+        cp 'c'
+        jp nz,op_abort
+.ok:    call cur_pos
+        ld (op_end),hl
+        jp op_apply
+
+; r: replace count characters
+c_r:    call get_key
+        cp K_ESC
+        ret z
+        cp K_ENTER
+        jr nz,.ch
+        ld a,LF
+.ch:    ld (r_ch),a
+        call count1
+        ld b,h
+        ld c,l
+        ; enough characters on the line?
+        call cur_pos
+        push hl
+.chk:   call at_eol
+        jr z,.short
+        call right1
+        dec bc
+        ld a,b
+        or c
+        jr nz,.chk
+        pop hl
+        call goto_pos
+        call count1
+        ld b,h
+        ld c,l
+.rep:   push bc
+        call del_fwd
+        ld a,(r_ch)
+        call ins_char
+        pop bc
+        dec bc
+        ld a,b
+        or c
+        jr nz,.rep
+        jp left1
+.short: pop hl
+        jp goto_pos
+
+c_R:    ld a,2
+        jp insert_mode2
+
+; J: join lines
+c_J:    call count1
+        dec hl
+        ld a,h
+        or l
+        jr nz,.n
+        inc hl
+.n:     ld b,h
+        ld c,l
+.lp:    push bc
+        ld hl,(cur_line)
+        ld de,(tot_lf)
+        or a
+        sbc hl,de
+        jr nc,.end
+        call line_end
+        call del_fwd            ; the LF
+        ; leading blanks of the next line
+.bl:    call cur_char
+        cp ' '
+        jr z,.d
+        cp K_TAB
+        jr nz,.sp
+.d:     call del_fwd
+        jr .bl
+.sp:    call at_eol
+        jr z,.nosp
+        call at_bol
+        jr z,.nosp
+        call prev_char
+        cp ' '
+        jr z,.nosp
+        ld a,' '
+        call ins_char
+        call left1
+        jr .nx
+.nosp:  call at_bol
+        call nz,left1
+.nx:    pop bc
+        dec bc
+        ld a,b
+        or c
+        jr nz,.lp
+        ret
+.end:   pop bc
+        ret
+
+; ~: switch case
+c_tilde:
+        call count1
+        ld b,h
+        ld c,l
+.lp:    call at_eol
+        jr z,.dn
+        call cur_char
+        ld d,a
+        and 0xDF
+        cp 'A'
+        jr c,.mv
+        cp 'Z'+1
+        jr nc,.mv
+        push bc
+        call del_fwd
+        xor 0x20
+        call ins_char
+        pop bc
+        jr .nx
+.mv:    call right1
+.nx:    dec bc
+        ld a,b
+        or c
+        jr nz,.lp
+.dn:    jp clamp_normal
+
+; u / Ctrl-R
+c_u:    call count1
+        ld b,h
+        ld c,l
+.lp:    push bc
+        call do_undo
+        pop bc
+        jr c,.none
+        dec bc
+        ld a,b
+        or c
+        jr nz,.lp
+        ret
+.none:  ld hl,m_oldest
+        jp set_msg
+c_redo: call count1
+        ld b,h
+        ld c,l
+.lp:    push bc
+        call do_redo
+        pop bc
+        jr c,.none
+        dec bc
+        ld a,b
+        or c
+        jr nz,.lp
+        ret
+.none:  ld hl,m_newest
+        jp set_msg
+
+; p / P
+c_p:    xor a
+        jr put2
+c_P:    ld a,1
+put2:   ld (put_before),a
+        ld hl,(yank_len)
+        ld a,h
+        or l
+        jr nz,.has
+        ld hl,m_noreg
+        jp set_msg
+.has:   call count1
+        ld (put_n),hl
+        ld a,(yank_line)
+        or a
+        jr z,.chars
+        ; lines
+        ld a,(put_before)
+        or a
+        jr nz,.above
+        ld hl,(cur_line)
+        ld de,(tot_lf)
+        or a
+        sbc hl,de
+        jr c,.mid
+        call line_end           ; below the last line: LF + text - LF
+        ld a,LF
+        call ins_char
+        call cur_pos
+        ld (put_at),hl
+        call put_text
+        call del_back           ; the extra LF at the end
+        jr .lend
+.mid:   call line_end
+        call right1
+.above: call line_start
+        call cur_pos
+        ld (put_at),hl
+        call put_text
+.lend:  ld hl,(put_at)
+        call goto_pos
+        jp first_nb
+.chars: ld a,(put_before)
+        or a
+        jr nz,.pc
+        call at_eol
+        call nz,right1
+.pc:    call put_text
+        jp left1
+
+; insert the yank register put_n times at the cursor
+put_text:
+        call map_aux
+        ld bc,(put_n)
+.n:     push bc
+        ld hl,YANK_B
+        ld bc,(yank_len)
+.lp:    ld a,(hl)
+        call ins_char
+        jr c,.full
+        inc hl
+        dec bc
+        ld a,b
+        or c
+        jr nz,.lp
+        pop bc
+        dec bc
+        ld a,b
+        or c
+        jr nz,.n
+        ret
+.full:  pop bc
+        ld hl,m_full
+        jp set_msg
+
+; ZZ / ZQ
+c_Z:    call get_key
+        cp 'Z'
+        jp z,ex_x
+        cp 'Q'
+        jp z,ex_qbang
+        ret
+
+c_redraw:
+        jp force_redraw
+
+; Ctrl-G: file information
+c_info:
+        ld de,msg_buf
+        ld a,'"'
+        ld (de),a
+        inc de
+        ld hl,fname+1
+        ld a,(fname)
+        or a
+        jr nz,.n
+        ld hl,m_noname
+        call copy_z
+        jr .q
+.n:     ld b,a
+.c:     ld a,(hl)
+        ld (de),a
+        inc hl
+        inc de
+        djnz .c
+.q:     ld a,'"'
+        ld (de),a
+        inc de
+        ld a,(modified)
+        or a
+        jr z,.nm
+        ld hl,m_modif
+        call copy_z
+.nm:    ld a,' '
+        ld (de),a
+        inc de
+        ld hl,(tot_lf)
+        inc hl
+        call fmt_dec
+        ld hl,m_lines
+        call copy_z
+        push de
+        call buf_len
+        pop de
+        call fmt_dec
+        ld hl,m_chars
+        call copy_z
+        xor a
+        ld (de),a
+        ret
+
+; ---------------------------------------------------------------------
+; scrolling
+c_pgdn:
+        ld hl,(top_line)
+        ld de,TROWS-2
+        add hl,de
+        call clamp_bottom
+        ld (top_line),hl
+        jp scr_to
+c_pgup:
+        ld hl,(top_line)
+        ld de,TROWS-2
+        or a
+        sbc hl,de
+        jr nc,.ok
+        ld hl,0
+.ok:    ld (top_line),hl
+        ld de,TROWS-1
+        add hl,de
+        call clamp_bottom
+        jr scr_to
+c_halfdn:
+        ld de,TROWS/2
+        ld hl,(top_line)
+        add hl,de
+        call clamp_bottom
+        ld (top_line),hl
+        ld hl,(cur_line)
+        ld de,TROWS/2
+        add hl,de
+        call clamp_bottom
+        jr scr_to
+c_halfup:
+        ld hl,(top_line)
+        ld de,TROWS/2
+        or a
+        sbc hl,de
+        jr nc,.ok
+        ld hl,0
+.ok:    ld (top_line),hl
+        ld hl,(cur_line)
+        or a
+        sbc hl,de
+        jr nc,scr_to
+        ld hl,0
+        jr scr_to
+c_scr_dn:                       ; Ctrl-E: the text up by one line
+        ld hl,(top_line)
+        ld de,(tot_lf)
+        or a
+        sbc hl,de
+        ret nc
+        ld hl,(top_line)
+        inc hl
+        ld (top_line),hl
+        ld de,(cur_line)
+        or a
+        sbc hl,de
+        ret c
+        ret z
+        ld hl,(top_line)
+        jr scr_to
+c_scr_up:                       ; Ctrl-Y: the text down by one line
+        ld hl,(top_line)
+        ld a,h
+        or l
+        ret z
+        dec hl
+        ld (top_line),hl
+        ld de,TROWS-1
+        add hl,de
+        ld de,(cur_line)
+        or a
+        sbc hl,de
+        ret nc
+        ld hl,(top_line)
+        ld de,TROWS-1
+        add hl,de
+; HL = line: cursor there at want_col
+scr_to:
+        call goto_line
+        ld hl,(want_col)
+        ld a,h
+        and l
+        inc a
+        jp nz,goto_vcol
+        call line_end
+        jp clamp_normal
+
+; ---------------------------------------------------------------------
+; insert mode (A = 1 insert, 2 replace)
+insert_mode:
+        ld a,1
+insert_mode2:
+        ld (mode),a
+.lp:    call get_key
+        call clear_msg
+        cp K_ESC
+        jr z,.esc
+        cp K_ENTER
+        jr z,.enter
+        cp K_ERASE
+        jr z,.bs
+        cp 8
+        jr z,.bs
+        cp K_DEL
+        jr z,.del
+        cp K_LEFT
+        jr z,.left
+        cp K_RIGHT
+        jr z,.right
+        cp K_UP
+        jr z,.up
+        cp K_DOWN
+        jr z,.down
+        cp K_TAB
+        jr z,.ins
+        cp ' '
+        jr c,.lp
+        cp 0xA0
+        jr c,.ins
+        cp 0xC0
+        jr c,.lp                ; editing / cursor keys
+.ins:   ld b,a
+        ld a,(mode)
+        cp 2
+        jr nz,.i
+        call at_eol             ; replace mode: overwrite
+        call nz,del_fwd
+.i:     ld a,b
+        call ins_char
+        jr nc,.lp
+        ld hl,m_full
+        call set_msg
+        jr .lp
+.enter: ld b,LF
+        jr .i
+.bs:    call del_back
+        jr .lp
+.del:   call del_fwd
+        jr .lp
+.left:  call at_bol
+        call nz,left1
+        jr .lp
+.right: call at_eol
+        call nz,right1
+        jr .lp
+.up:    call set_want
+        call m_up
+        jr .lp
+.down:  call set_want
+        call m_down
+        jp .lp
+.esc:   xor a
+        ld (mode),a
+        call at_bol
+        call nz,left1
+        call set_want
+        ret

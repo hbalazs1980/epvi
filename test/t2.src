@@ -1,0 +1,6 @@
+B
+T ihello{ESC}
+wait 20
+pages
+peek 27E3 10
+peek 4000 10

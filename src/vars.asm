@@ -1,0 +1,134 @@
+; =====================================================================
+;  variables (page 0, after the program; cleared at start)
+; =====================================================================
+vars_start:
+vbase:      dw 0
+fc_ch:      db 0
+
+gs:         dw 0
+ge:         dw 0
+cur_line:   dw 0
+tot_lf:     dw 0
+top_line:   dw 0
+top_phys:   dw 0
+cur_row:    dw 0
+cur_vcol:   dw 0
+leftcol:    dw 0
+want_col:   dw 0
+txt_w:      db 0
+set_nu:     db 0
+modified:   db 0
+buf_full:   db 0
+mode:       db 0
+gl_t:       dw 0
+gl_p:       dw 0
+gv_t:       dw 0
+
+; drawing
+rp:         dw 0
+rline:      dw 0
+rrow:       db 0
+r_eof:      db 0
+rvcol:      dw 0
+rskip:      dw 0
+disp_top:   dw 0
+rowtab:     ds SROWS*2
+r_gap:      db 0
+brow:       db 0
+baddr:      dw 0
+bplane:     db 0
+hrow:       db 0
+numtmp:     ds 8
+
+; normal mode
+count:      dw 0
+nkey:       db 0
+mkey:       db 0
+mtype:      db 0
+mfail:      db 0
+keep_want:  db 0
+op_mode:    db 0
+op_key:     db 0
+op_count:   dw 0
+op_start:   dw 0
+op_end:     dw 0
+ra:         dw 0
+rb:         dw 0
+r_ch:       db 0
+bigword:    db 0
+w_cls:      db 0
+w_line:     dw 0
+last_fcmd:  db 0
+last_fch:   db 0
+fc_cmd:     db 0
+fc_start:   dw 0
+pm_this:    db 0
+pm_other:   db 0
+pm_depth:   dw 0
+ind_dir:    db 0
+ind_last:   dw 0
+put_before: db 0
+put_n:      dw 0
+put_at:     dw 0
+yank_len:   dw 0
+yank_line:  db 0
+
+; undo
+ulp:        dw 0
+ulmax:      dw 0
+last_ent:   dw 0
+last_ok:    db 0
+log_off:    db 0
+mark_pending: db 0
+mark_pos:   dw 0
+lg_ch:      db 0
+lg_pos:     dw 0
+undo_lost:  db 0
+ue_len:     dw 0
+ue_pos:     dw 0
+ue_data:    dw 0
+ue_next:    dw 0
+
+; command line / search / files
+cmd_active: db 0
+cmd_prompt: db 0
+cmd_len:    db 0
+cmd_buf:    ds COLS+2
+ex_word:    ds 8
+ex_bang:    db 0
+ex_arg:     dw 0
+argname:    ds 64
+fname:      ds 64
+search_pat: ds 64
+pat_len:    db 0
+search_dir: db 0
+s_dir:      db 0
+s_len:      dw 0
+s_start:    dw 0
+s_p:        dw 0
+s_wrap:     db 0
+s_cnt:      dw 0
+sub_all:    db 0
+sub_g:      db 0
+sub_n:      dw 0
+sub_end:    dw 0
+sub_last:   dw 0
+sub_rep:    ds 64
+rep_len:    db 0
+fi_name:    dw 0
+fi_start:   dw 0
+fi_st:      db 0
+fi_opened:  db 0
+file_crlf:  db 0
+ld_bytes:   dw 0
+wr_bytes:   dw 0
+msg_buf:    ds 100
+iobuf:      ds 256
+
+shadow:     ds SROWS*(COLS+2)
+        ALIGN 256
+font:       ds 9*256
+linebuf:    ds COLS
+row_mask:   db 0
+row_curs:   db 0
+vars_end:

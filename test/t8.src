@@ -1,0 +1,15 @@
+B
+T :e file:big.txt{ENTER}
+wait 80
+T 23j
+wait 30
+S s0
+T j
+wait 15
+S s1
+T j
+wait 15
+S s2
+T j
+wait 15
+S s3

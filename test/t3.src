@@ -1,0 +1,27 @@
+B
+T :e file:hello.c{ENTER}
+wait 30
+wait 60
+S b1
+T jjjjjw
+wait 60
+S b2
+T dd
+wait 60
+S b3
+T Gp
+wait 60
+S b4
+T uu
+wait 60
+S b5
+T /printf{ENTER}
+wait 60
+S b6
+T :%s/i/II/g{ENTER}
+wait 20
+wait 60
+S b7
+T u:set nu{ENTER}
+wait 60
+S b8

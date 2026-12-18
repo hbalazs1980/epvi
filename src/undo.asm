@@ -1,0 +1,419 @@
+; =====================================================================
+;  undo / redo log in the aux segment (page 3, UNDO_B..UNDO_E)
+;  entry: [type][pos:2][len:2] data[len] [len:2][type]
+;  type 1 = inserted text, 2 = deleted text, 3 = group mark (len 0)
+; =====================================================================
+U_INS   equ 1
+U_DEL   equ 2
+U_MARK  equ 3
+
+map_aux:
+        push af
+        ld a,(seg_aux)
+        out (0xB3),a
+        pop af
+        ret
+
+undo_reset:
+        ld hl,UNDO_B
+        ld (ulp),hl
+        ld (ulmax),hl
+        xor a
+        ld (last_ok),a
+        ret
+
+; start of a normal mode command: the next change opens a new group
+begin_cmd:
+        call cur_pos
+        ld (mark_pos),hl
+        ld a,1
+        ld (mark_pending),a
+        ret
+
+; A = inserted character (at the cursor position, before gs moves)
+log_ins:
+        ld (lg_ch),a
+        ld a,(log_off)
+        or a
+        ret nz
+        push hl
+        push de
+        push bc
+        call map_aux
+        call log_prep
+        call cur_pos
+        ld (lg_pos),hl
+        ; merge: last entry is an insert that ends here
+        ld a,(last_ok)
+        or a
+        jr z,.new
+        ld ix,(last_ent)
+        ld a,(ix+0)
+        cp U_INS
+        jr nz,.new
+        ld l,(ix+1)
+        ld h,(ix+2)
+        ld e,(ix+3)
+        ld d,(ix+4)
+        add hl,de
+        ld de,(lg_pos)
+        or a
+        sbc hl,de
+        jr nz,.new
+        call log_grow
+        jr c,.new
+        jr .done
+.new:   ld a,U_INS
+        call log_new
+.done:  pop bc
+        pop de
+        pop hl
+        ret
+
+; A = deleted character (the one under the cursor)
+log_del:
+        ld (lg_ch),a
+        ld a,(log_off)
+        or a
+        ret nz
+        push hl
+        push de
+        push bc
+        call map_aux
+        call log_prep
+        call cur_pos
+        ld (lg_pos),hl
+        ld a,(last_ok)
+        or a
+        jr z,.new
+        ld ix,(last_ent)
+        ld a,(ix+0)
+        cp U_DEL
+        jr nz,.ins
+        ; a delete at the same position: append
+        ld l,(ix+1)
+        ld h,(ix+2)
+        ld de,(lg_pos)
+        or a
+        sbc hl,de
+        jr nz,.new
+        call log_grow
+        jr c,.new
+        jr .done
+.ins:   cp U_INS
+        jr nz,.new
+        ; deleting the last typed character: shrink the insert
+        ld l,(ix+1)
+        ld h,(ix+2)
+        ld e,(ix+3)
+        ld d,(ix+4)
+        add hl,de
+        dec hl
+        ld de,(lg_pos)
+        or a
+        sbc hl,de
+        jr nz,.new
+        ld hl,(ulp)
+        ld de,-4
+        add hl,de               ; last data byte
+        ld a,(lg_ch)
+        cp (hl)
+        jr nz,.new
+        call log_shrink
+        jr .done
+.new:   ld a,U_DEL
+        call log_new
+.done:  pop bc
+        pop de
+        pop hl
+        ret
+
+; before a logged change: drop the redo part, push a pending mark
+log_prep:
+        ld hl,(ulp)
+        ld (ulmax),hl
+        ld a,(mark_pending)
+        or a
+        ret z
+        xor a
+        ld (mark_pending),a
+        ld hl,(ulp)
+        ld de,UNDO_E-8
+        or a
+        sbc hl,de
+        call nc,log_overflow
+        ld hl,(ulp)
+        ld (hl),U_MARK
+        inc hl
+        ld de,(mark_pos)
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        xor a
+        ld b,4
+.z:     ld (hl),a
+        inc hl
+        djnz .z
+        ld (hl),U_MARK
+        inc hl
+        ld (ulp),hl
+        ld (ulmax),hl
+        xor a
+        ld (last_ok),a
+        ret
+
+; the log is full: start it again (older changes cannot be undone)
+log_overflow:
+        ld hl,UNDO_B
+        ld (ulp),hl
+        ld (ulmax),hl
+        xor a
+        ld (last_ok),a
+        ld a,1
+        ld (undo_lost),a
+        ret
+
+; A = type: new entry with lg_pos, len 1, data lg_ch
+log_new:
+        ld c,a
+        ld hl,(ulp)
+        ld de,UNDO_E-9-8
+        or a
+        sbc hl,de
+        jr c,.room
+        call log_overflow
+        ; keep the group: a mark at the current command start
+        push bc
+        ld a,1
+        ld (mark_pending),a
+        call log_prep
+        pop bc
+.room:  ld hl,(ulp)
+        ld (last_ent),hl
+        ld (hl),c
+        inc hl
+        ld de,(lg_pos)
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld (hl),1
+        inc hl
+        ld (hl),0
+        inc hl
+        ld a,(lg_ch)
+        ld (hl),a
+        inc hl
+        ld (hl),1
+        inc hl
+        ld (hl),0
+        inc hl
+        ld (hl),c
+        inc hl
+        ld (ulp),hl
+        ld (ulmax),hl
+        ld a,1
+        ld (last_ok),a
+        ret
+
+; append lg_ch to the last entry (IX).  CF = no room
+log_grow:
+        ld hl,(ulp)
+        ld de,UNDO_E-1
+        or a
+        sbc hl,de
+        ccf
+        ret c
+        ld hl,(ulp)
+        dec hl
+        ld b,(hl)               ; type
+        dec hl
+        dec hl
+        ld a,(lg_ch)
+        ld (hl),a               ; data byte over the old trailer
+        inc hl
+        ld e,(ix+3)
+        ld d,(ix+4)
+        inc de
+        ld (ix+3),e
+        ld (ix+4),d
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld (hl),b
+        inc hl
+        ld (ulp),hl
+        ld (ulmax),hl
+        or a
+        ret
+
+; remove the last data byte of the last entry (IX); drop it if empty
+log_shrink:
+        ld e,(ix+3)
+        ld d,(ix+4)
+        dec de
+        ld a,d
+        or e
+        jr z,.drop
+        ld (ix+3),e
+        ld (ix+4),d
+        ld hl,(ulp)
+        dec hl
+        ld b,(hl)               ; type
+        ld hl,(ulp)
+        ld bc,-4
+        add hl,bc
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld a,(ix+0)
+        ld (hl),a
+        inc hl
+        ld (ulp),hl
+        ld (ulmax),hl
+        ret
+.drop:  ld hl,(last_ent)
+        ld (ulp),hl
+        ld (ulmax),hl
+        xor a
+        ld (last_ok),a
+        ret
+
+; ---------------------------------------------------------------------
+; u: undo one group.  CF = nothing to undo
+do_undo:
+        call map_aux
+        ld hl,(ulp)
+        ld de,UNDO_B
+        or a
+        sbc hl,de
+        scf
+        ret z
+        ld a,1
+        ld (log_off),a
+.lp:    ld hl,(ulp)
+        dec hl
+        ld a,(hl)               ; type
+        dec hl
+        ld d,(hl)
+        dec hl
+        ld e,(hl)               ; DE = len
+        or a
+        sbc hl,de
+        ld bc,-5
+        add hl,bc               ; HL = entry start
+        ld (ulp),hl
+        ld (ue_len),de
+        cp U_MARK
+        jr z,.mark
+        push af
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        inc hl
+        inc hl
+        ld (ue_data),hl
+        ex de,hl
+        ld (ue_pos),hl
+        call goto_pos
+        pop af
+        cp U_INS
+        jr nz,.redel
+        ld bc,(ue_len)          ; undo an insert: delete it
+        call del_n
+        jr .lp
+.redel: call ue_insert          ; undo a delete: insert the text again
+        jr .lp
+.mark:  inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ex de,hl
+        call goto_pos
+        jr undo_end
+
+; Ctrl-R: redo one group.  CF = nothing to redo
+do_redo:
+        call map_aux
+        ld hl,(ulp)
+        ld de,(ulmax)
+        or a
+        sbc hl,de
+        scf
+        ret z
+        ld a,1
+        ld (log_off),a
+        ld hl,(ulp)
+        ld de,8                 ; skip the group mark
+        add hl,de
+.lp:    ld (ulp),hl
+        ld de,(ulmax)
+        or a
+        sbc hl,de
+        jr z,.end
+        ld hl,(ulp)
+        ld a,(hl)
+        cp U_MARK
+        jr z,.end
+        push af
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld b,(hl)
+        inc hl
+        ld (ue_data),hl
+        ld (ue_len),bc
+        add hl,bc
+        inc hl
+        inc hl
+        inc hl
+        ld (ue_next),hl
+        ex de,hl
+        ld (ue_pos),hl
+        call goto_pos
+        pop af
+        cp U_INS
+        jr nz,.del
+        call ue_insert
+        jr .nx
+.del:   ld bc,(ue_len)
+        call del_n
+.nx:    ld hl,(ue_pos)
+        call goto_pos
+        ld hl,(ue_next)
+        jr .lp
+.end:
+undo_end:
+        xor a
+        ld (log_off),a
+        ld (last_ok),a
+        inc a
+        ld (modified),a
+        call clamp_normal
+        call set_want
+        or a
+        ret
+
+; insert ue_len bytes from ue_data at the cursor, cursor back to ue_pos
+ue_insert:
+        ld hl,(ue_data)
+        ld bc,(ue_len)
+.lp:    ld a,b
+        or c
+        jr z,.dn
+        ld a,(hl)
+        call ins_char
+        inc hl
+        dec bc
+        jr .lp
+.dn:    ld hl,(ue_pos)
+        jp goto_pos

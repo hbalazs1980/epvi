@@ -1,0 +1,365 @@
+; =====================================================================
+;  start-up, EXOS helpers, keyboard, exit
+; =====================================================================
+start:
+        ld sp,0x4000
+        call alloc_segments
+        jp nz,no_memory
+        ; the help page goes to the aux segment, then the variables
+        ; (which overlay it) are cleared
+        call map_aux
+        ld hl,help_text
+        ld de,HELP_B
+        ld bc,help_end-help_text
+        ldir
+        ld hl,vars_start
+        ld de,vars_start+1
+        ld bc,vars_end-vars_start-1
+        ld (hl),0
+        ldir
+        call sys_in
+        call video_open
+        call sys_out
+        jp nz,fatal_video
+        call font_capture
+        call park_cursor
+        call init_rowtab
+        call force_redraw
+        call buf_clear
+        call undo_reset
+        ld hl,m_welcome
+        call set_msg
+        jp normal_loop
+
+; ---------------------------------------------------------------------
+; EXOS calls need the system segment (FF) in page 2.  sys_in puts it
+; there, sys_out puts our second text segment back.  AF is kept.
+sys_in:
+        push af
+        ld a,0xFF
+        out (0xB2),a
+        pop af
+        ret
+sys_out:
+        push af
+        ld a,(seg_t+1)
+        out (0xB2),a
+        pop af
+        ret
+
+; ---------------------------------------------------------------------
+; segments: 2 for the text (32 KB) and 1 for undo + yank.  With only 2
+; free segments the text gets 16 KB.  NZ = not enough memory.
+alloc_segments:
+        ld hl,seg_list
+        ld b,3
+.lp:    push bc
+        push hl
+        EXOS 24
+        ld (seg_tmp),bc
+        pop hl
+        pop bc
+        or a
+        jr nz,.no
+        ld a,(seg_tmp)
+        ld (hl),a
+        inc hl
+        ld a,(seg_n)
+        inc a
+        ld (seg_n),a
+        djnz .lp
+        jr .got
+.no:    cp 0x7F                 ; .SHARE: a shared segment, give it back
+        jr nz,.got
+        ld bc,(seg_tmp)
+        EXOS 25
+.got:   ld a,(seg_n)
+        cp 2
+        jr c,.fail
+        ld hl,seg_list
+        ld a,(hl)
+        ld (seg_t),a
+        out (0xB1),a
+        inc hl
+        ld a,(seg_n)
+        cp 3
+        jr c,.two
+        ld a,(hl)               ; 3 segments: text = 1st + 2nd, aux = 3rd
+        ld (seg_t+1),a
+        inc hl
+        ld a,(hl)
+        ld (seg_aux),a
+        ld hl,TB+0x8000
+        jr .set
+.two:   ld a,(hl)               ; 2 segments: text = 1st only, aux = 2nd
+        ld (seg_aux),a
+        ld a,0xFF               ; page 2 stays the system segment
+        ld (seg_t+1),a
+        ld hl,TB+0x4000
+.set:   ld (tend),hl
+        xor a
+        ret
+.fail:  or 1
+        ret
+
+free_segments:
+        ld hl,seg_list
+        ld a,(seg_n)
+        or a
+        ret z
+        ld b,a
+.lp:    ld c,(hl)
+        inc hl
+        push bc
+        push hl
+        EXOS 25
+        pop hl
+        pop bc
+        djnz .lp
+        xor a
+        ld (seg_n),a
+        ret
+
+; ---------------------------------------------------------------------
+; open the 80 column software text page and the keyboard (in sys mode)
+video_open:
+        ld bc,0x0116            ; MODE_VID = 2 (software text, 80 columns)
+        ld d,2
+        EXOS 16
+        ld bc,0x0117            ; COLR_VID = 0
+        ld d,0
+        EXOS 16
+        ld bc,0x0118            ; X_SIZ_VID = 40 (x2 = 80 characters)
+        ld d,40
+        EXOS 16
+        ld bc,0x0119            ; Y_SIZ_VID
+        ld d,SROWS
+        EXOS 16
+        ld a,CH_VID
+        ld de,s_video
+        EXOS 1
+        or a
+        ret nz
+        ld a,CH_KBD
+        ld de,s_kbd
+        EXOS 1
+        or a
+        ret nz
+        ld a,CH_VID
+        ld de,vid_init
+        ld bc,vid_init_e-vid_init
+        EXOS 8
+        ld a,CH_VID
+        ld bc,0x0101            ; @@DISP from row 1
+        ld de,SROWS*256+1       ; all rows, screen line 1
+        EXOS 11
+        or a
+        ret nz
+        ld a,CH_VID
+        ld b,3                  ; @@ADDR
+        EXOS 11
+        ld (vbase),bc
+        or a
+        ret
+
+; ---------------------------------------------------------------------
+; copy the EXOS character set out of the bitmap: print 32..255 on rows
+; 1-3, then read the 9 scan lines of every cell.  font = 9 planes of 256
+font_capture:
+        call sys_in
+        ld a,32
+        ld (fc_ch),a
+        ld c,0                  ; row
+.row:   push bc
+        ld a,c
+        add a,0x21
+        ld (esc_pos+2),a
+        ld a,0x20+1
+        ld (esc_pos+3),a
+        ld a,CH_VID
+        ld de,esc_pos
+        ld bc,4
+        EXOS 8
+        ld b,80
+.ch:    push bc
+        ld a,(fc_ch)
+        ld b,a
+        inc a
+        ld (fc_ch),a
+        ld a,CH_VID
+        EXOS 7
+        pop bc
+        ld a,(fc_ch)
+        or a
+        jr z,.dn
+        djnz .ch
+.dn:    pop bc
+        inc c
+        ld a,(fc_ch)
+        or a
+        jr nz,.row
+        call sys_out
+        ; read the cells back
+        ld c,32
+.cell:  ld a,c
+        sub 32
+        ld e,0                  ; row
+.div:   cp 80
+        jr c,.dv
+        sub 80
+        inc e
+        jr .div
+.dv:    ; HL = vbase + row*720 + col
+        push bc
+        ld l,a
+        ld h,0
+        ld a,e
+        ld de,ROWB
+.mul:   or a
+        jr z,.md
+        add hl,de
+        dec a
+        jr .mul
+.md:    ld de,(vbase)
+        add hl,de               ; Nick address of the cell's top line
+        pop bc
+        ld b,0                  ; plane
+        ld de,font
+        ld e,c
+.pl:    push hl
+        call vmap               ; HL -> CPU address in page 3
+        ld a,(hl)
+        and 0x7E
+        ld (de),a
+        pop hl
+        push bc
+        ld bc,COLS
+        add hl,bc
+        pop bc
+        inc d
+        inc b
+        ld a,b
+        cp 9
+        jr nz,.pl
+        inc c
+        jr nz,.cell
+        ; control characters: the glyph of c+64
+        ld c,0
+.ctl:   ld de,font
+        ld e,c
+        ld hl,font+64
+        ld l,c
+        ld a,l
+        add a,64
+        ld l,a
+        ld b,9
+.cl:    ld a,(hl)
+        ld (de),a
+        inc h
+        inc d
+        djnz .cl
+        inc c
+        ld a,c
+        cp 32
+        jr nz,.ctl
+        ; '~' as vim shows it (the EXOS font has another glyph there)
+        ld hl,font+'~'
+        ld de,tilde_gl
+        ld b,9
+.tl:    ld a,(de)
+        ld (hl),a
+        inc de
+        inc h
+        djnz .tl
+        ret
+tilde_gl:   db 0,0,0,0x32,0x4C,0,0,0,0
+
+; the (invisible) EXOS cursor goes to the bottom right corner
+park_cursor:
+        ld a,0x20+SROWS
+        ld (esc_pos+2),a
+        ld a,0x20+COLS
+        ld (esc_pos+3),a
+        call sys_in
+        ld a,CH_VID
+        ld de,esc_pos
+        ld bc,4
+        EXOS 8
+        jp sys_out
+
+; HL = Nick address -> page 3 mapped, HL = CPU address
+vmap:
+        push af
+        ld a,h
+        rlca
+        rlca
+        and 3
+        or 0xFC
+        out (0xB3),a
+        ld a,h
+        or 0xC0
+        ld h,a
+        pop af
+        ret
+
+; ---------------------------------------------------------------------
+; get_key: redraw while nothing is waiting, then read one key -> A
+get_key:
+        call sys_in
+        ld a,CH_KBD
+        EXOS 9                  ; C = 0: a character is waiting
+        call sys_out
+        ld a,c
+        or a
+        call nz,redraw
+        call sys_in
+        ld a,CH_KBD
+        EXOS 5
+        call sys_out
+        ld a,b
+        ret
+
+; key_ready: Z = a key is waiting
+key_ready:
+        call sys_in
+        ld a,CH_KBD
+        EXOS 9
+        call sys_out
+        ld a,c
+        or a
+        ret
+
+; ---------------------------------------------------------------------
+; leave the editor and start IS-BASIC
+quit_editor:
+        call sys_in
+        ld a,CH_FILE
+        EXOS 3
+        ld a,CH_VID
+        EXOS 3
+        ld a,CH_KBD
+        EXOS 3
+        call free_segments
+        ld de,s_basic
+        EXOS 26
+        ld c,0x80               ; no BASIC: warm reset
+        EXOS 0
+        jr $
+
+no_memory:
+fatal_video:
+        call sys_in
+        call free_segments
+        ld de,s_basic
+        EXOS 26
+        ld c,0x80
+        EXOS 0
+        jr $
+
+s_video:    db 6,'VIDEO:'
+s_kbd:      db 9,'KEYBOARD:'
+s_basic:    db 5,'BASIC'
+; palette: 0/1 text, 2/3 cursor, 4/5 status line, 6/7 '~' rows
+vid_init:   db 27,'o',27,'s'
+            db 27,'C',0x00,0x92,0x92,0x00,0x24,0xFF,0x00,0x24
+vid_init_e:

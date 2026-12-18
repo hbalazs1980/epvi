@@ -1,0 +1,7 @@
+B
+peek 2805 4
+T :e file:big.txt{ENTER}
+wait 300
+peek 2805 14
+pc
+S e1
