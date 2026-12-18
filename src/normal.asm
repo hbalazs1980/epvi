@@ -422,7 +422,6 @@ yank_range:
 .ok:    push bc
         ld hl,(ra)
         call goto_pos
-        call map_aux
         pop bc
         ld (yank_len),bc
         ld a,b
@@ -430,7 +429,9 @@ yank_range:
         jr z,.e
         ld hl,(ge)
         ld de,YANK_B
+        call map_yank
         ldir
+        call map_aux
         call pk
 .e:     ld a,(mtype)
         cp MT_LINE
@@ -439,7 +440,9 @@ yank_range:
         ld hl,(yank_len)
         ld de,YANK_B
         add hl,de
+        call map_yank
         ld (hl),LF
+        call map_aux
         ld hl,(yank_len)
         inc hl
         ld (yank_len),hl
@@ -751,7 +754,7 @@ put_text:
 .n:     push bc
         ld hl,YANK_B
         ld bc,(yank_len)
-        call ins_block
+        call ins_yank
         jr c,.full
         pop bc
         dec bc
@@ -769,7 +772,7 @@ put_text:
 ; ZZ / ZQ
 c_Z:    call get_key
         cp 'Z'
-        jp z,ex_x
+        jp z,x_x
         cp 'Q'
         jp z,ex_qbang
         ret

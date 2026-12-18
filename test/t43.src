@@ -1,0 +1,16 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T :e file:hello.c{ENTER}
+wait 40
+T :ls{ENTER}
+wait 40
+T {ESC}
+wait 10
+S a
+T :b1{ENTER}
+wait 10
+S b
+T i{C-^}{ESC}ga
+wait 5
+S c

@@ -13,3 +13,12 @@ m_nomark:   db 'E20: Mark not set',0
 m_mvself:   db 'E134: Cannot move a range of lines into itself',0
 m_ga1:      db '>  ',0
 m_ga2:      db ',  Hex ',0
+m_nobuf:    db 'E: Too many buffers',0
+m_nomem:    db 'E: No memory for a new buffer',0
+m_noalt:    db 'E23: No alternate file',0
+m_nobufn:   db 'E86: Buffer does not exist',0
+m_e89:      db 'E89: No write since last change for this buffer (add ! to override)',0
+m_e162:     db 'E162: No write since last change for buffer ',0
+m_e141:     db 'E141: No file name for a buffer',0
+m_line:     db 'line ',0
+m_presskey: db 'Press a key to continue',0

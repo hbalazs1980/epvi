@@ -4,6 +4,8 @@
 esc_pos:    db 27,'=',0x21,0x21
 esc_scr:    db 27,'U',0x21,0x20+TROWS
 seg_aux:    db 0
+seg_yk:     db 0
+ib_seg:     db 0
 cur_p3:     db 0xFC
 
 m_insert:   db '-- INSERT --',0
@@ -17,7 +19,7 @@ m_linesw:   db 'L, ',0
 m_byteswr:  db 'B written',0
 m_dos:      db ' [dos]',0
 m_newfile:  db '[New file]',0
-m_yankbig:  db 'Too much text for the register (6 KB)',0
+m_yankbig:  db 'Too much text for the register (14 KB)',0
 m_full:     db 'E: Text buffer full',0
 m_oldest:   db 'Already at oldest change',0
 m_newest:   db 'Already at newest change',0

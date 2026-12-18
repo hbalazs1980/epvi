@@ -28,12 +28,12 @@ DOT_B       equ AUXF+0x100  ; keys of the last change (256)
 MAC_T       equ AUXF+0x200  ; macro being recorded (256)
 MAC_B       equ AUXF+0x300  ; macro registers (512)
 MAC_E       equ AUXF+0x500
-YANK_B      equ AUXF+0x500  ; yank register
+YANK_B      equ (aux2_end+0xFF) & 0xFF00 ; yank register (2nd segment)
 YANK_E      equ 0xFFF0
 UNDO1       equ 0x0C00      ; undo log of a 1 / 2 segment buffer
 UNDO2       equ 0x1800
-POOLMAX     equ 64
-NBUF        equ 8
+POOLMAX     equ 128
+NBUF        equ 32
 
 ; ---- key codes (EXOS keyboard) ---------------------------------------
 K_UP        equ 0xB0
@@ -69,12 +69,21 @@ prog_end:
         ORG 0x4000
         DISP 0xC000
 aux_start:
+        db "EPVI-AUX"           ; start-up finds the segment by this
         INCLUDE "aux.asm"
-        INCLUDE "help.asm"
 aux_img_end:
+        ASSERT MAC_E <= 0x10000
+        BLOCK 0x10000-$,0       ; the image fills its segment
         ENT
-com_end     equ 0x4000+aux_img_end-0xC000
-        ASSERT YANK_E-YANK_B >= 0x1000
+        ; the second segment (page 2 at load): help pages, yank register
+        ORG 0x8000
+        DISP 0xC000
+aux2_start:
+        INCLUDE "help.asm"
+aux2_end:
+        ENT
+com_end     equ 0x8000+aux2_end-0xC000
+        ASSERT YANK_E-YANK_B >= 0x3000
         ASSERT bufv_end-bufv_start <= 0x100
         SAVEBIN "../build/epvi.com",0x00F0,com_end-0x00F0
         ORG prog_end

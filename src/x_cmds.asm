@@ -20,6 +20,7 @@ more_tab:
         db '&' : dw x_amp
         db 'z' : dw x_z
         db '"' : dw x_reg
+        db 0x1E : dw x_alt
         db 0
 
 ; motions that do_motion does not know (A = key).  CF = none
@@ -593,7 +594,7 @@ i_cr:   call get_key            ; Ctrl-R x: the register
         ld (put_save),hl
         ld hl,YANK_B
         ld bc,(yank_len)
-        jp ins_block
+        jp ins_yank
 
 ; insert mode left: remember the place (gi, '^)
 x_ins_esc:

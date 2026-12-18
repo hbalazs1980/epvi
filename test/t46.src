@@ -1,0 +1,23 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T :e file:hello.c{ENTER}
+wait 40
+T :e file:long.txt{ENTER}
+wait 40
+T :ls{ENTER}
+wait 50
+S ls
+T {ESC}
+wait 30
+T :bn{ENTER}
+wait 30
+S bn
+T x:bp{ENTER}
+wait 30
+S bp
+T :q{ENTER}
+wait 30
+S q
+T :w file:o.txt{ENTER}
+wait 40

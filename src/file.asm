@@ -146,7 +146,7 @@ fins:
         sbc hl,de
         pop de
         jr z,.full
-        ld hl,(gs)
+.go:    ld hl,(gs)
         ld (hl),a
         inc hl
         ld (gs),hl
@@ -161,7 +161,9 @@ fins:
 .ok:    pop hl
         or a
         ret
-.full:  pop hl
+.full:  call x_grow
+        jr nc,.go
+        pop hl
         ld a,1
         ld (buf_full),a
         scf

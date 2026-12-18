@@ -1,0 +1,12 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T :e file:hello.c{ENTER}
+wait 40
+T :bd 1{ENTER}
+wait 30
+T G:r file:b18.txt{ENTER}
+wait 1500
+S r
+T :w file:o.txt{ENTER}
+wait 400

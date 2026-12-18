@@ -671,7 +671,7 @@ fmt_num5:
 force_redraw:
         ld hl,shadow
         ld de,shadow+1
-        ld bc,SROWS*82-1
+        ld bc,SROWS*SHW-1
         ld (hl),0xFE
         ldir
         ret

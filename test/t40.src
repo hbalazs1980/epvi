@@ -1,0 +1,31 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T :e file:hello.c{ENTER}
+wait 40
+T yy:b1{ENTER}
+wait 30
+T P:ls{ENTER}
+wait 40
+S ls
+T {ESC}
+wait 30
+T :q{ENTER}
+wait 30
+S q1
+T :b#{LEFT}{ENTER}
+wait 30
+S alt
+T dd:bd{ENTER}
+wait 30
+S bd
+T :bd!{ENTER}
+wait 30
+T :ls{ENTER}
+wait 40
+S ls2
+T {ESC}
+wait 30
+T :w file:o.txt{ENTER}
+wait 40
+S end

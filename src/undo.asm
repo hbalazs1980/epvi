@@ -428,6 +428,10 @@ ins_block:
         sbc hl,de
         sbc hl,bc
         jr nc,.room
+        call x_grow
+        ld hl,(ib_src)
+        ld bc,(ib_len)
+        jr nc,ins_block
         ld a,1
         ld (buf_full),a
         scf
@@ -474,7 +478,9 @@ ins_block:
         inc hl
         ex de,hl
         ld hl,(ib_src)
+        call map_src
         ldir
+        call map_aux
         ex de,hl
         ld bc,(ib_len)
         ld (hl),c
@@ -492,7 +498,9 @@ ins_block:
         ld hl,(ib_src)
         ld de,(gs)
         ld bc,(ib_len)
+        call map_src
         ldir
+        call map_aux
         ld hl,(gs)
         ld (gs),de
         ld bc,(ib_len)

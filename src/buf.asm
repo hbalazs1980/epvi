@@ -305,7 +305,7 @@ ins_char:
         or a
         sbc hl,de
         jr z,.full
-        call x_ins1             ; marks follow the text
+.go:    call x_ins1             ; marks follow the text
         ld hl,(gs)
         ld (hl),a
         push af
@@ -327,7 +327,9 @@ ins_char:
         pop hl
         or a
         ret
-.full:  pop de
+.full:  call x_grow             ; a second segment?
+        jr nc,.go
+        pop de
         pop hl
         ld a,1
         ld (buf_full),a

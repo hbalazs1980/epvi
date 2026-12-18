@@ -123,23 +123,26 @@ x_ex_cmd:
 ex_tab:
         db 'w',0 : dw ex_w
         db 'write',0 : dw ex_w
-        db 'wa',0 : dw ex_w
+        db 'wa',0 : dw x_wa
+        db 'wall',0 : dw x_wa
         db 'up',0 : dw ex_up
         db 'update',0 : dw ex_up
         db 'sav',0 : dw ex_sav
         db 'saveas',0 : dw ex_sav
-        db 'q',0 : dw ex_q
-        db 'quit',0 : dw ex_q
-        db 'qa',0 : dw ex_q
-        db 'qall',0 : dw ex_q
-        db 'wq',0 : dw ex_wq
-        db 'wqa',0 : dw ex_wq
-        db 'x',0 : dw ex_xc
-        db 'xit',0 : dw ex_xc
-        db 'xa',0 : dw ex_xc
-        db 'exit',0 : dw ex_xc
-        db 'e',0 : dw ex_e
-        db 'edit',0 : dw ex_e
+        db 'q',0 : dw x_quit
+        db 'quit',0 : dw x_quit
+        db 'qa',0 : dw x_qa
+        db 'qall',0 : dw x_qa
+        db 'wq',0 : dw x_wq
+        db 'wqa',0 : dw x_wqa
+        db 'wqall',0 : dw x_wqa
+        db 'xa',0 : dw x_wqa
+        db 'xall',0 : dw x_wqa
+        db 'x',0 : dw x_x
+        db 'xit',0 : dw x_x
+        db 'exit',0 : dw x_x
+        db 'e',0 : dw x_edit
+        db 'edit',0 : dw x_edit
         db 'r',0 : dw ex_r
         db 'read',0 : dw ex_r
         db 'set',0 : dw ex_set
@@ -148,8 +151,22 @@ ex_tab:
         db 'help',0 : dw ex_help
         db 'f',0 : dw ex_file
         db 'file',0 : dw ex_file
-        db 'new',0 : dw ex_new
-        db 'enew',0 : dw ex_new
+        db 'new',0 : dw x_enew
+        db 'enew',0 : dw x_enew
+        db 'ls',0 : dw x_ls
+        db 'buffers',0 : dw x_ls
+        db 'files',0 : dw x_ls
+        db 'b',0 : dw x_b
+        db 'buffer',0 : dw x_b
+        db 'bn',0 : dw x_bn
+        db 'bnext',0 : dw x_bn
+        db 'bp',0 : dw x_bp
+        db 'bN',0 : dw x_bp
+        db 'bprevious',0 : dw x_bp
+        db 'bd',0 : dw x_bd
+        db 'bdelete',0 : dw x_bd
+        db 'bw',0 : dw x_bd
+        db 'bwipeout',0 : dw x_bd
         db 'noh',0 : dw ex_nop
         db 'nohlsearch',0 : dw ex_nop
         db 's',0 : dw ex_s
@@ -1210,7 +1227,7 @@ set_tab:
 ; ---------------------------------------------------------------------
 ; :help - pages of keys; a key shows the next page, ESC returns
 ex_help:
-        ld hl,help_text
+        ld hl,help_text-0x4000  ; the help segment is put in page 2
 .page:  xor a
 .row:   ld (hrow),a
         push hl
@@ -1220,6 +1237,8 @@ ex_help:
         ld (hl),' '
         ldir
         pop hl
+        ld a,(seg_yk)
+        out (0xB2),a
         ld de,linebuf
 .ch:    ld a,(hl)
         inc hl
@@ -1233,7 +1252,8 @@ ex_help:
 .c:     ld (de),a
         inc de
         jr .ch
-.eol:   ld a,0xFF
+.eol:   call hdr_done          ; page 2 back
+        ld a,0xFF
         ld (row_curs),a
         ld a,(hrow)
         cp TROWS
@@ -1254,7 +1274,10 @@ ex_help:
         pop hl
         cp K_ESC
         ret z
+        ld a,(seg_yk)
+        out (0xB2),a
         ld a,(hl)
+        call hdr_done
         cp 0xFF                 ; the end of the last page
         jr nz,.page
         ret

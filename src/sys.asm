@@ -3,14 +3,19 @@
 ; =====================================================================
 start:
         ld sp,0x4000
-        in a,(0xB1)             ; EXOS loaded the aux image into page 1
-        ld (seg_aux),a
+        in a,(0xB1)             ; EXOS leaves the last loaded segment
+        ld (seg_yk),a           ; (help + yank) in page 1
+        dec a
+        ld c,a                  ; the aux image: usually the one before
+        call find_aux
         call map_aux            ; the aux image runs in page 3
         ld hl,vars_start
         ld de,vars_start+1
         ld bc,vars_end-vars_start-1
         ld (hl),0
         ldir
+        ld a,(seg_aux)
+        ld (ib_seg),a
         ld a,0xFF
         ld (seg_t),a
         ld (seg_t+1),a
@@ -29,6 +34,38 @@ start:
         ld hl,m_welcome
         call set_msg
         jp normal_loop
+
+; the segment with the aux magic, searched from C down (it wraps)
+find_aux:
+        ld e,0                  ; segments tried
+.fl:    ld a,c
+        out (0xB2),a
+        ld hl,0x8000
+        push de
+        ld de,aux_magic
+        ld b,8
+.cm:    ld a,(de)
+        cp (hl)
+        jr nz,.nx
+        inc hl
+        inc de
+        djnz .cm
+        pop de
+        ld a,c
+        ld (seg_aux),a
+        jp sys_in
+.nx:    pop de
+        dec c
+        dec e
+        jr nz,.fl
+        jp no_memory
+aux_magic: db "EPVI-AUX"
+; at the exit: no stale magic in freed memory
+yk_wipe:
+        call map_aux
+        xor a
+        ld (aux_start),a
+        jp sys_in
 
 ; ---------------------------------------------------------------------
 ; EXOS calls need the system segment (FF) in page 2.  sys_in puts it
@@ -364,6 +401,26 @@ poll_keys:
         ret
 
 ; pk: poll the keyboard from long operations (all registers kept)
+; the yank segment in page 3 (no EXOS call until map_aux)
+map_yank:
+        ld a,(seg_yk)
+        out (0xB3),a
+        ret
+; ins_block from the yank register
+ins_yank:
+        ld a,(seg_yk)
+        ld (ib_seg),a
+        call ins_block
+        push af
+        ld a,(seg_aux)
+        ld (ib_seg),a
+        pop af
+        ret
+map_src:
+        ld a,(ib_seg)
+        out (0xB3),a
+        ret
+
 pk:     push af
         call poll_keys
         pop af
@@ -404,7 +461,7 @@ key_ready:
 ; ---------------------------------------------------------------------
 ; leave the editor and start IS-BASIC
 quit_editor:
-        call sys_in
+        call yk_wipe
         ld a,CH_FILE
         EXOS 3
         ld a,CH_VID
@@ -420,7 +477,7 @@ quit_editor:
 
 no_memory:
 fatal_video:
-        call sys_in
+        call yk_wipe
         call free_segments
         ld de,s_basic
         EXOS 26
