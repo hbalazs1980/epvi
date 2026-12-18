@@ -1,0 +1,18 @@
+B
+wait 10
+S welcome
+T :e file:hello.c{ENTER}
+wait 40
+T :set nu{ENTER}
+T /printf{ENTER}
+wait 10
+S edit
+T :%s/i/II/g
+wait 5
+S cmd
+T {ENTER}
+wait 20
+S subst
+T u:help{ENTER}
+wait 30
+S help
