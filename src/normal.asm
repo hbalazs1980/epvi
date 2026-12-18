@@ -410,9 +410,7 @@ mul16:
 ; copy ra..rb into the yank register (+ LF if linewise)
 yank_range:
         call range_len
-        ld hl,YANK_E-YANK_B-2
-        or a
-        sbc hl,bc
+        call x_rg_begin         ; the register (aux): yk_dst, CF = no room
         jr nc,.ok
         ld hl,m_yankbig
         call set_msg
@@ -428,17 +426,15 @@ yank_range:
         or c
         jr z,.e
         ld hl,(ge)
-        ld de,YANK_B
-        call map_yank
-        ldir
-        call map_aux
+        ld de,(yk_dst)
+        call yk_move
         call pk
 .e:     ld a,(mtype)
         cp MT_LINE
         ld a,0
         jr nz,.cw
         ld hl,(yank_len)
-        ld de,YANK_B
+        ld de,(yk_dst)
         add hl,de
         call map_yank
         ld (hl),LF
@@ -448,7 +444,7 @@ yank_range:
         ld (yank_len),hl
         ld a,1
 .cw:    ld (yank_line),a
-        ret
+        jp x_rg_end
 
 ; > and <: indent / unindent the lines ra..rb
 op_indent:
@@ -700,6 +696,7 @@ c_p:    xor a
         jr put2
 c_P:    ld a,1
 put2:   ld (put_before),a
+        call x_rg_get           ; the register -> yank_len, yk_src
         ld hl,(yank_len)
         ld a,h
         or l
@@ -752,7 +749,7 @@ put_text:
         call map_aux
         ld bc,(put_n)
 .n:     push bc
-        ld hl,YANK_B
+        ld hl,(yk_src)
         ld bc,(yank_len)
         call ins_yank
         jr c,.full

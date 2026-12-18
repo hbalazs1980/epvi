@@ -1,0 +1,20 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T "ayyj"byyjyyG"ap"bpp
+wait 30
+T gg"Ayy
+wait 20
+T Gdd"0pgg"aP
+wait 40
+T :3y z{ENTER}
+wait 20
+T G:pu z{ENTER}
+wait 30
+T :reg{ENTER}
+wait 80
+S reg
+T {ESC}
+wait 30
+T :w file:o.txt{ENTER}
+wait 40

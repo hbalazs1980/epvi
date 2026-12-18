@@ -84,7 +84,10 @@ m_under:                        ; _ : first non-blank, count-1 lines down
         jp goto_ln_nb
 
 ; "x prefix: only the unnamed register exists; the name is skipped
-x_reg:  call get_key
+x_reg:  call get_key            ; "x before a command
+        ld (reg_sel),a
+        ld a,1
+        ld (reg_hold),a
         ret
 
 ; ---------------------------------------------------------------------
@@ -591,6 +594,10 @@ i_cd:   call cur_pos
 i_cr:   call get_key            ; Ctrl-R x: the register
         cp K_ESC
         ret z
+        ld (reg_sel),a
+        call x_rg_get
+        xor a
+        ld (reg_sel),a
         ld hl,(yank_len)
         ld a,h
         or l
@@ -599,7 +606,7 @@ i_cr:   call get_key            ; Ctrl-R x: the register
         ld (put_n),hl
         call cur_pos
         ld (put_save),hl
-        ld hl,YANK_B
+        ld hl,(yk_src)
         ld bc,(yank_len)
         jp ins_yank
 

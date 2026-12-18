@@ -33,3 +33,20 @@ o_ulp:      dw 0
 w_buf:      ds 2
 w_top:      ds 4
 w_left:     ds 4
+reg_sel:    db 0            ; "x before the command (0 = none)
+reg_hold:   db 0
+unn:        db 0            ; "" = this register
+heap_end:   dw YANK_B
+r_off:      ds NREG*2
+r_len:      ds NREG*2
+r_ln:       ds NREG
+rg_tgt:     db 0
+rg_app:     db 0
+rg_old:     dw 0
+rg_start:   dw 0
+rd_off:     dw 0
+rd_len:     dw 0
+yk_dst:     dw 0
+yk_src:     dw 0
+rl_i:       db 0
+rl_key:     db 0

@@ -5,6 +5,7 @@
         INCLUDE "x_ex.asm"
         INCLUDE "x_buf.asm"
         INCLUDE "x_win.asm"
+        INCLUDE "x_regs.asm"
         INCLUDE "x_vars3.asm"
 ; messages
 m_rec:      db 'recording',0

@@ -804,6 +804,7 @@ x_ls:   xor a
         cp NBUF
         jr c,.lp
         ; the rest of the screen: blank
+x_ls_end:
 .bl:    ld a,(hrow)
         cp TROWS
         jr nc,.st

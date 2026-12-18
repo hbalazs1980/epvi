@@ -416,6 +416,11 @@ ins_yank:
         ld (ib_seg),a
         pop af
         ret
+; copy BC bytes HL -> DE with the yank segment in page 3
+yk_move:
+        call map_yank
+        ldir
+        jp map_aux
 map_src:
         ld a,(ib_seg)
         out (0xB3),a

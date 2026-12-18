@@ -197,6 +197,10 @@ ex_tab:
         db 'mark',0 : dw ex_k
         db 'pu',0 : dw ex_pu
         db 'put',0 : dw ex_pu
+        db 'reg',0 : dw x_regs
+        db 'registe',0 : dw x_regs
+        db 'di',0 : dw x_regs
+        db 'display',0 : dw x_regs
         db 'u',0 : dw c_u
         db 'undo',0 : dw c_u
         db 'red',0 : dw c_redo
@@ -423,6 +427,7 @@ ex_d:   ld a,'d'
         jr ex_lop
 ex_y:   ld a,'y'
 ex_lop: ld (op_key),a
+        call ex_regarg
         call ex_dflt
 ex_lines_op:
         ld hl,(ex_l2)
@@ -463,7 +468,8 @@ ex_k:   ld hl,(ex_arg)
         jp mark_set
 
 ; :pu  (the register below the line)
-ex_pu:  call ex_dflt
+ex_pu:  call ex_regarg
+        call ex_dflt
         ld hl,(ex_l2)
         call goto_line
         ld hl,0

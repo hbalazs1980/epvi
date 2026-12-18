@@ -179,6 +179,12 @@ x_cmd_start:
 dot_excl:   db 'u',0x12,'.',':','q','@',0
 
 x_cmd_end:
+        ld a,(reg_hold)         ; "x: for the next command only
+        or a
+        jr nz,.rh
+        ld (reg_sel),a
+.rh:    xor a
+        ld (reg_hold),a
         ld a,(dot_on)
         or a
         jr z,.j
