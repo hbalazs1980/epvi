@@ -11,7 +11,6 @@ seg_aux:    db 0
 tend:       dw 0
 cur_p3:     db 0xFC
 
-m_welcome:  db 'EPVI - vim-like editor for Enterprise 128.  :help for keys',0
 m_insert:   db '-- INSERT --',0
 m_replace:  db '-- REPLACE --',0
 m_noname:   db '[No Name]',0
