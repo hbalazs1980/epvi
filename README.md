@@ -23,6 +23,20 @@ Kilépés: `:q` (vagy `:wq`, `ZZ`), ekkor visszakerülsz a BASIC-be.
 **Memória:** 128 KB-os gépen működik. Ha 3 szabad szegmens van, 32 KB szöveg
 fér el, 2 szabad szegmensnél 16 KB.
 
+## Futtatás emulátorban (ep128emu)
+
+Csak az `EPVI.COM` kell, a README és a bundle nem.
+
+1. Másold egy saját mappába, például `~/ep128emu/games/epvi/`. Ide tedd a
+   szerkeszteni kívánt szövegfájlokat is.
+2. Indítsd az emulátort erre a mappára: `ep128 ~/ep128emu/games/epvi`
+3. BASIC-ben: `LOAD "FILE:EPVI.COM"`
+
+Az emulátorban mindig írd a fájlnév elé, hogy `FILE:`, például
+`:e FILE:proba.txt` vagy `:w FILE:proba.txt`. Enélkül az alapértelmezett
+eszköz, a kazetta lenne használatban. A valódi gépen az SD kártyáról ez az
+előtag nem kell.
+
 ## Módok
 
 * **Normál mód** (indításkor): parancsok és mozgások.
