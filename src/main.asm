@@ -28,10 +28,12 @@ DOT_B       equ AUXF+0x100  ; keys of the last change (256)
 MAC_T       equ AUXF+0x200  ; macro being recorded (256)
 MAC_B       equ AUXF+0x300  ; macro registers (512)
 MAC_E       equ AUXF+0x500
-UNDO_B      equ AUXF+0x500  ; undo log
-UNDO_E      equ UNDO_B+((0xFFF0-UNDO_B)/2 & 0xFFF0)
-YANK_B      equ UNDO_E      ; yank register
+YANK_B      equ AUXF+0x500  ; yank register
 YANK_E      equ 0xFFF0
+UNDO1       equ 0x0C00      ; undo log of a 1 / 2 segment buffer
+UNDO2       equ 0x1800
+POOLMAX     equ 64
+NBUF        equ 8
 
 ; ---- key codes (EXOS keyboard) ---------------------------------------
 K_UP        equ 0xB0
@@ -72,8 +74,8 @@ aux_start:
 aux_img_end:
         ENT
 com_end     equ 0x4000+aux_img_end-0xC000
-        ASSERT UNDO_E-UNDO_B >= 0x0C00
-        ASSERT YANK_E-YANK_B >= 0x0C00
+        ASSERT YANK_E-YANK_B >= 0x1000
+        ASSERT bufv_end-bufv_start <= 0x100
         SAVEBIN "../build/epvi.com",0x00F0,com_end-0x00F0
         ORG prog_end
         INCLUDE "vars.asm"

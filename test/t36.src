@@ -1,0 +1,5 @@
+B
+wait 10
+pages
+pc
+peek DB4A 4

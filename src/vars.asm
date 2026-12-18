@@ -2,24 +2,43 @@
 ;  variables (page 0, after the program; cleared at start)
 ; =====================================================================
 vars_start:
+; ---- per-buffer state: saved in the buffer's own header -------------
+bufv_start:
+gs:         dw 0
+ge:         dw 0
+tend:       dw 0
+cur_line:   dw 0
+tot_lf:     dw 0
+top_line:   dw 0
+leftcol:    dw 0
+want_col:   dw 0
+modified:   db 0
+file_crlf:  db 0
+seg_t:      ds 2            ; text segments (pages 1, 2; FF = none)
+hdr:        dw 0            ; header address (end of the last segment)
+ub:         dw 0            ; undo log area ub..hdr
+ue1:        dw 0            ; hdr-1, hdr-8, hdr-16, hdr-17
+ue8:        dw 0
+ue16:       dw 0
+ue17:       dw 0
+ulp:        dw 0
+ulmax:      dw 0
+last_ent:   dw 0
+last_ok:    db 0
+no_undo:    db 0
+marks:      ds NMARK*2
+fname:      ds 64
+bufv_end:
         INCLUDE "x_vars.asm"
 dot_num:    ds 8
 vbase:      dw 0
 fc_ch:      db 0
 
-gs:         dw 0
-ge:         dw 0
-cur_line:   dw 0
-tot_lf:     dw 0
-top_line:   dw 0
 top_phys:   dw 0
 cur_row:    dw 0
 cur_vcol:   dw 0
-leftcol:    dw 0
-want_col:   dw 0
 txt_w:      db 0
 set_nu:     db 0
-modified:   db 0
 buf_full:   db 0
 mode:       db 0
 gl_t:       dw 0
@@ -81,10 +100,6 @@ yank_len:   dw 0
 yank_line:  db 0
 
 ; undo
-ulp:        dw 0
-ulmax:      dw 0
-last_ent:   dw 0
-last_ok:    db 0
 log_off:    db 0
 mark_pending: db 0
 mark_pos:   dw 0
@@ -107,7 +122,6 @@ ex_word:    ds 8
 ex_bang:    db 0
 ex_arg:     dw 0
 argname:    ds 64
-fname:      ds 64
 search_pat: ds 64
 pat_len:    db 0
 search_dir: db 0
@@ -128,7 +142,6 @@ fi_name:    dw 0
 fi_start:   dw 0
 fi_st:      db 0
 fi_opened:  db 0
-file_crlf:  db 0
 ld_bytes:   dw 0
 wr_bytes:   dw 0
 msg_buf:    ds 100

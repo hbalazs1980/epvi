@@ -3,12 +3,7 @@
 ; =====================================================================
 esc_pos:    db 27,'=',0x21,0x21
 esc_scr:    db 27,'U',0x21,0x20+TROWS
-seg_list:   ds 3
-seg_n:      db 0
-seg_tmp:    dw 0
-seg_t:      ds 2            ; text segments (pages 1, 2)
 seg_aux:    db 0
-tend:       dw 0
 cur_p3:     db 0xFC
 
 m_insert:   db '-- INSERT --',0

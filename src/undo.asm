@@ -16,7 +16,7 @@ map_aux:
         ret
 
 undo_reset:
-        ld hl,UNDO_B
+        ld hl,(ub)
         ld (ulp),hl
         ld (ulmax),hl
         xor a
@@ -139,7 +139,7 @@ log_prep:
         xor a
         ld (mark_pending),a
         ld hl,(ulp)
-        ld de,UNDO_E-8
+        ld de,(ue8)
         or a
         sbc hl,de
         call nc,log_overflow
@@ -166,7 +166,7 @@ log_prep:
 
 ; the log is full: start it again (older changes cannot be undone)
 log_overflow:
-        ld hl,UNDO_B
+        ld hl,(ub)
         ld (ulp),hl
         ld (ulmax),hl
         xor a
@@ -179,7 +179,7 @@ log_overflow:
 log_new:
         ld c,a
         ld hl,(ulp)
-        ld de,UNDO_E-9-8
+        ld de,(ue17)
         or a
         sbc hl,de
         jr c,.room
@@ -221,7 +221,7 @@ log_new:
 ; append lg_ch to the last entry (IX).  CF = no room
 log_grow:
         ld hl,(ulp)
-        ld de,UNDO_E-1
+        ld de,(ue1)
         or a
         sbc hl,de
         ccf
@@ -289,7 +289,7 @@ do_undo:
         call pk
         call map_aux
         ld hl,(ulp)
-        ld de,UNDO_B
+        ld de,(ub)
         or a
         sbc hl,de
         scf
@@ -438,7 +438,7 @@ ins_block:
         jr nz,.ins
         call log_prep
         ; room in the log for 5 + len + 3 bytes?
-        ld hl,UNDO_E-8-8
+        ld hl,(ue16)
         ld de,(ulp)
         or a
         sbc hl,de
@@ -449,7 +449,7 @@ ins_block:
         ld a,1
         ld (mark_pending),a
         call log_prep
-        ld hl,UNDO_E-8-8
+        ld hl,(ue16)
         ld de,(ulp)
         or a
         sbc hl,de

@@ -15,7 +15,6 @@ mac_len:    db 0
 mac_reg:    db 0
 mac_last:   db 0
 mac_used:   dw 0
-marks:      ds NMARK*2
 mk_cmd:     db 0
 mk_from:    dw 0
 adj_p:      dw 0
@@ -62,10 +61,5 @@ g_l:        dw 0
 g_end:      dw 0
 g_tot:      dw 0
 g_last:     dw 0
-g_pat:      ds 64
-g_cbuf:     ds COLS+2
-sub_pat:    ds 64
 sub_plen:   db 0
 sub_ic:     db 0
-sub_m:      ds 64
-last_ex:    ds COLS+2

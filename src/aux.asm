@@ -3,6 +3,8 @@
         INCLUDE "x_vis.asm"
         INCLUDE "x_cmds.asm"
         INCLUDE "x_ex.asm"
+        INCLUDE "x_buf.asm"
+        INCLUDE "x_vars3.asm"
 ; messages
 m_rec:      db 'recording',0
 m_maclong:  db 'E: macro too long / registers full',0

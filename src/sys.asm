@@ -5,25 +5,27 @@ start:
         ld sp,0x4000
         in a,(0xB1)             ; EXOS loaded the aux image into page 1
         ld (seg_aux),a
-        call alloc_segments
-        jp nz,no_memory
-        call map_aux
+        call map_aux            ; the aux image runs in page 3
         ld hl,vars_start
         ld de,vars_start+1
         ld bc,vars_end-vars_start-1
         ld (hl),0
         ldir
+        ld a,0xFF
+        ld (seg_t),a
+        ld (seg_t+1),a
         call sys_in
-        call video_open
+        call video_open         ; (the video page takes its memory first)
         call sys_out
         jp nz,fatal_video
+        call pool_alloc         ; then all free segments are ours
+        call x_buf_first        ; the first buffer
+        jp c,no_memory
         call font_capture
         call map_aux
         call park_cursor
         call init_rowtab
         call force_redraw
-        call buf_clear
-        call undo_reset
         ld hl,m_welcome
         call set_msg
         jp normal_loop
@@ -47,71 +49,68 @@ sys_out:
         ret
 
 ; ---------------------------------------------------------------------
-; segments: 2 for the text (32 KB); the aux segment came with the
-; program.  With only 1 free segment the text gets 16 KB.  NZ = no memory.
-alloc_segments:
-        ld hl,seg_list
-        ld b,2
-.lp:    push bc
-        push hl
+; take all free segments into our pool (a shared one is given back)
+pool_alloc:
+.lp:    ld a,(pool_n)
+        cp POOLMAX
+        ret nc
+        call sys_in
         EXOS 24
-        ld (seg_tmp),bc
-        pop hl
-        pop bc
+        call sys_out
         or a
         jr nz,.no
-        ld a,(seg_tmp)
-        ld (hl),a
-        inc hl
-        ld a,(seg_n)
+        ld a,(pool_n)
+        ld e,a
         inc a
-        ld (seg_n),a
-        djnz .lp
-        jr .got
-.no:    cp 0x7F                 ; .SHARE: a shared segment, give it back
-        jr nz,.got
-        ld bc,(seg_tmp)
+        ld (pool_n),a
+        ld d,0
+        ld hl,pool
+        add hl,de
+        ld (hl),c
+        jr .lp
+.no:    cp 0x7F                 ; .SHARE
+        call z,.back
+        ld a,(pool_n)           ; a big machine: leave one for EXOS
+        cp 4
+        ret c
+        dec a
+        ld (pool_n),a
+        ld e,a
+        ld d,0
+        ld hl,pool
+        add hl,de
+        ld c,(hl)
+.back:  call sys_in
         EXOS 25
-.got:   ld a,(seg_n)
-        or a
-        jr z,.fail
-        ld hl,seg_list
-        ld a,(hl)
-        ld (seg_t),a
-        out (0xB1),a
-        ld a,(seg_n)
-        cp 2
-        jr c,.one
-        inc hl
-        ld a,(hl)
-        ld (seg_t+1),a
-        ld hl,TB+0x8000
-        jr .set
-.one:   ld a,0xFF               ; page 2 stays the system segment
-        ld (seg_t+1),a
-        ld hl,TB+0x4000
-.set:   ld (tend),hl
-        xor a
-        ret
-.fail:  or 1
-        ret
+        jp sys_out
 
+; give every segment back to EXOS (in sys mode)
 free_segments:
-        ld hl,seg_list
-        ld a,(seg_n)
-        or a
+        ld hl,pool
+        ld a,(pool_n)
+        call .list
+        xor a
+        ld (pool_n),a
+        ld hl,bt_s
+        ld a,NBUF*2
+.list:  or a
         ret z
         ld b,a
 .lp:    ld c,(hl)
         inc hl
+        ld a,c
+        or a
+        jr z,.nx
+        inc a
+        jr z,.nx                ; FF = none
         push bc
         push hl
         EXOS 25
+        ld a,(seg_aux)          ; the lists are in the aux segment
+        out (0xB3),a
         pop hl
         pop bc
-        djnz .lp
-        xor a
-        ld (seg_n),a
+.nx:    djnz .lp
         ret
 
 ; ---------------------------------------------------------------------
