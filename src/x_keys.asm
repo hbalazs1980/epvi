@@ -42,7 +42,7 @@ rec_key:
         ld h,high DOT_T
         pop af
         push af
-        ld (hl),a
+        call yk_wr
         ld hl,dot_len
         inc (hl)
 .m:     ld a,(mac_on)
@@ -55,7 +55,7 @@ rec_key:
         ld h,high MAC_T
         pop af
         push af
-        ld (hl),a
+        call yk_wr
         ld hl,mac_len
         inc (hl)
 .e:     pop af
@@ -77,7 +77,7 @@ rp_next:
         sbc hl,de
         jr nc,.end
         add hl,de
-        ld a,(hl)
+        call yk_rd
         inc hl
         ld (ix+0),l
         ld (ix+1),h
@@ -164,7 +164,8 @@ x_cmd_start:
         jr z,.no
         ld hl,(count)
         ld (dot_cnt_t),hl
-        ld (DOT_T),a
+        ld hl,DOT_T
+        call yk_wr
         ld a,1
         ld (dot_on),a
         ld (dot_len),a
@@ -201,7 +202,7 @@ x_cmd_end:
         ld b,0
         ld hl,DOT_T
         ld de,DOT_B
-        ldir
+        call yk_move
         ld hl,(dot_cnt_t)
         ld (dot_cnt),hl
 .j:     ld a,(cmd_key)
@@ -282,42 +283,13 @@ x_q:    ld a,(mac_on)
         jr z,.e0
         dec a                   ; without the closing q
 .e0:    ld (mac_len),a
-        ld a,(mac_reg)
-        call mac_del
-        ld a,(mac_len)
         ld c,a
         ld b,0
-        ld hl,(mac_used)
-        add hl,bc
-        inc hl
-        inc hl
-        ld de,MAC_E-MAC_B
-        ex de,hl
-        or a
-        sbc hl,de
-        jr c,.long
-        ld hl,(mac_used)
-        ld de,MAC_B
-        add hl,de
-        ld a,(mac_reg)
-        ld (hl),a
-        inc hl
-        ld (hl),c
-        inc hl
-        ex de,hl
-        ld hl,MAC_T
-        ld a,b
-        or c
-        jr z,.nd
-        ldir
-.nd:    ld hl,(mac_used)
-        ld a,(mac_len)
+        ld a,(mac_reg)          ; the macro is register a..z
         add a,2
-        ld e,a
-        ld d,0
-        add hl,de
-        ld (mac_used),hl
-        ret
+        ld hl,MAC_T
+        call reg_store
+        ret nc
 .long:  ld hl,m_maclong
         jp set_msg
 
@@ -327,70 +299,6 @@ reg_idx:
         ret c
         cp 26
         ccf
-        ret
-
-; A = register -> HL = its entry.  CF = none
-mac_find:
-        ld c,a
-        ld hl,MAC_B
-.lp:    push hl
-        ld de,(mac_used)
-        ld a,low MAC_B
-        add a,e
-        ld e,a
-        ld a,high MAC_B
-        adc a,d
-        ld d,a
-        or a
-        sbc hl,de
-        pop hl
-        ccf
-        ret c                   ; past the last entry
-        ld a,(hl)
-        cp c
-        ret z
-        inc hl
-        ld e,(hl)
-        ld d,0
-        inc hl
-        add hl,de
-        jr .lp
-
-; A = register: remove its macro
-mac_del:
-        call mac_find
-        ret c
-        push hl
-        inc hl
-        ld a,(hl)
-        add a,2
-        ld c,a
-        ld b,0                  ; BC = entry size
-        pop de                  ; DE = entry
-        push bc
-        ld h,d
-        ld l,e
-        add hl,bc               ; HL = next entry
-        push hl
-        ld hl,(mac_used)
-        ld bc,MAC_B
-        add hl,bc
-        pop bc
-        push bc
-        or a
-        sbc hl,bc               ; bytes after it
-        ld b,h
-        ld c,l
-        pop hl
-        ld a,b
-        or c
-        jr z,.nm
-        ldir
-.nm:    pop bc
-        ld hl,(mac_used)
-        or a
-        sbc hl,bc
-        ld (mac_used),hl
         ret
 
 x_at:   call get_key
@@ -403,12 +311,20 @@ x_at:   call get_key
 .r:     call reg_idx
         ret c
 .g:     ld (mac_last),a
-        call mac_find
-        jr c,.none
-        inc hl
+        add a,2
+        call reg_ptrs           ; the register's text
+        ex de,hl
         ld c,(hl)
-        ld b,0
         inc hl
+        ld b,(hl)
+        ex de,hl
+        ld a,b
+        or c
+        jr z,.none
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
         push hl
         push bc
         call count1

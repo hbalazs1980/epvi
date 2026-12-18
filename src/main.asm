@@ -21,14 +21,12 @@ ROWB        equ 9*COLS      ; bytes of one character row in the bitmap
 TB          equ 0x4000      ; text buffer start (pages 1-2)
 SHW         equ COLS+4      ; shadow row: chars, mask, cursor, selection
 WIN         equ 0xC000      ; page 3 window (video / aux segment)
-; aux segment (page 3): code + help image, then buffers
-AUXF        equ (aux_img_end+0xFF) & 0xFF00
-DOT_T       equ AUXF        ; keys of the command being recorded (256)
-DOT_B       equ AUXF+0x100  ; keys of the last change (256)
-MAC_T       equ AUXF+0x200  ; macro being recorded (256)
-MAC_B       equ AUXF+0x300  ; macro registers (512)
-MAC_E       equ AUXF+0x500
-YANK_B      equ (aux2_end+0xFF) & 0xFF00 ; yank register (2nd segment)
+; the 2nd segment (help, yank): after the help text come
+YK_F        equ (aux2_end+0xFF) & 0xFF00
+DOT_T       equ YK_F        ; keys of the command being recorded (256)
+DOT_B       equ YK_F+0x100  ; keys of the last change (256)
+MAC_T       equ YK_F+0x200  ; macro being recorded (256)
+YANK_B      equ YK_F+0x300  ; registers (also the macros)
 YANK_E      equ 0xFFF0
 UNDO1       equ 0x0C00      ; undo log of a 1 / 2 segment buffer
 UNDO2       equ 0x1800
@@ -72,7 +70,6 @@ aux_start:
         db "EPVI-AUX"           ; start-up finds the segment by this
         INCLUDE "aux.asm"
 aux_img_end:
-        ASSERT MAC_E <= 0x10000
         BLOCK 0x10000-$,0       ; the image fills its segment
         ENT
         ; the second segment (page 2 at load): help pages, yank register

@@ -127,6 +127,43 @@ reg_drop:
         djnz .lp
         ret
 
+; A = register, HL = text in the yank segment, BC = length: store it
+; (macros).  CF = no room
+reg_store:
+        ld (rg_tgt),a
+        ld (rs_len),bc
+        ld (rs_src),hl
+        call reg_drop
+        call yk_free
+        ld bc,(rs_len)
+        scf
+        sbc hl,bc
+        ret c
+        ld hl,(rs_src)
+        ld de,(heap_end)
+        ld a,b
+        or c
+        call nz,yk_move
+        ld a,(rg_tgt)
+        call reg_ptrs
+        xor a
+        ld (bc),a               ; characterwise
+        push de
+        ld de,(heap_end)
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        ld hl,(rs_len)
+        add hl,de
+        ld (heap_end),hl
+        pop hl
+        ld de,(rs_len)
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        or a
+        ret
+
 ; yank_range: BC = length.  The target register goes to the end of the
 ; heap, yk_dst = where the new text goes.  CF = no room (BC+1 bytes)
 x_rg_begin:

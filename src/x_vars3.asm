@@ -69,3 +69,5 @@ cp_len:     dw 0
 cp_pre:     ds 32
 cp_cand:    ds 40
 cp_last:    ds 40
+rs_len:     dw 0
+rs_src:     dw 0
