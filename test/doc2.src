@@ -29,7 +29,7 @@ wait 80
 S ls
 T {ESC}
 wait 40
-T :b2{ENTER}
+T :b1{ENTER}
 wait 40
 T :sp file:words.txt{ENTER}
 wait 100
