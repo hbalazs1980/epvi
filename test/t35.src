@@ -1,0 +1,9 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T :1m2{ENTER}
+wait 30
+peek 2922 4
+peek 289B 2
+peek 26E4 1
+S s1

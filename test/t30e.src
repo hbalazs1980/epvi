@@ -1,0 +1,10 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T :2,3d{ENTER}:1t${ENTER}:1m2{ENTER}
+T :g/alpha/s/a/A/g{ENTER}
+T :g/nu/d{ENTER}:%s/A/a/{ENTER}
+T Go5{ESC}10{C-a}20{C-x}
+T :w file:o.txt{ENTER}
+wait 30
+S e

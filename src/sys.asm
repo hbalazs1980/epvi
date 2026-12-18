@@ -3,15 +3,11 @@
 ; =====================================================================
 start:
         ld sp,0x4000
+        in a,(0xB1)             ; EXOS loaded the aux image into page 1
+        ld (seg_aux),a
         call alloc_segments
         jp nz,no_memory
-        ; the help page goes to the aux segment, then the variables
-        ; (which overlay it) are cleared
         call map_aux
-        ld hl,help_text
-        ld de,HELP_B
-        ld bc,help_end-help_text
-        ldir
         ld hl,vars_start
         ld de,vars_start+1
         ld bc,vars_end-vars_start-1
@@ -22,6 +18,7 @@ start:
         call sys_out
         jp nz,fatal_video
         call font_capture
+        call map_aux
         call park_cursor
         call init_rowtab
         call force_redraw
@@ -50,11 +47,11 @@ sys_out:
         ret
 
 ; ---------------------------------------------------------------------
-; segments: 2 for the text (32 KB) and 1 for undo + yank.  With only 2
-; free segments the text gets 16 KB.  NZ = not enough memory.
+; segments: 2 for the text (32 KB); the aux segment came with the
+; program.  With only 1 free segment the text gets 16 KB.  NZ = no memory.
 alloc_segments:
         ld hl,seg_list
-        ld b,3
+        ld b,2
 .lp:    push bc
         push hl
         EXOS 24
@@ -76,26 +73,21 @@ alloc_segments:
         ld bc,(seg_tmp)
         EXOS 25
 .got:   ld a,(seg_n)
-        cp 2
-        jr c,.fail
+        or a
+        jr z,.fail
         ld hl,seg_list
         ld a,(hl)
         ld (seg_t),a
         out (0xB1),a
-        inc hl
         ld a,(seg_n)
-        cp 3
-        jr c,.two
-        ld a,(hl)               ; 3 segments: text = 1st + 2nd, aux = 3rd
-        ld (seg_t+1),a
+        cp 2
+        jr c,.one
         inc hl
         ld a,(hl)
-        ld (seg_aux),a
+        ld (seg_t+1),a
         ld hl,TB+0x8000
         jr .set
-.two:   ld a,(hl)               ; 2 segments: text = 1st only, aux = 2nd
-        ld (seg_aux),a
-        ld a,0xFF               ; page 2 stays the system segment
+.one:   ld a,0xFF               ; page 2 stays the system segment
         ld (seg_t+1),a
         ld hl,TB+0x4000
 .set:   ld (tend),hl
@@ -310,10 +302,24 @@ vmap:
 ; EXOS keeps only one key, so keys are also collected into our own
 ; FIFO (poll_keys) while the screen is drawn.
 get_key:
+        jp x_get_key            ; replay / recording (aux)
+get_key_raw:
         call poll_keys
         call fifo_get
         ret nc
         call redraw
+        call fifo_get
+        ret nc
+        call sys_in
+        ld a,CH_KBD
+        EXOS 5
+        call sys_out
+        ld a,b
+        ret
+
+; wait for a key without redrawing -> A
+wait_key:
+        call poll_keys
         call fifo_get
         ret nc
         call sys_in

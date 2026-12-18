@@ -3,6 +3,7 @@
 ; =====================================================================
 normal_loop:
         ld sp,0x4000
+        call x_cmd_end
         xor a
         ld (op_mode),a
         ld (mode),a
@@ -16,6 +17,7 @@ normal_loop:
         call count_digit
         jr nc,.key
         ld (nkey),a
+        call x_cmd_start
         ; operators
         cp 'd'
         jr z,.op
@@ -44,12 +46,17 @@ normal_loop:
         jr nz,.find
         ex de,hl
         call jp_hl
-        jr normal_loop
+        jr .sw
 .op:    call do_operator
+.sw:    call clamp_normal
+        call set_want
         jr normal_loop
 .motion:
         call do_motion
-        jr c,normal_loop        ; unknown key
+        jr nc,.mk
+        call x_more             ; more commands (aux)
+        jr .sw
+.mk:
         ld a,(keep_want)
         or a
         call z,set_want
@@ -110,8 +117,9 @@ cmd_tab:
         db 'a' : dw c_a
         db 'I' : dw c_I
         db 'A' : dw c_A
-        db 'o' : dw c_o
-        db 'O' : dw c_O
+        db 'o' : dw x_o
+        db 'O' : dw x_O
+        db 'g' : dw x_gcmd
         db 'x' : dw c_x
         db K_DEL : dw c_x
         db 'X' : dw c_X
@@ -305,7 +313,13 @@ op_apply:
         jp z,op_indent
         cp '<'
         jp z,op_unindent
-        call yank_range
+        cp 'd'
+        jr z,.dcy
+        cp 'c'
+        jr z,.dcy
+        cp 'y'
+        jp nz,x_case            ; gu gU g~
+.dcy:   call yank_range
         ld a,(op_key)
         cp 'y'
         jr z,.yank
@@ -365,7 +379,9 @@ del_lines:
         jr z,.last
         inc bc                  ; with the LF after them
         ld hl,(ra)
-        call goto_pos
+        push bc
+        call goto_pos           ; (goto_pos changes BC)
+        pop bc
         jp del_n
 .last:  ld hl,(ra)              ; the last lines: delete the LF before
         ld a,h
@@ -490,16 +506,6 @@ c_I:    call first_nb
         jp insert_mode
 c_A:    call line_end
         jp insert_mode
-c_o:    call line_end
-        ld a,LF
-        call ins_char
-        jp insert_mode
-c_O:    call line_start
-        ld a,LF
-        call ins_char
-        call left1
-        jp insert_mode
-
 ; x X D C s S Y: an operator with a fixed motion
 c_x:    ld bc,'d'*256+'l'
         jr op_fixed
@@ -914,7 +920,7 @@ insert_mode2:
 .lp:    call get_key
         call clear_msg
         cp K_ESC
-        jr z,.esc
+        jp z,.esc
         cp K_ENTER
         jr z,.enter
         cp K_ERASE
@@ -934,7 +940,7 @@ insert_mode2:
         cp K_TAB
         jr z,.ins
         cp ' '
-        jr c,.lp
+        jr c,.ctl
         cp 0xA0
         jr c,.ins
         cp 0xC0
@@ -951,8 +957,12 @@ insert_mode2:
         ld hl,m_full
         call set_msg
         jr .lp
-.enter: ld b,LF
-        jr .i
+.enter: ld a,LF
+        call ins_char
+        call auto_ind
+        jr .lp
+.ctl:   call x_ins_ctrl
+        jr .lp
 .bs:    call del_back
         jr .lp
 .del:   call del_fwd
@@ -965,11 +975,12 @@ insert_mode2:
         jr .lp
 .up:    call set_want
         call m_up
-        jr .lp
+        jp .lp
 .down:  call set_want
         call m_down
         jp .lp
-.esc:   xor a
+.esc:   call x_ins_esc
+        xor a
         ld (mode),a
         call at_bol
         call nz,left1

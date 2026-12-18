@@ -1,0 +1,1260 @@
+; =====================================================================
+;  aux code: command line (ranges, commands), :s, :g, :set, matching,
+;  help pages
+; =====================================================================
+
+; ex_command: HL = cmd_buf (after reading the line)
+x_ex:   ld de,last_ex           ; @: repeats it
+        push hl
+        ld bc,COLS
+        ldir
+        pop hl
+x_ex_go:
+        call skip_bl
+        ld a,(hl)
+        cp ':'
+        jr nz,.r
+        inc hl
+        jr x_ex_go
+.r:     call ex_range
+        ret c
+        ld a,(vis_rng)          ; from visual mode: '<,'>
+        or a
+        jr z,x_ex_cmd
+        xor a
+        ld (vis_rng),a
+        ld a,(ex_nr)
+        or a
+        jr nz,x_ex_cmd
+        push hl
+        ld a,MK_LT
+        call mark_line
+        ld (ex_l1),hl
+        ld a,MK_GT
+        call mark_line
+        ld (ex_l2),hl
+        ld a,2
+        ld (ex_nr),a
+        pop hl
+; HL = the command after the range
+x_ex_cmd:
+        call skip_bl
+        ld a,(hl)
+        or a
+        jr nz,.w
+        ld a,(ex_nr)            ; only a range: go to the line
+        or a
+        ret z
+        ld hl,(ex_l2)
+        call goto_line
+        call first_nb
+        jp set_want
+.w:     cp '&'
+        jr nz,.s
+        inc hl
+        ld a,(hl)
+        cp '&'
+        jr z,.aa
+        xor a
+        ld (sub_g),a
+.aa:    call ex_dflt
+        jp subst_again
+.s:     cp '>'
+        jr z,.ind
+        cp '<'
+        jr z,.ind
+        ; command word -> ex_word (up to 7 letters), bang flag, argument
+        ld de,ex_word
+        ld b,7
+.cw:    ld a,(hl)
+        cp 'a'
+        jr c,.cwe
+        cp 'z'+1
+        jr nc,.cwe
+        ld (de),a
+        inc hl
+        inc de
+        djnz .cw
+.cwe:   xor a
+        ld (de),a
+        ld (ex_bang),a
+        ld a,(hl)
+        cp '!'
+        jr nz,.nb
+        ld a,1
+        ld (ex_bang),a
+        inc hl
+.nb:    ld (ex_raw),hl
+        call skip_bl
+        ld (ex_arg),hl
+        ld hl,ex_tab
+.lk:    ld a,(hl)
+        or a
+        jp z,ex_unknown
+        ld de,ex_word
+        push hl
+.cmp:   ld a,(de)
+        cp (hl)
+        jr nz,.nx
+        or a
+        jr z,.hit
+        inc hl
+        inc de
+        jr .cmp
+.nx:    pop hl
+.skp:   ld a,(hl)
+        inc hl
+        or a
+        jr nz,.skp
+        inc hl
+        inc hl
+        jr .lk
+.hit:   inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        pop hl
+        ex de,hl
+        jp (hl)
+.ind:   ld (op_key),a
+        call ex_dflt
+        jp ex_lines_op
+
+ex_tab:
+        db 'w',0 : dw ex_w
+        db 'write',0 : dw ex_w
+        db 'wa',0 : dw ex_w
+        db 'up',0 : dw ex_up
+        db 'update',0 : dw ex_up
+        db 'sav',0 : dw ex_sav
+        db 'saveas',0 : dw ex_sav
+        db 'q',0 : dw ex_q
+        db 'quit',0 : dw ex_q
+        db 'qa',0 : dw ex_q
+        db 'qall',0 : dw ex_q
+        db 'wq',0 : dw ex_wq
+        db 'wqa',0 : dw ex_wq
+        db 'x',0 : dw ex_xc
+        db 'xit',0 : dw ex_xc
+        db 'xa',0 : dw ex_xc
+        db 'exit',0 : dw ex_xc
+        db 'e',0 : dw ex_e
+        db 'edit',0 : dw ex_e
+        db 'r',0 : dw ex_r
+        db 'read',0 : dw ex_r
+        db 'set',0 : dw ex_set
+        db 'se',0 : dw ex_set
+        db 'h',0 : dw ex_help
+        db 'help',0 : dw ex_help
+        db 'f',0 : dw ex_file
+        db 'file',0 : dw ex_file
+        db 'new',0 : dw ex_new
+        db 'enew',0 : dw ex_new
+        db 'noh',0 : dw ex_nop
+        db 'nohlsearch',0 : dw ex_nop
+        db 's',0 : dw ex_s
+        db 'substitute',0 : dw ex_s
+        db 'd',0 : dw ex_d
+        db 'delete',0 : dw ex_d
+        db 'y',0 : dw ex_y
+        db 'yank',0 : dw ex_y
+        db 'j',0 : dw ex_j
+        db 'join',0 : dw ex_j
+        db 'm',0 : dw ex_m
+        db 'move',0 : dw ex_m
+        db 't',0 : dw ex_t
+        db 'co',0 : dw ex_t
+        db 'copy',0 : dw ex_t
+        db 'g',0 : dw ex_g
+        db 'global',0 : dw ex_g
+        db 'v',0 : dw ex_v
+        db 'vglobal',0 : dw ex_v
+        db 'k',0 : dw ex_k
+        db 'ma',0 : dw ex_k
+        db 'mark',0 : dw ex_k
+        db 'pu',0 : dw ex_pu
+        db 'put',0 : dw ex_pu
+        db 'u',0 : dw c_u
+        db 'undo',0 : dw c_u
+        db 'red',0 : dw c_redo
+        db 'redo',0 : dw c_redo
+        db 0
+
+ex_unknown:
+        ld hl,m_notcmd
+        jp set_msg
+ex_nop: ret
+
+; no range given: the current line
+ex_dflt:
+        ld a,(ex_nr)
+        or a
+        ret nz
+        push hl
+        ld hl,(cur_line)
+        ld (ex_l1),hl
+        ld (ex_l2),hl
+        pop hl
+        ret
+; no range given: the whole text
+ex_dall:
+        ld a,(ex_nr)
+        or a
+        ret nz
+        push hl
+        ld hl,0
+        ld (ex_l1),hl
+        ld hl,(tot_lf)
+        ld (ex_l2),hl
+        pop hl
+        ret
+
+; ---------------------------------------------------------------------
+; range: [addr[,addr]] or %.  -> ex_l1, ex_l2, ex_nr; HL after it.
+; CF = bad range (message set)
+ex_range:
+        xor a
+        ld (ex_nr),a
+        ld a,(hl)
+        cp '%'
+        jr nz,.a
+        inc hl
+        ld a,2
+        ld (ex_nr),a
+        push hl
+        ld hl,0
+        ld (ex_l1),hl
+        ld hl,(tot_lf)
+        ld (ex_l2),hl
+        pop hl
+        or a
+        ret
+.a:     call ex_addr
+        ret c
+        or a
+        ret z                   ; no address
+        call .z
+        ld (ex_l1),de
+        ld (ex_l2),de
+        ld a,1
+        ld (ex_nr),a
+        ld a,(hl)
+        cp ','
+        jr z,.two
+        cp ';'
+        jr nz,.ok
+.two:   inc hl
+        call ex_addr
+        ret c
+        or a
+        jr z,.bad
+        call .z
+        ld (ex_l2),de
+        ld a,2
+        ld (ex_nr),a
+        ; backwards: swap
+        push hl
+        ld hl,(ex_l2)
+        ld de,(ex_l1)
+        or a
+        sbc hl,de
+        jr nc,.ord
+        add hl,de
+        ld (ex_l1),hl
+        ld (ex_l2),de
+.ord:   pop hl
+.ok:    or a
+        ret
+.bad:   ld hl,m_badrange
+        call set_msg
+        scf
+        ret
+.z:     ld a,d                  ; line -1 -> 0
+        and e
+        inc a
+        ret nz
+        ld de,0
+        ret
+
+; one address -> DE = line (0-based, clamped), A = 1 found / 0 none.
+; CF = error
+ex_addr:
+        call skip_bl
+        ld a,(hl)
+        cp '.'
+        jr z,.cur
+        cp '$'
+        jr z,.last
+        cp "'"
+        jr z,.mark
+        cp '+'
+        jr z,.rel
+        cp '-'
+        jr z,.rel
+        cp '0'
+        jr c,.none
+        cp '9'+1
+        jr nc,.none
+        call parse_num          ; HL value, DE after
+        ex de,hl
+        dec de                  ; 0 -> -1 (before the first line)
+        jr .off
+.none:  xor a
+        ret
+.cur:   inc hl
+.rel:   ld de,(cur_line)
+        jr .off
+.last:  inc hl
+        ld de,(tot_lf)
+        jr .off
+.mark:  inc hl
+        ld a,(hl)
+        inc hl
+        push hl
+        call mark_idx
+        jr c,.nom
+        call mark_line
+        ex de,hl
+        pop hl
+        jr .off
+.nom:   pop hl
+        ld hl,m_nomark
+        call set_msg
+        scf
+        ret
+.off:   ; +N -N offsets
+        ld a,(hl)
+        cp '+'
+        jr z,.plus
+        cp '-'
+        jr z,.minus
+        ; -1 stays (before the first line), other negatives -> 0,
+        ; past the end -> the last line
+        ld a,d
+        and e
+        inc a
+        jr z,.r1
+        bit 7,d
+        jr z,.pos
+        ld de,0
+.pos:   push hl
+        ld hl,(tot_lf)
+        or a
+        sbc hl,de
+        jr nc,.cl
+        ld de,(tot_lf)
+.cl:    pop hl
+.r1:    ld a,1
+        or a
+        ret
+.plus:  call .num
+        ex de,hl
+        add hl,bc
+        ex de,hl
+        jr .off
+.minus: call .num
+        ex de,hl
+        or a
+        sbc hl,bc
+        ex de,hl
+        jr .off
+; +N / -N -> BC = N (1 if no digits), HL after
+.num:   inc hl
+        ld a,(hl)
+        cp '0'
+        jr c,.one
+        cp '9'+1
+        jr nc,.one
+        push de
+        call parse_num
+        ld b,h
+        ld c,l
+        ex de,hl
+        pop de
+        ret
+.one:   ld bc,1
+        ret
+
+; A = mark index -> HL = its line (the cursor stays).  CF = not set
+mark_line:
+        call mark_get
+        ret c
+pos_line:                       ; HL = position -> HL = line
+        push de
+        push hl
+        call cur_pos
+        ex (sp),hl              ; save the cursor, HL = position
+        call goto_pos
+        ld de,(cur_line)
+        pop hl
+        push de
+        call goto_pos
+        pop hl
+        pop de
+        or a
+        ret
+
+; ---------------------------------------------------------------------
+; :d :y :> :< on lines ex_l1..ex_l2
+ex_d:   ld a,'d'
+        jr ex_lop
+ex_y:   ld a,'y'
+ex_lop: ld (op_key),a
+        call ex_dflt
+ex_lines_op:
+        ld hl,(ex_l2)
+        call goto_line
+        call cur_pos
+        ld (op_end),hl
+        ld hl,(ex_l1)
+        call goto_line
+        call cur_pos
+        ld (op_start),hl
+        ld a,MT_LINE
+        ld (mtype),a
+        jp op_apply
+
+; :j  (two lines when one is given)
+ex_j:   call ex_dflt
+        ld hl,(ex_l2)
+        ld de,(ex_l1)
+        or a
+        sbc hl,de
+        inc hl
+        ld (count),hl
+        ex de,hl
+        call goto_line
+        jp c_J
+
+; :k x / :mark x
+ex_k:   ld hl,(ex_arg)
+        ld a,(hl)
+        call mark_idx
+        jp c,ex_unknown
+        push af
+        call ex_dflt
+        ld hl,(ex_l2)
+        call goto_line
+        call cur_pos
+        pop af
+        jp mark_set
+
+; :pu  (the register below the line)
+ex_pu:  call ex_dflt
+        ld hl,(ex_l2)
+        call goto_line
+        ld hl,0
+        ld (count),hl
+        jp c_p
+
+; :up - write only when modified;  :sav name - write and rename
+ex_up:  ld a,(modified)
+        or a
+        ret z
+        jp ex_w
+ex_sav: call get_arg_name
+        jp z,no_name
+        call set_fname
+        ld hl,(ex_arg)
+        ld (hl),0               ; ex_w without a name: the new name
+        jp ex_w
+
+; ---------------------------------------------------------------------
+; :t addr / :co addr - copy lines;  :m addr - move lines
+ex_t:   xor a
+        jr ex_tm
+ex_m:   ld a,1
+ex_tm:  ld (tm_move),a
+        call ex_dflt
+        ld hl,(ex_arg)
+        call ex_addr
+        ret c
+        or a
+        jp z,ex_unknown
+        ld (tm_dest),de
+        ld a,(tm_move)
+        or a
+        jr z,.cp
+        ; :m into the range itself?
+        ld hl,(tm_dest)
+        inc hl                  ; dest+1 (dest may be -1)
+        ld de,(ex_l1)
+        or a
+        sbc hl,de
+        jr c,.cp                ; dest < l1 (dest+1 <= l1-1... ok)
+        jr z,.cp                ; dest = l1-1: nothing moves, fine
+        ld hl,(ex_l2)
+        ld de,(tm_dest)
+        or a
+        sbc hl,de
+        jr z,.cp                ; dest = l2
+        jr c,.cp                ; dest > l2
+        ld hl,m_mvself
+        jp set_msg
+.cp:    ; source text: start of l1 .. LF of l2
+        ld hl,(ex_l1)
+        call goto_line
+        call cur_pos
+        ld (tm_s),hl
+        ld hl,(ex_l2)
+        call goto_line
+        call line_end
+        call cur_pos
+        ld (tm_e),hl
+        ld hl,(ex_l2)
+        ld de,(ex_l1)
+        or a
+        sbc hl,de
+        inc hl
+        ld (tm_k),hl            ; number of lines
+        ; destination
+        ld hl,(tm_dest)
+        ld de,(tot_lf)
+        or a
+        sbc hl,de
+        jr nz,.mid
+        ; after the last line: LF + text
+        call buf_len
+        call goto_pos
+        ld a,LF
+        call ins_char
+        jp c,tm_full
+        call tm_copy
+        jp c,tm_full
+        jr .moved
+.mid:   ld hl,(tm_dest)
+        inc hl
+        call goto_line
+        call tm_copy
+        jp c,tm_full
+        ld a,LF
+        call ins_char
+        jp c,tm_full
+.moved: ld a,(tm_move)
+        or a
+        jr z,.cur
+        ; :m - delete the old lines (they moved down if the copy was
+        ; above them)
+        ld hl,(tm_dest)
+        inc hl
+        ld de,(ex_l1)
+        or a
+        sbc hl,de
+        jr z,.before
+        jr nc,.after
+.before:
+        ld hl,(ex_l1)
+        ld de,(tm_k)
+        add hl,de
+        ld (ex_l1),hl
+        ld hl,(ex_l2)
+        add hl,de
+        ld (ex_l2),hl
+        jr .del
+.after: ld hl,(tm_dest)         ; the copy is below: it moves up
+        ld de,(tm_k)
+        or a
+        sbc hl,de
+        ld (tm_dest),hl
+.del:   ld hl,(ex_l1)
+        call goto_line
+        call cur_pos
+        ld (ra),hl
+        ld hl,(ex_l2)
+        call goto_line
+        call line_end
+        call cur_pos
+        ld (rb),hl
+        call del_lines
+.cur:   ld hl,(tm_dest)         ; the cursor: last line of the copy
+        ld de,(tm_k)
+        add hl,de
+        call goto_line
+        call first_nb
+        jp set_want
+tm_full:
+        ld hl,m_full
+        jp set_msg
+
+; insert the text tm_s..tm_e at the cursor (it may contain the cursor).
+; CF = no room
+tm_copy:
+        call cur_pos
+        ld (tm_d),hl
+        ; piece 2 (after the gap): max(s,d)..e
+        ld hl,(tm_e)
+        ld de,(tm_d)
+        or a
+        sbc hl,de
+        jr c,.no2
+        jr z,.no2
+        ld hl,(tm_s)
+        or a
+        sbc hl,de
+        jr nc,.p2
+        ld hl,0                 ; HL = max(s,d) - d
+.p2:    push hl
+        ld de,(ge)
+        add hl,de
+        ld (tm_p2),hl
+        pop de
+        ld hl,(tm_e)
+        ld bc,(tm_d)
+        or a
+        sbc hl,bc
+        or a
+        sbc hl,de
+        ld (tm_n2),hl
+        jr .p1
+.no2:   ld hl,0
+        ld (tm_n2),hl
+.p1:    ; piece 1 (before the gap): s..min(e,d)
+        ld hl,(tm_s)
+        ld de,(tm_d)
+        or a
+        sbc hl,de
+        jr nc,.ins2             ; s >= d: no piece 1
+        ld hl,(tm_e)
+        or a
+        sbc hl,de
+        add hl,de
+        jr c,.m1
+        ex de,hl                ; HL = min(e,d)
+.m1:    ld de,(tm_s)
+        or a
+        sbc hl,de
+        ld b,h
+        ld c,l
+        ld hl,TB
+        add hl,de
+        call ins_block
+        ret c
+.ins2:  ld bc,(tm_n2)
+        ld hl,(tm_p2)
+        jp ins_block
+
+; ---------------------------------------------------------------------
+; :g/pat/cmd  :g!/pat/cmd  :v/pat/cmd
+ex_v:   ld a,1
+        jr ex_g2
+ex_g:   ld a,(ex_bang)
+ex_g2:  ld (g_inv),a
+        call ex_dall
+        ld hl,(ex_raw)
+        call skip_bl
+        ld a,(hl)
+        cp '/'
+        jp nz,ex_unknown
+        inc hl
+        ld de,g_pat
+        call copy_part
+        ld a,c
+        or a
+        jp z,ex_unknown
+        ld (g_plen),a
+        ld de,g_cbuf            ; the command for each line
+        ld bc,COLS
+        ldir
+        xor a
+        ld (s_word),a
+        ld hl,0
+        ld (g_n),hl
+        ld hl,(ex_l1)
+        ld (g_l),hl
+        ld hl,(ex_l2)
+        ld (g_end),hl
+.lp:    call pk
+        ld hl,(g_end)
+        ld de,(g_l)
+        or a
+        sbc hl,de
+        jp c,.done
+        ; the g pattern is the search pattern while matching
+        ld hl,g_pat
+        ld de,search_pat
+        ld bc,64
+        ldir
+        ld a,(g_plen)
+        ld (pat_len),a
+        call srch_flags
+        ld hl,(g_l)
+        call line_has
+        ld a,(g_inv)
+        jr z,.m
+        xor 1
+.m:     or a
+        jr nz,.nx
+        ; run the command on this line
+        ld hl,(g_n)
+        inc hl
+        ld (g_n),hl
+        ld hl,(g_l)
+        ld (g_last),hl
+        ld (ex_l1),hl
+        ld (ex_l2),hl
+        ld a,1
+        ld (ex_nr),a
+        ld hl,(tot_lf)
+        ld (g_tot),hl
+        ld hl,g_cbuf
+        ld de,cmd_buf           ; a fresh copy for each line
+        ld bc,COLS
+        ldir
+        ld hl,cmd_buf
+        call x_ex_cmd
+        ; lines removed or added
+        ld hl,(g_tot)
+        ld de,(tot_lf)
+        or a
+        sbc hl,de               ; removed (negative = added)
+        ex de,hl
+        ld hl,(g_end)
+        or a
+        sbc hl,de
+        ld (g_end),hl
+        bit 7,d
+        jr nz,.add
+        ld a,d
+        or e
+        jr nz,.lp               ; removed: the next line is here now
+        jr .nx
+.add:   ld hl,(g_l)
+        or a
+        sbc hl,de               ; + added
+        ld (g_l),hl
+.nx:    ld hl,(g_l)
+        inc hl
+        ld (g_l),hl
+        jp .lp
+.done:  ld hl,(g_n)
+        ld a,h
+        or l
+        jp z,pat_not_found
+        ld hl,g_cbuf            ; no command: to the last match
+        call skip_bl
+        ld a,(hl)
+        or a
+        ret nz
+        ld hl,(g_last)
+        call goto_line
+        jp first_nb
+
+; HL = line: Z = the search pattern is in it
+line_has:
+        call goto_line
+.lp:    call match_cursor
+        ret z
+        call at_eol
+        jr z,.no
+        call right1
+        jr .lp
+.no:    or 1
+        ret
+
+; ---------------------------------------------------------------------
+; :[range]s/pat/rep/[g][i][I]  (plain text; & in rep = the match)
+ex_s:   call ex_dflt
+        ld hl,(ex_raw)
+        ld a,(hl)
+        cp '/'
+        jr z,.sl
+        ; :s with no pattern: like :&
+        xor a
+        ld (sub_g),a
+        jr subst_again
+.sl:    inc hl
+        ld de,sub_pat
+        call copy_part
+        ld a,c
+        or a
+        jr nz,.pok
+        ld a,(pat_len)          ; :s//x/ uses the last search pattern
+        or a
+        jp z,ex_unknown
+        push hl
+        ld hl,search_pat
+        ld de,sub_pat
+        ld c,a
+        ld b,0
+        ldir
+        pop hl
+        ld c,a
+.pok:   ld a,c
+        ld (sub_plen),a
+        ld de,sub_rep
+        call copy_part
+        ld a,c
+        ld (rep_len),a
+        xor a
+        ld (sub_g),a
+        ld (sub_ic),a
+.fl:    ld a,(hl)
+        inc hl
+        cp 'g'
+        jr z,.g
+        cp 'i'
+        jr z,.i
+        cp 'I'
+        jr z,.ci
+        jr subst_again
+.g:     ld a,1
+        ld (sub_g),a
+        jr .fl
+.i:     ld a,1
+        ld (sub_ic),a
+        jr .fl
+.ci:    ld a,2
+        ld (sub_ic),a
+        jr .fl
+
+; substitute with the stored pattern / replacement on ex_l1..ex_l2
+subst_again:
+        ld a,(sub_plen)
+        or a
+        jp z,ex_unknown
+        ld hl,sub_pat           ; it becomes the search pattern too
+        ld de,search_pat
+        ld c,a
+        ld b,0
+        ldir
+        ld (pat_len),a
+        call srch_flags
+        ld a,(sub_ic)
+        or a
+        jr z,.f
+        dec a
+        ld (s_ic),a             ; i -> 1, I -> 0
+        xor 1
+        ld (s_ic),a
+.f:     xor a
+        ld (s_word),a
+        call cur_pos
+        ld (mark_pos),hl
+        ld hl,0
+        ld (sub_n),hl
+        ld hl,(ex_l2)
+        ld (sub_end),hl
+        ld (sub_last),hl
+        ld hl,(ex_l1)
+        call goto_line
+.line:  call pk
+        call line_start
+.scan:  call at_eol
+        jr z,.nextl
+        call match_cursor
+        jr nz,.adv
+        ; replace: remember the matched text (for &), delete it
+        ld hl,(ge)
+        ld de,sub_m
+        ld a,(pat_len)
+        ld c,a
+        ld b,0
+        push bc
+        ldir
+        pop bc
+        call del_n
+        ld hl,sub_rep
+        ld a,(rep_len)
+        ld b,a
+.ins:   ld a,b
+        or a
+        jr z,.idone
+        ld a,(hl)
+        cp 0x5C
+        jr nz,.amp
+        dec b
+        jr z,.idone
+        inc hl
+        ld a,(hl)
+        jr .one
+.amp:   cp '&'
+        jr nz,.one
+        push hl
+        push bc
+        ld hl,sub_m
+        ld a,(pat_len)
+        ld b,a
+.am:    ld a,(hl)
+        call ins_char
+        inc hl
+        djnz .am
+        pop bc
+        pop hl
+        jr .nx
+.one:   call ins_char
+.nx:    inc hl
+        dec b
+        jr .ins
+.idone: ld hl,(sub_n)
+        inc hl
+        ld (sub_n),hl
+        ld hl,(cur_line)
+        ld (sub_last),hl
+        ld a,(sub_g)
+        or a
+        jr nz,.scan
+        jr .nextl
+.adv:   call right1
+        jr .scan
+.nextl: ld hl,(cur_line)
+        ld de,(sub_end)
+        or a
+        sbc hl,de
+        jr nc,.end
+        ld hl,(tot_lf)
+        ld de,(cur_line)
+        or a
+        sbc hl,de
+        jr z,.end
+        call line_end
+        call right1             ; over the LF
+        jp .line
+.end:   ld hl,(sub_n)
+        ld a,h
+        or l
+        jr z,.none
+        ld hl,(sub_last)
+        call goto_line
+        call first_nb
+        call set_want
+        ld de,msg_buf
+        ld hl,(sub_n)
+        call fmt_dec
+        ld hl,m_subst
+        call copy_z
+        xor a
+        ld (de),a
+        ret
+.none:  ld hl,(mark_pos)
+        call goto_pos
+        jp pat_not_found
+
+; HL -> text up to '/' or the end -> DE (zero-terminated), C = length;
+; HL ends after the '/'.  \/ is a slash.
+copy_part:
+        ld c,0
+.lp:    ld a,(hl)
+        or a
+        jr z,.e
+        inc hl
+        cp 0x5C
+        jr nz,.n
+        ld a,(hl)
+        cp '/'
+        jr nz,.bs
+        inc hl
+        jr .put
+.bs:    ld a,0x5C
+        jr .put
+.n:     cp '/'
+        jr z,.e
+.put:   ld (de),a
+        inc de
+        inc c
+        ld a,c
+        cp 62
+        jr c,.lp
+.e:     xor a
+        ld (de),a
+        ret
+
+; ---------------------------------------------------------------------
+; matching: ignorecase / smartcase and whole words (* #)
+; search start: s_ic from the options and the pattern
+srch_flags:
+        ld a,(set_ic)
+        ld (s_ic),a
+        or a
+        ret z
+        ld a,(set_scs)
+        or a
+        ret z
+        ld hl,search_pat
+        ld a,(pat_len)
+        ld b,a
+.lp:    ld a,(hl)
+        cp 'A'
+        jr c,.n
+        cp 'Z'+1
+        jr nc,.n
+        xor a                   ; an upper case letter: exact case
+        ld (s_ic),a
+        ret
+.n:     inc hl
+        djnz .lp
+        ret
+
+; A, (HL) compare with s_ic.  Z = equal
+ch_eq:  cp (hl)
+        ret z
+        ld c,a
+        ld a,(s_ic)
+        or a
+        jr z,.ne
+        ld a,c
+        or 0x20
+        cp 'a'
+        jr c,.ne
+        cp 'z'+1
+        jr nc,.ne
+        ld a,(hl)
+        or 0x20
+        push bc
+        ld b,a
+        ld a,c
+        or 0x20
+        cp b
+        pop bc
+        ld a,c
+        ret
+.ne:    ld a,c
+        or a
+        ret nz
+        inc a                   ; (A was 0: still not equal)
+        ret
+
+; Z = search_pat at the cursor
+match_cursor:
+        call cur_pos
+        ld (s_p),hl
+; Z = search_pat at logical position s_p
+match_at:
+        ld a,(s_word)
+        or a
+        jr z,.go
+        ld hl,(s_p)             ; whole word: no word char before
+        ld a,h
+        or l
+        jr z,.go
+        dec hl
+        call wchar_at
+        jr z,.no
+.go:    ld hl,(s_p)
+        ld de,search_pat
+        ld a,(pat_len)
+        ld b,a
+.lp:    push hl
+        push bc
+        call char_at
+        pop bc
+        pop hl
+        jr c,.no
+        ex de,hl
+        call ch_eq
+        ex de,hl
+        jr nz,.no
+        inc hl
+        inc de
+        djnz .lp
+        ld a,(s_word)           ; and none after
+        or a
+        ret z
+        call wchar_at
+        jr z,.no
+        xor a
+        ret
+.no:    or 1
+        ret
+; Z = a word character at position HL
+wchar_at:
+        push hl
+        push bc
+        call char_at
+        jr c,.n
+        ld c,a
+        xor a
+        ld (bigword),a
+        ld a,c
+        call char_class
+        pop bc
+        pop hl
+        cp 1
+        ret
+.n:     pop bc
+        pop hl
+        or 1
+        ret
+
+; * and #: the word under the cursor, as a whole word
+c_star: xor a
+        jr c_word
+c_hash: ld a,1
+c_word: ld (search_dir),a
+        xor a
+        ld (bigword),a
+        call cur_class
+        cp 1
+        jr nz,.no
+.bk:    call prev_char
+        jr c,.st
+        call char_class
+        cp 1
+        jr nz,.st
+        call left1
+        jr .bk
+.st:    ld hl,(ge)
+        ld de,search_pat
+        ld c,0
+.cp:    push hl
+        push de
+        ld de,(tend)
+        or a
+        sbc hl,de
+        pop de
+        pop hl
+        jr z,.e
+        ld a,(hl)
+        push bc
+        call char_class
+        pop bc
+        cp 1
+        jr nz,.e
+        ld a,(hl)
+        ld (de),a
+        inc hl
+        inc de
+        inc c
+        ld a,c
+        cp 60
+        jr c,.cp
+.e:     ld a,c
+        ld (pat_len),a
+        ld a,1
+        ld (s_word),a
+        jp do_search
+.no:    ld hl,m_noword
+        jp set_msg
+
+; / and ?: plain text (s_word off)
+x_srch_new:
+        xor a
+        ld (s_word),a
+        ret
+
+; ---------------------------------------------------------------------
+; :set nu nonu ic noic scs noscs ai noai (several allowed)
+ex_set: ld hl,(ex_arg)
+.nx:    call skip_bl
+        ld a,(hl)
+        or a
+        ret z
+        ld b,1                  ; value
+        cp 'n'
+        jr nz,.w
+        inc hl
+        ld a,(hl)
+        dec hl
+        cp 'o'
+        jr nz,.w
+        inc hl
+        inc hl
+        ld b,0
+.w:     ld de,set_tab
+.lk:    ld a,(de)
+        or a
+        jr z,.bad
+        push hl
+        push de
+        call set_cmp
+        pop de
+        jr z,.hit
+        pop hl
+.sk:    ld a,(de)
+        inc de
+        or a
+        jr nz,.sk
+        inc de
+        inc de
+        jr .lk
+.hit:   pop af                  ; drop the saved HL (HL = after the word)
+        ex de,hl
+.sk2:   ld a,(hl)
+        inc hl
+        or a
+        jr nz,.sk2
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ld (hl),b
+        ex de,hl
+        jr .nx
+.bad:   ld hl,m_badopt
+        jp set_msg
+; HL = text, DE = table word: Z = the word matches (HL after it)
+set_cmp:
+.lp:    ld a,(de)
+        or a
+        jr z,.end
+        cp (hl)
+        ret nz
+        inc hl
+        inc de
+        jr .lp
+.end:   ld a,(hl)
+        or a
+        ret z
+        cp ' '
+        ret
+set_tab:
+        db 'nu',0 : dw set_nu
+        db 'number',0 : dw set_nu
+        db 'ic',0 : dw set_ic
+        db 'ignorecase',0 : dw set_ic
+        db 'scs',0 : dw set_scs
+        db 'smartcase',0 : dw set_scs
+        db 'ai',0 : dw set_ai
+        db 'autoindent',0 : dw set_ai
+        db 0
+
+; ---------------------------------------------------------------------
+; :help - pages of keys; a key shows the next page, ESC returns
+ex_help:
+        ld hl,help_text
+.page:  xor a
+.row:   ld (hrow),a
+        push hl
+        ld hl,linebuf
+        ld de,linebuf+1
+        ld bc,COLS-1
+        ld (hl),' '
+        ldir
+        pop hl
+        ld de,linebuf
+.ch:    ld a,(hl)
+        inc hl
+        or a
+        jr z,.eol
+        jp p,.c
+        and 0x7F                ; 0x80+n = n blanks
+        add a,e
+        ld e,a
+        jr .ch
+.c:     ld (de),a
+        inc de
+        jr .ch
+.eol:   ld a,0xFF
+        ld (row_curs),a
+        ld a,(hrow)
+        cp TROWS
+        ld a,CM_TEXT
+        jr nz,.m
+        ld a,CM_STAT
+.m:     ld (row_mask),a
+        push hl
+        ld a,(hrow)
+        call blit_row
+        pop hl
+        ld a,(hrow)
+        inc a
+        cp SROWS
+        jr nz,.row
+        push hl
+        call wait_key
+        pop hl
+        cp K_ESC
+        ret z
+        ld a,(hl)
+        cp 0xFF                 ; the end of the last page
+        jr nz,.page
+        ret

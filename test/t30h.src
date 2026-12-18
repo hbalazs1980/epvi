@@ -1,0 +1,7 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T :set ic{ENTER}G/BETA{ENTER}x:set scs{ENTER}/Eta{ENTER}/eta{ENTER}xw*x
+T :w file:o.txt{ENTER}
+wait 30
+S z

@@ -1,0 +1,51 @@
+ EPVI 1.1 - vim-like editor for the Enterprise 128      (key: next page, ESC)
+
+ MOVE   h j k l / arrows   w b e W B E ge  words   0 ^ $ g_ |  in the line
+        gg G  5G or :5   H M L   f F t T <ch> ; ,   { } paragraph  % bracket
+        Ctrl-F/B Ctrl-D/U Ctrl-E/Y  SHIFT/CTRL+up/down   zz zt zb  scroll
+        ma  set mark a    `a  to mark   'a  to its line   ''  back again
+
+ INSERT i a I A o O  gi   R replace    ESC back to normal mode
+        ERASE DEL arrows TAB ENTER   Ctrl-W word  Ctrl-U line  Ctrl-T/D indent
+        Ctrl-R" insert the register   (:set ai  autoindent)
+
+ EDIT   x X D C s S r<ch> J gJ ~  u undo  Ctrl-R redo   . repeat last change
+        d c y > < gu gU g~ + motion or text object:  dw c$ y2j dG >} gUiw
+        dd cc yy >> << guu gUU  whole lines (3dd)   p P put   Y = yy
+        text objects: iw aw iW aW  i" a" i' a'  i( a( ib  i{ a{ iB  i[ i<  ip ap
+        Ctrl-A / Ctrl-X  add to / subtract from the number   ga  char code
+
+ VISUAL v  V  gv   move, o other end, then d x y c > < ~ u U J r p :
+
+ MACRO  qa ... q  record into a   @a  run   @@  again   3@a  three times
+
+ SEARCH /text ?text n N   * # whole word    (plain text; :set ic scs)
+
+
+ :help  page 1/2                                                        EPVI
+----
+ EPVI 1.1 - command line                                (key: next page, ESC)
+
+ RANGES  :5  :1,10  :.,$  :%  :'a,'b  :.,+3  :$-2   (visual mode: selection)
+
+ LINES   :d  :y  :>  :<  :j  :pu    :m 0  move   :t $  copy   :k a  mark
+         :s/old/new/[g][i][I]   :%s/a/b/g   & in new = the match   \/ = /
+         :&  :&&   &  repeat :s on this line   g&  on all lines
+         :g/pat/cmd  :g!/pat/cmd  :v/pat/cmd   e.g. :g/TODO/d  :v/x/s/a/b/
+         @:  repeat the last command line
+
+ FILES   :w  :w name  :sav name  :up  :e name  :e!  :r name  :new  :f name
+         :wq  :x  ZZ  :q  :q!  ZQ     Ctrl-G info   Ctrl-L redraw
+
+ SET     :set nu nonu  ic noic (ignore case)  scs noscs (smart case)
+         :set ai noai (autoindent)   several at once: :set nu ic
+
+ OTHER   :u  :red    count before commands: 3j 5x 2dd 4p 3.
+         one register (yank/delete); "x before a command is ignored
+
+ Up to 32 KB of text.  CR LF is kept.  Names without a device use
+ the default device (disk/SD); in the emulator write FILE:name.
+
+
+
+ :help  page 2/2                                                        EPVI

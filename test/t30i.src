@@ -1,0 +1,7 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T 3|xg_xjgJ0ex2_xG$gexG0i!{ESC}gggiX{ESC}
+T :w file:o.txt{ENTER}
+wait 30
+S z

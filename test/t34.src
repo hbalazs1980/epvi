@@ -1,0 +1,21 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T :2,3d{ENTER}
+wait 20
+S s1
+T :1t${ENTER}
+wait 20
+S s2
+T :1m2{ENTER}
+wait 20
+S s3
+T :g/alpha/s/a/A/g{ENTER}
+wait 20
+S s4
+T :g/nu/d{ENTER}
+wait 20
+S s5
+T :%s/A/a/{ENTER}
+wait 20
+S s6

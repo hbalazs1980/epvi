@@ -19,12 +19,19 @@ COLS        equ 80
 ROWB        equ 9*COLS      ; bytes of one character row in the bitmap
 
 TB          equ 0x4000      ; text buffer start (pages 1-2)
+SHW         equ COLS+4      ; shadow row: chars, mask, cursor, selection
 WIN         equ 0xC000      ; page 3 window (video / aux segment)
-UNDO_B      equ 0xC000      ; undo log in the aux segment
-UNDO_E      equ 0xE000
-YANK_B      equ 0xE000      ; yank register in the aux segment
-YANK_E      equ 0xF800
-HELP_B      equ 0xF800      ; help page
+; aux segment (page 3): code + help image, then buffers
+AUXF        equ (aux_img_end+0xFF) & 0xFF00
+DOT_T       equ AUXF        ; keys of the command being recorded (256)
+DOT_B       equ AUXF+0x100  ; keys of the last change (256)
+MAC_T       equ AUXF+0x200  ; macro being recorded (256)
+MAC_B       equ AUXF+0x300  ; macro registers (512)
+MAC_E       equ AUXF+0x500
+UNDO_B      equ AUXF+0x500  ; undo log
+UNDO_E      equ UNDO_B+((0xFFF0-UNDO_B)/2 & 0xFFF0)
+YANK_B      equ UNDO_E      ; yank register
+YANK_E      equ 0xFFF0
 
 ; ---- key codes (EXOS keyboard) ---------------------------------------
 K_UP        equ 0xB0
@@ -42,7 +49,7 @@ LF          equ 10
 
         ORG 0x00F0
         db 0,5
-        dw prog_end-0x0100
+        dw com_end-0x0100
         ds 12,0
 
         INCLUDE "sys.asm"
@@ -55,9 +62,19 @@ LF          equ 10
         INCLUDE "file.asm"
         INCLUDE "data.asm"
 prog_end:
-        ASSERT help_end-help_text <= 0x800
-        ; save before the variables: their ds would overwrite the help text
-        SAVEBIN "../build/epvi.com",0x00F0,prog_end-0x00F0
-        ORG ovl_start
+        ; the aux segment image: loaded by EXOS into page 1, then the
+        ; segment is moved to page 3 (code runs at 0xC000)
+        ORG 0x4000
+        DISP 0xC000
+aux_start:
+        INCLUDE "aux.asm"
+        INCLUDE "help.asm"
+aux_img_end:
+        ENT
+com_end     equ 0x4000+aux_img_end-0xC000
+        ASSERT UNDO_E-UNDO_B >= 0x0C00
+        ASSERT YANK_E-YANK_B >= 0x0C00
+        SAVEBIN "../build/epvi.com",0x00F0,com_end-0x00F0
+        ORG prog_end
         INCLUDE "vars.asm"
         ASSERT vars_end <= 0x3F00

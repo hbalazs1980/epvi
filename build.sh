@@ -3,5 +3,11 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p build
+python3 tools/mkhelp.py tools/help.txt src/help.inc
+# build id for the status line: version, commit count, commit (+ = changed)
+N=$(git rev-list --count HEAD 2>/dev/null || echo 0)
+H=$(git rev-parse --short=7 HEAD 2>/dev/null || echo none)
+git diff --quiet HEAD -- src tools 2>/dev/null || H="$H+"
+echo "m_ver: db 'EPVI 1.1  build $N  git $H',0" > src/version.inc
 (cd src && ${SJASMPLUS:-sjasmplus} --nologo --msg=war --lst=../build/epvi.lst --sym=../build/epvi.sym main.asm)
 ls -l build/epvi.com

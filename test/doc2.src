@@ -1,0 +1,19 @@
+B
+wait 10
+S welcome
+T :help{ENTER}
+wait 40
+S help1
+T x
+wait 40
+S help2
+T x
+T :e file:hello.c{ENTER}
+wait 40
+T :set nu{ENTER}/for{ENTER}Vj
+wait 30
+S visual
+T {ESC}qa
+wait 20
+S rec
+T q

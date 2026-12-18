@@ -1,0 +1,7 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T dwj0.j02.j0x..j0A!{ESC}k.
+T :w file:o.txt{ENTER}
+wait 30
+S a

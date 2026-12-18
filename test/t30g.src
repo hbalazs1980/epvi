@@ -1,0 +1,6 @@
+B
+T :set ai{ENTER}i{TAB}foo{ENTER}bar{ESC}obaz qux{C-w}zz{ESC}Oup{ESC}
+T :set noai{ENTER}ohello world{C-u}x{ESC}A{C-t}{ESC}
+T :w file:o.txt{ENTER}
+wait 30
+S z

@@ -14,6 +14,7 @@ redraw:
         push de
         push hl
         call ensure_visible
+        call x_vis_prep
         call render_text
         call render_status
 redraw_abort:
@@ -289,6 +290,9 @@ cell:
         dec ixl
         ret z                   ; window full
         ld (de),a
+        ld a,(vis_on)
+        or a
+        call nz,x_selcell       ; visual selection
         inc de
         dec ixl
         ret
@@ -297,9 +301,16 @@ cell:
 ; A = screen row: compare linebuf + mask + cursor with the shadow copy,
 ; blit the row if it changed
 blit_row:
+        call blit_row0
+        ld a,0xFF               ; no selection on the next row
+        ld (sel_c0),a
+        xor a
+        ld (sel_c1),a
+        jp map_aux              ; page 3 is the aux segment outside drawing
+blit_row0:
         ld (brow),a
         ld hl,shadow
-        ld de,COLS+2
+        ld de,SHW
         or a
 .mu:    jr z,.mud
         add hl,de
@@ -307,7 +318,7 @@ blit_row:
         jr .mu
 .mud:   ex de,hl                ; DE = shadow row
         ld hl,linebuf
-        ld b,COLS+2
+        ld b,SHW
         push de
 .cmp:   ld a,(de)
         cp (hl)
@@ -319,7 +330,7 @@ blit_row:
         ret
 .diff:  pop de
         ld hl,linebuf
-        ld bc,COLS+2
+        ld bc,SHW
         ldir
         ; Nick address of the row
         ld a,(brow)
@@ -355,7 +366,29 @@ blit_row:
         inc de
         inc l
         ENDR
-        ld a,(row_mask)
+        ; selected cells (visual mode)
+        ld a,(sel_c1)
+        ld c,a
+        ld a,(sel_c0)
+        cp c
+        jr nc,.nosel
+        push de
+        ex de,hl
+        ld de,-COLS
+        add hl,de
+        ld e,a
+        ld d,0
+        add hl,de
+        ld a,c
+        sub e
+        ld b,a
+.sel:   ld a,(hl)
+        or CM_STAT
+        ld (hl),a
+        inc hl
+        djnz .sel
+        pop de
+.nosel: ld a,(row_mask)
         or a
         jp z,.next
         ; coloured row: set the palette bits
@@ -376,7 +409,19 @@ blit_row:
         ld e,(ix+0)
         ld a,(de)
         ld e,a
-        ld a,(row_mask)
+        ld a,COLS               ; column = COLS - C
+        sub c
+        ld d,a
+        ld a,(sel_c0)
+        dec a
+        cp d
+        jr nc,.ns
+        ld a,(sel_c1)
+        dec a
+        cp d
+        jr c,.ns
+        set 0,e
+.ns:    ld a,(row_mask)
         or e
         ld (hl),a
         pop hl
@@ -465,14 +510,8 @@ render_status:
         cp 45
         jr nc,.blit
         jr .ruler
-.mode:  ld a,(mode)
-        or a
-        jr z,.ruler
-        ld hl,m_insert
-        cp 1
-        jr z,.mm
-        ld hl,m_replace
-.mm:    ld de,linebuf
+.mode:  call x_stat_hl            ; mode / visual / recording / version
+        ld de,linebuf
         call copy_z
 .ruler: ; file name, [+], line,col at column 46
         ld de,linebuf+46
@@ -508,6 +547,36 @@ render_status:
         call fmt_dec
 .blit:  ld a,TROWS
         jp blit_row
+
+; status line, left part (no message): HL = text
+x_stat_hl:
+        ld a,(mode)
+        ld hl,m_insert
+        cp 1
+        ret z
+        ld hl,m_replace
+        cp 2
+        ret z
+        ld a,(vis)
+        ld hl,m_visual
+        cp 1
+        ret z
+        ld hl,m_vline
+        cp 2
+        ret z
+        ld a,(mac_on)
+        or a
+        ld hl,m_ver
+        ret z
+        ld a,(mac_reg)
+        add a,'a'
+        ld (m_recr+11),a
+        ld hl,m_recr
+        ret
+m_visual:   db '-- VISUAL --',0
+m_vline:    db '-- VISUAL LINE --',0
+m_recr:     db 'recording @a',0
+        INCLUDE "version.inc"
 
 ; HL = column (1-based, chars) of the cursor in its line
 cursor_col1:
@@ -685,11 +754,11 @@ scroll_up1:
         ldir
         pop hl
         ld (rowtab+(TROWS-1)*2),hl
-        ld hl,shadow+COLS+2
+        ld hl,shadow+SHW
         ld de,shadow
-        ld bc,(TROWS-1)*(COLS+2)
+        ld bc,(TROWS-1)*(SHW)
         ldir
-        ld hl,shadow+(TROWS-1)*(COLS+2)
+        ld hl,shadow+(TROWS-1)*(SHW)
         jr shadow_bad
 
 scroll_down1:
@@ -703,9 +772,9 @@ scroll_down1:
         lddr
         pop hl
         ld (rowtab),hl
-        ld hl,shadow+(TROWS-1)*(COLS+2)-1
-        ld de,shadow+TROWS*(COLS+2)-1
-        ld bc,(TROWS-1)*(COLS+2)
+        ld hl,shadow+(TROWS-1)*(SHW)-1
+        ld de,shadow+TROWS*(SHW)-1
+        ld bc,(TROWS-1)*(SHW)
         lddr
         ld hl,shadow
 ; the shadow row at HL no longer matches the screen

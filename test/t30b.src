@@ -1,0 +1,8 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T qaA;{ESC}jq3@a@@
+T 2GmaGd'a
+T :w file:o.txt{ENTER}
+wait 30
+S b

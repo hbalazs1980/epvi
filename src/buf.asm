@@ -305,6 +305,7 @@ ins_char:
         or a
         sbc hl,de
         jr z,.full
+        call x_ins1             ; marks follow the text
         ld hl,(gs)
         ld (hl),a
         push af
@@ -342,6 +343,7 @@ del_fwd:
         or a
         sbc hl,de
         jr z,.no
+        call x_del1
         ld hl,(ge)
         ld a,(hl)
         push af
@@ -375,6 +377,10 @@ del_back:
 
 ; delete BC characters forward
 del_n:
+        call x_deln             ; marks in one step
+        call del_n2
+        jp x_adj_on
+del_n2:
         ld a,b
         or c
         ret z
@@ -386,7 +392,7 @@ del_n:
         pop bc
         ret c
         dec bc
-        jr del_n
+        jr del_n2
 
 ; ---------------------------------------------------------------------
 ; line helpers (cursor moves)

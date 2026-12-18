@@ -1,0 +1,7 @@
+B
+T :e file:hello.c{ENTER}
+wait 40
+T /printf{ENTER}f"ci"bye{ESC}di(di{ggdap
+T :w file:o.txt{ENTER}
+wait 30
+S d

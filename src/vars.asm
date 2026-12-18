@@ -2,6 +2,8 @@
 ;  variables (page 0, after the program; cleared at start)
 ; =====================================================================
 vars_start:
+        INCLUDE "x_vars.asm"
+dot_num:    ds 8
 vbase:      dw 0
 fc_ch:      db 0
 
@@ -132,10 +134,12 @@ wr_bytes:   dw 0
 msg_buf:    ds 100
 iobuf:      ds 256
 
-shadow:     ds SROWS*(COLS+2)
+shadow:     ds SROWS*SHW
         ALIGN 256
 font:       ds 9*256
 linebuf:    ds COLS
 row_mask:   db 0
 row_curs:   db 0
+sel_c0:     db 0
+sel_c1:     db 0
 vars_end:

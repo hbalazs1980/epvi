@@ -1,0 +1,15 @@
+B
+T :e file:hello.c{ENTER}
+wait 40
+T /printf{ENTER}f"ci"bye{ESC}
+wait 20
+T di(
+wait 30
+S s1
+pc
+regs
+pages
+T di{
+wait 30
+S s2
+pc

@@ -21,7 +21,7 @@ undo_reset:
         ld (ulmax),hl
         xor a
         ld (last_ok),a
-        ret
+        jp x_marks_reset
 
 ; start of a normal mode command: the next change opens a new group
 begin_cmd:
@@ -488,6 +488,7 @@ ins_block:
         xor a
         ld (last_ok),a
 .ins:   call pk
+        call x_insb
         ld hl,(ib_src)
         ld de,(gs)
         ld bc,(ib_len)

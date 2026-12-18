@@ -1,0 +1,8 @@
+B
+T :e file:hello.c{ENTER}
+wait 40
+T /stdio{ENTER}di<
+T /for{ENTER}f(ya($p/int i{ENTER}vi{>
+T :w file:o.txt{ENTER}
+wait 30
+S z

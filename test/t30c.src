@@ -1,0 +1,9 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T wvey$pjVjd
+S c1
+T viwUjwvee~
+T :w file:o.txt{ENTER}
+wait 30
+S c

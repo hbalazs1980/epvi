@@ -25,8 +25,7 @@ do_motion:
         ld a,c
         or a
         ld a,b
-        scf
-        ret z                   ; end of the table: not a motion
+        jp z,x_motion2          ; end of the table: more motions (aux)
         cp c
         jr nz,.find
         ex de,hl
@@ -229,9 +228,9 @@ goto_ln_nb:
         jp first_nb
 
 m_g:
-        call get_key
+        call x_gkey
         cp 'g'
-        jp nz,mfailed
+        jp nz,x_mg
         ld hl,(count)
         ld a,h
         or l

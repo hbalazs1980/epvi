@@ -1,0 +1,8 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T wvawdjvllrXj0veyjwvep:%s/a/@/{ENTER}gg&g&
+T :v/@/d{ENTER}:g!/zeta/s/@/+/{ENTER}
+T :w file:o.txt{ENTER}
+wait 30
+S z

@@ -1,0 +1,21 @@
+B
+T :e file:words.txt{ENTER}
+wait 40
+T wvey$p
+wait 20
+S s1
+T jV
+wait 20
+S s2
+T j
+wait 20
+S s3
+T d
+wait 20
+S s4
+T viw
+wait 20
+S s5
+T U
+wait 20
+S s6
