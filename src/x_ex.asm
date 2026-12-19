@@ -1366,9 +1366,9 @@ hp_dc:  or a
 .pe:    sub 0x91-32             ; 0x91.. -> 32..
 .pr:    push hl                 ; a pair of bytes
         dec a
-        add a,a
         ld l,a
         ld h,0
+        add hl,hl               ; (more than 128 codes)
         ld bc,help_bpe-0x4000
         add hl,bc
         ld a,(hl)
