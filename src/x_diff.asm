@@ -19,7 +19,7 @@ DH_A    equ 0x8000              ; line hashes, A then B (page 2)
 DH_END  equ 0xC000
 DS_OFF  equ 0x8000              ; DiffText: where each A line is kept
 DS_BEG  equ 0x8200              ;   (after the hashes are not needed)
-NP      equ 160                 ; changed lines with exact marks
+NP      equ 100                 ; changed lines with exact marks
 
 ; ---------------------------------------------------------------------
 ; :diffthis - the two windows are compared (side by side)

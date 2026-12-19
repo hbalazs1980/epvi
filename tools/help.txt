@@ -1,4 +1,4 @@
- EPVI 1.8 - vim-like editor for the Enterprise 128      (key: next page, ESC)
+ EPVI 1.9 - vim-like editor for the Enterprise 128      (key: next page, ESC)
 
  MOVE   h j k l / arrows   w b e W B E ge  words   0 ^ $ g_ |  in the line
         gg G  5G or :5   H M L   f F t T <ch> ; ,   { } paragraph  % bracket
@@ -13,7 +13,7 @@
         d c y > < gu gU g~ + motion or text object:  dw c$ y2j dG >} gUiw
         dd cc yy >> << guu gUU  whole lines (3dd)   p P put   Y = yy
         text objects: iw aw iW aW  i" a" i' a'  i( a( ib  i{ a{ iB  i[ i<  ip ap
-        Ctrl-A / Ctrl-X  add to / subtract from the number   ga  char code
+        Ctrl-A / Ctrl-X  add to / subtract from the number, 0x hex too  ga code
 
  VISUAL v  V  gv   move, o other end, then d x y c > < ~ u U J r p :
         Ctrl-V block: d x y c s I A r on the block, p puts a block
@@ -24,13 +24,13 @@
 
  :help  page 1/2                                                        EPVI
 ----
- EPVI 1.8 - command line                                (key: next page, ESC)
+ EPVI 1.9 - command line                                (key: next page, ESC)
 
  RANGES  :5  :1,10  :.,$  :%  :'a,'b  :.,+3  :$-2   (visual mode: selection)
  LINES   :d  :y  :>  :<  :j  :pu    :m 0  move   :t $  copy   :k a  mark
          :s/old/new/[g][i][I]   :%s/a/b/g   & in new = the match   \/ = /
          :&  :&&   &  repeat :s on this line   g&  on all lines
-         :g/pat/cmd  :g!/pat/cmd  :v/pat/cmd   e.g. :g/TODO/d  :v/x/s/a/b/
+         :g/pat/cmd  :g!/pat/cmd  :v/pat/cmd   :g/TODO/d  :g/x/normal Ax
          @:  repeat the last command line   :sort[!] [i] [u] [n]  (256 KB)
  FILES   :w  :w name  :sav name  :up  :e name  :e!  :r name  :f name
          :wq  :x  ZZ  :q  :q!  ZQ   :wa  :qa  :wqa   Ctrl-G info  Ctrl-L redraw
@@ -42,7 +42,7 @@
          change   do  get it from the other window   dp  put it there  (256 KB)
  SET     :set nu  ic (ignore case)  scs (smart case)  ai (autoindent)  hls  wrap
          et  ts=4 sw=4  no... off: :set nowrap   start file EPVI.RC: : commands
- REGS    "a-"z  "A appends  "0 yank  "1 delete  "_ none   "ap  :reg
+ REGS    "a-"z  "A appends  "0 yank  "1-"9 deletes  "- small del  "_  :reg
  OTHER   :u  :red   count before commands: 3j 5x 2dd 4p 3.
          TAB on the : line completes commands, options, buffer and disk names
  A buffer holds up to 63 KB (25 KB on 128 KB machines).  CR LF is kept.

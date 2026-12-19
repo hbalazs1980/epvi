@@ -336,6 +336,11 @@ x_incr: xor a
 incr2:  ld (inc_neg),a
         call cur_pos
         ld (inc_save),hl
+        ld ix,hx_try            ; 0x1f: hex (help segment)
+        call far3
+        ret nc
+        ld hl,(inc_save)
+        call goto_pos
         ; a digit at or after the cursor on this line
 .f:     call cur_char
         jr c,.no

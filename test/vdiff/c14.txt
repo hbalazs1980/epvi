@@ -1,0 +1,15 @@
+r1|b12.txt|dddd"1p"2p
+r2|words.txt|dwdw"-p
+r3|b12.txt|ddx"1p"-p
+r4|b12.txt|3ddjdd"2p
+r5|hello.c|/({ENTER}d%j"1p
+r6|b12.txt|yyjdd"0p
+r7|words.txt|xx"-pG"1p
+r8|words.txt|Dj"-p
+r9|words.txt|cwNEW{ESC}j"-p
+r10|words.txt|vjdG"1p
+r11|b12.txt|dddddddddddddddddddddd"9p"8p"1p
+r12|words.txt|dd"add"ap"1p"2p
+r13|hello.c|/({ENTER}dfij"-p"1p
+r14|words.txt|"Add"Add"ap"1p"2p
+r15|words.txt|"adw"1p"-p

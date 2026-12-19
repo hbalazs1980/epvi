@@ -99,6 +99,9 @@ mfail:      db 0
 keep_want:  db 0
 op_mode:    db 0
 op_key:     db 0
+op_mkey:    db 0
+gn_on:      db 0            ; :g + :normal running
+nm_line:    dw 0            ; :normal: the line now
 op_count:   dw 0
 op_raw:     dw 0
 op_start:   dw 0
@@ -205,8 +208,9 @@ fi_st:      db 0
 fi_opened:  db 0
 ld_bytes:   dw 0
 wr_bytes:   dw 0
-msg_buf:    ds 100
 iobuf:      ds 256
+g_pat:      ds 64           ; (moved from the aux variables)
+sub_pat:    ds 64
 
         ALIGN 256               ; (E = column: render, hlsearch, selection)
 linebuf:    ds COLS
@@ -216,4 +220,36 @@ sel_c0:     db 0
 sel_c1:     db 0
 hl_bits:    ds HLB          ; search match cells (hlsearch)
 row_mask2:  db 0            ; colour of columns 40..79
+msg_buf:    ds 100
+; (moved from the aux variables)
+no_abort:   db 0
+r_nocur:    db 0
+o_force:    db 0
+o_win:      db 0
+o_vis:      db 0
+o_len:      dw 0
+o_ulp:      dw 0
+w_buf:      ds 2
+w_top:      ds 4
+w_left:     ds 4
+reg_sel:    db 0            ; "x before the command (0 = none)
+reg_hold:   db 0
+unn:        db 0            ; "" = this register
+rg_tgt:     db 0
+rg_app:     db 0
+rg_old:     dw 0
+rg_start:   dw 0
+rd_off:     dw 0
+rd_len:     dw 0
+yk_dst:     dw 0
+yk_src:     dw 0
+rl_i:       db 0
+rl_key:     db 0
+m_len:      dw 0            ; length of the last match
+sub_ml:     db 0
+rx_pe:      dw 0
+rx_end:     dw 0
+rx_max:     dw 0
+rx_neg:     db 0
+cp_on:      db 0
 vars_end:

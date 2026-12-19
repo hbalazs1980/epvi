@@ -14,6 +14,7 @@ CH_VID      equ 1
 CH_KBD      equ 2
 CH_FILE     equ 3
 CH_RC       equ 4           ; EPVI.RC at start
+CH_DIR      equ 5           ; disk names (TAB)
 SROWS       equ 25          ; rows on the video page
 TROWS       equ 24          ; text rows (the last row is the status line)
 COLS        equ 80
@@ -23,7 +24,7 @@ TB          equ 0x4000      ; text buffer start (pages 1-2)
 HLB         equ COLS/8      ; hlsearch bitmap bytes per row
 SHW         equ COLS+5+HLB  ; shadow row: chars, mask, cursor, selection, matches, mask2
 WIN         equ 0xC000      ; page 3 window (video / aux segment)
-AUX3        equ 0xE400      ; the diff code (help segment; >= YANK_B)
+AUX3        equ 0xE600      ; the diff code (help segment; >= YANK_B)
 ; the 2nd segment (help, yank): after the help text come
 ; the screen data (read in page 3 while drawing; the video is in page 2)
 font        equ (aux2_end+0xFF) & 0xFF00    ; 9 planes of 256 glyphs
@@ -37,7 +38,7 @@ NRM_B       equ 0xFF00      ; the keys of :normal (128)
 UNDO1       equ 0x0C00      ; undo log of a 1 / 2 segment buffer
 UNDO2       equ 0x1800
 POOLMAX     equ 128
-NBUF        equ 64
+NBUF        equ 32
 
 ; ---- key codes (EXOS keyboard) ---------------------------------------
 K_UP        equ 0xB0
@@ -110,7 +111,7 @@ NH          equ (0x10000-d_h)/10
         ASSERT NH >= 60
         ASSERT YANK_B <= AUX3
         ASSERT com_end <= 0xBF00
-        ASSERT YANK_E-YANK_B >= 0x1800
+        ASSERT YANK_E-YANK_B >= 0x1600
         ASSERT bufv_end-bufv_start <= 0x100
         SAVEBIN "../build/epvi.com",0x00F0,com_end-0x00F0
         ORG prog_end

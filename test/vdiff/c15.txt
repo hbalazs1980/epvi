@@ -1,0 +1,8 @@
+gn1|words.txt|:g/a/normal dw{ENTER}
+gn2|b12.txt|:g/nick/norm A;{ENTER}|||
+gn3|b12.txt|:g/z80/norm dd{ENTER}||||||
+gn4|words.txt|:g/e/norm yyp{ENTER}
+gn5|words.txt|:v/eta/norm I# {ENTER}
+gn6|b12.txt|:10,40g/exos/normal 0dwx{ENTER}|||
+gn7|words.txt|:g/a/s/a/A/g{ENTER}
+gn8|words.txt|:g/zzz/norm x{ENTER}

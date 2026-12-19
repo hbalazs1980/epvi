@@ -1,4 +1,4 @@
-# EPVI 1.8 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.9 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -21,6 +21,21 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás és tesztek
 
 ---
+
+### Újdonságok az 1.9-ben
+
+* **Törlési regiszterek, mint a vimben:** a soros és a nagy (több soros
+  vagy `%`, `(`, `)`, `` ` ``, `/`, `?`, `n`, `N`, `{`, `}` mozgású) törlések
+  a `"1`-be kerülnek, a régebbiek tovább csúsznak `"2`…`"9`-be. A soron
+  belüli kis törlések a `"-`-be kerülnek. `"1p`, `"3p`, `:reg` mutatja őket.
+* **Hexa számok a `Ctrl-A` / `Ctrl-X`-nél:** `0x1f` → `0x20`, a jegyek
+  száma és a kis- vagy nagybetű megmarad (`0x00FF` → `0x0100`), 16 bites.
+* **`:g` + `:normal`:** `:g/minta/normal A;`, `:v/x/norm I# `,
+  `:10,40g/exos/normal 0dwx`: a billentyűk a minta minden találati során
+  lefutnak.
+* Az egyszerre nyitható pufferek száma 32 lett (eddig 64), a diff legfeljebb
+  69 eltérő blokkot és 100 módosított sort jelöl külön, és 128 KB-on a
+  regiszterekre kb. 5,7 KB jut. Ez adta a helyet az új funkcióknak.
 
 ### Újdonságok az 1.8-ban
 
@@ -180,7 +195,7 @@ kettővel kb. 25 KB, eggyel kb. 12 KB szöveget tárol.
   szükség esetén elvesz egy szegmenst egy kisebb (12 KB alatti) puffertől.
   Így két-három kisebb fájl lehet nyitva egyszerre.
 * **Több memória:** annyi puffer lehet nyitva, amennyi belefér, legfeljebb
-  64. Egy 60 KB-os fájl 5 szegmenst használ (4 a szöveg, 1 a napló), egy
+  32. Egy 60 KB-os fájl 5 szegmenst használ (4 a szöveg, 1 a napló), egy
   31 KB-os 3-at. Egy 1 MB-os gépen kb. 11, egy 1,6 MB-os gépen kb. 18
   darab 60 KB-os fájl lehet nyitva, kisebbekből több. Már 256 KB-on is
   elfér egy 60 KB-os fájl. Ha elfogy a memória, az új puffer napló szegmens
@@ -305,7 +320,7 @@ Beszúró módban ezek működnek:
 | `r` + karakter | a karakter(ek) felülírása (`3rx`) |
 | `J` / `gJ` | sorok összefűzése szóközzel / szóköz nélkül |
 | `~` | kis- és nagybetű váltása |
-| `Ctrl-A` / `Ctrl-X` | a kurzornál vagy utána álló szám növelése / csökkentése (`10 Ctrl-A`) |
+| `Ctrl-A` / `Ctrl-X` | a kurzornál vagy utána álló szám növelése / csökkentése (`10 Ctrl-A`); a `0x1f` alakú hexa számot hexában számolja, 16 biten |
 | `p` / `P` | beillesztés a kurzor után / elé (soros szövegnél alá / fölé, blokknál blokként) |
 | `"a` + parancs | a parancs az `a` regisztert használja: `"ayy`, `"ap`, `"Ayy` (hozzáfűz), `"_dd` |
 | `yy` `Y` | sor másolása |
@@ -451,13 +466,14 @@ mintát. Soronként egy találat látszik, legfeljebb 36.
 |---|---|
 | `""` (névtelen) | az utolsó másolás vagy törlés; a `p` alapból ezt teszi be |
 | `"0` | az utolsó másolás (`y`) |
-| `"1` (`"-`) | az utolsó törlés vagy csere |
+| `"1`–`"9` | a soros és a nagy törlések: `"1` a legutóbbi, a régebbiek `"2`…`"9`-be csúsznak |
+| `"-` | az utolsó soron belüli kis törlés (`x`, `dw`, `cw` ...) |
 | `"a`–`"z` | saját regiszterek; nagybetűvel (`"A`) hozzáfűz |
 | `"_` | fekete lyuk: ami ide kerül, eltűnik (`"_dd`) |
 
 Használat: `"ayy`, `"a3dd`, `"ap`, `"Ayw`, beszúrásnál `Ctrl-R a`, ex
 parancsban `:d a`, `:y a`, `:pu a`. A `:reg` (`:di`) listázza a regisztereket.
-A regiszterek együtt 15 KB-on osztoznak (128 KB-os gépen kb. 7 KB-on).
+A regiszterek együtt 15 KB-on osztoznak (128 KB-os gépen kb. 5,7 KB-on).
 
 ### Makrók
 
@@ -526,7 +542,7 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | `:g/minta/parancs` | a parancs végrehajtása minden sorban, amelyben a minta szerepel, például `:g/TODO/d`, `:g/x/s/a/b/` |
 | `:g!/minta/parancs`, `:v/minta/parancs` | ugyanez azokban a sorokban, amelyekben nem szerepel |
 | `:sort` `:sor` | a sorok rendezése (alapból az egész fájl, tartománnyal csak azoké). `:sort!` fordított sorrend, `i` = a kis- és nagybetű nem számít, `u` = az egyforma sorokból csak az első marad, `n` = az első szám szerint (a szám nélküli sorok elöl). Több is megadható: `:sort! iu`. Az egyforma kulcsú sorok sorrendje megmarad. Legfeljebb 16 KB-nyi sor, 256 KB memóriától; 8 KB fölött nem vonható vissza. |
-| `:norm billentyűk` `:normal` | a billentyűk végrehajtása normál módban a tartomány minden során (alapból a mostani sor), a kurzor a sor elején kezd. Például `:%norm A;`, `:5,9norm I// `, `:%norm 0x`. A végén egy ESC lezárja a félbemaradt beszúrást. A `:g`-vel együtt nem működik. |
+| `:norm billentyűk` `:normal` | a billentyűk végrehajtása normál módban a tartomány minden során (alapból a mostani sor), a kurzor a sor elején kezd. Például `:%norm A;`, `:5,9norm I// `, `:%norm 0x`. A végén egy ESC lezárja a félbemaradt beszúrást. A `:g`-vel együtt is működik: `:g/minta/normal A;`. |
 | `:u` / `:red` | visszavonás / újra |
 
 **Fájlok:**
@@ -699,7 +715,7 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
   vonhatók vissza. Egy ennél nagyobb parancs (128 KB-on például `dG` egy 12
   KB-os fájlon, vagy egy több ezer cserét végző `:s`) egészében nem vonható
   vissza; ilyenkor az `u` ezt írja: `Older changes lost: undo log full`.
-* A regiszterek együtt 15 KB-ot tárolnak (128 KB-on kb. 7 KB-ot). Ennél nagyobb másolásnál
+* A regiszterek együtt 15 KB-ot tárolnak (128 KB-on kb. 5,7 KB-ot). Ennél nagyobb másolásnál
   üzenetet kapsz.
 * Egy makró legfeljebb 254 billentyű, és a `.` is legfeljebb 254 billentyűs
   változtatást ismétel meg.
@@ -716,8 +732,8 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
 * A diff a két fájl soraiból 16 bites lenyomatot képez: két különböző sor
   nagyon ritkán egyformának számíthat. Együtt legfeljebb 8192 sort vet össze.
   Ha a két fájl nagyon eltér (több mint kb. 120 eltérő sor egy szakaszon),
-  az eredmény helyes, de nem mindig a legrövidebb. Legfeljebb 96 eltérő
-  blokkot és 160 módosított sort jelöl külön; a többi egybe kerül, illetve
+  az eredmény helyes, de nem mindig a legrövidebb. Legfeljebb 69 eltérő
+  blokkot és 100 módosított sort jelöl külön; a többi egybe kerül, illetve
   egészen kék lesz. Egy `do` / `dp` blokk legfeljebb 16 KB lehet (8 KB fölött
   nem vonható vissza), és a sor eltérő részét a program a sor első 250
   karakteréig keresi.
@@ -731,10 +747,9 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
   regiszterbe legfeljebb 15 KB másolható.
 * A gyors gépelés hosszabb műveletek közben sem vész el, mert a programnak
   saját billentyűpuffere van, de ez legfeljebb 16 billentyűt tárol.
-* A `"1` regiszter a vimben külön `"1`–`"9` és `"-` regiszter: itt mindig az
-  utolsó törlés van benne (a kis törléseké is).
-* A `Ctrl-A` / `Ctrl-X` csak tízes számrendszerben számol (a `0x1f` alakot
-  nem ismeri fel hexának).
+* A `Ctrl-A` / `Ctrl-X` hexa számai 16 bitesek (`0xffff` után `0x0000`), a
+  `0b` (bináris) alakot nem ismeri.
+* Legfeljebb 32 puffer lehet nyitva egyszerre.
 
 ## 6. Forrás, fordítás és tesztek
 

@@ -6,6 +6,7 @@ normal_loop:
         call x_cmd_end
         xor a
         ld (op_mode),a
+        ld (op_mkey),a
         ld (mode),a
         ld (cmd_active),a
         call clamp_normal
@@ -178,6 +179,7 @@ do_operator:
         call dop_chk            ; (diff: do dp)
         ret c
         ld b,a
+        ld (op_mkey),a          ; (registers: "1 or "-)
         ld a,(op_key)
         cp b
         ld a,b

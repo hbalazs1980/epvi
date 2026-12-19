@@ -1,25 +1,26 @@
 ; =====================================================================
-;  aux code: registers.  "0 = last yank, "1 = last delete, "a-"z,
-;  "_ = black hole.  "" (unnamed) = the register written last.  The
+;  aux code: registers.  "0 = last yank, "1-"9 = the last deletes of
+;  lines (or more), "- = the last small delete, "a-"z, "_ = black hole.  "" (unnamed) = the register written last.  The
 ;  texts are packed one after the other in the yank segment
 ;  (YANK_B..heap_end); the one written moves to the end.
 ; =====================================================================
-NREG    equ 29
-R_BH    equ 28
+NREG    equ 39
+R_MIN   equ 10                  ; "-
+R_A     equ 11                  ; "a
+R_BH    equ 37                  ; "_
+R_DT    equ 38                  ; a delete, before it goes to "1 or "-
 
 ; A = register key -> A = index, C = 1 for append (A-Z).  CF = none
 reg_index:
         ld c,0
-        cp '0'
-        jr nz,.n1
-        xor a
-        ret
-.n1:    cp '1'
-        jr z,.del
+        sub '0'                 ; "0-"9
+        cp 10
+        jr c,.ok
+        add a,'0'
         cp '-'
         jr nz,.n2
-.del:   ld a,1
-        or a
+        ld a,R_MIN
+.ok:    or a
         ret
 .n2:    cp '_'
         jr nz,.n3
@@ -36,7 +37,7 @@ reg_index:
         jr c,.no
         cp 'z'+1
         jr nc,.no
-        sub 'a'-2
+        sub 'a'-R_A
         or a
         ret
 .no:    scf
@@ -178,7 +179,7 @@ x_rg_begin:
         cp 'y'
         ld a,0                  ; "0 yank
         jr z,.got
-        inc a                   ; "1 delete
+        ld a,R_DT               ; a delete: "1 or "- (x_rg_end)
 .got:   ld (rg_tgt),a
         ld a,c
         ld (rg_app),a
@@ -274,8 +275,73 @@ x_rg_end:
 .l:     ld (hl),a
         ld a,(rg_tgt)
         cp R_BH
-        jr nz,.u
-        jp reg_drop             ; black hole: gone again
+        jp z,reg_drop           ; black hole: gone again
+        ; a delete: lines, an LF or a big motion go to "1 (the old "1-"8
+        ; move to "2-"9; also with "a-"z), the rest to "-
+        cp R_DT
+        jr z,.dt
+        sub R_A
+        cp 26
+        jr nc,.u0
+        ld a,(op_key)
+        cp 'y'
+        jr z,.u0
+        call rg_big
+        jr nz,.u0
+        call yk_free            ; a copy for "1
+        ld bc,(yank_len)
+        or a
+        sbc hl,bc
+        jr c,.u0
+        ld hl,(yk_dst)
+        ld de,(heap_end)
+        push de
+        call yk_move
+        ld (heap_end),de
+        ld a,R_DT
+        call reg_ptrs
+        ld a,(yank_line)
+        ld (bc),a
+        pop bc
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        ex de,hl
+        ld bc,(yank_len)
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        call .big
+.u0:    ld a,(rg_tgt)
+        jr .u
+.dt:    call rg_big
+        jr z,.big
+.sm:    ld a,R_MIN
+        call reg_drop
+        ld c,R_MIN
+        jr .mv
+.big:   ld a,9
+        call reg_drop
+        ld a,8
+.sh:    ld c,a
+        inc c
+        push af
+        call rg_mv
+        pop af
+        dec a
+        jr nz,.sh
+        ld c,1
+.mv:    ld a,R_DT
+        push bc
+        call rg_mv
+        ld a,R_DT               ; (empty again)
+        call reg_ptrs
+        xor a
+        ld (de),a
+        inc de
+        ld (de),a
+        pop bc
+        ld a,c
 .u:     ld (unn),a
         ret
 
@@ -341,11 +407,13 @@ x_regs: xor a
         jp x_ls_end
 ; A = index -> its name
 rl_key_of:
-        cp 2
-        jr nc,.l
-        add a,'0'
+        cp R_MIN
+        jr c,.d
+        jr z,.m
+        add a,'a'-R_A-'0'
+.d:     add a,'0'
         ret
-.l:     add a,'a'-2
+.m:     ld a,'-'
         ret
 ; one row: "x  text (^J for LF), A = index
 rl_row: push af

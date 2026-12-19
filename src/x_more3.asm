@@ -128,7 +128,8 @@ set_x:  ld de,sx_tab
         scf
         ret nz
         inc hl
-        call sx_dec
+        ld ix,sx_dec            ; (aux)
+        call far_a
         ret c
         dec c
         jr nz,.sw
@@ -148,33 +149,6 @@ set_x:  ld de,sx_tab
         ret
 .sw:    ld (sw_v),a
         or a
-        ret
-; HL = digits -> A = 1..16 (CF = not)
-sx_dec: ld e,0
-        ld a,(hl)
-        sub '0'
-        cp 10
-        ccf
-        ret c
-.lp:    ld a,(hl)
-        sub '0'
-        cp 10
-        jr nc,.e
-        ld d,a
-        ld a,e
-        add a,a
-        add a,a
-        add a,e
-        add a,a
-        add a,d
-        ld e,a
-        inc hl
-        jr .lp
-.e:     ld a,e
-        dec a
-        cp 16
-        ccf
-        ld a,e
         ret
 ; DE = table word: Z = HL has it (ending at 0, ' ' or '=')
 sx_cmp: ld a,(de)
@@ -197,7 +171,7 @@ sx_tab: db 'et',0,0,'expandtab',0,0,'ts',0,1,'tabstop',0,1
 
 ; ---------------------------------------------------------------------
 ; disk file names for TAB on the : line (see dk_get)
-CH_DIR  equ 5
+
 LB      equ iobuf+128               ; a line of the list
 ; HL = the word (page 0), B = its length, C = index -> HL = candidate
 ; (the word's dir part + NAME.EXT, \ after a directory), CF = no more
@@ -321,16 +295,6 @@ dk_line:
 .e:     ld (hl),0
         or a
         ret
-dk_rd:  call sys_in
-        ld a,CH_DIR
-        EXOS 5
-        call sys_out
-        or a
-        scf
-        ret nz
-        ld a,b
-        or a
-        ret
 
 ; HL = the word, B = its length: DIR into the list file, open it to read
 dk_run: push hl
@@ -388,10 +352,8 @@ dk_run: push hl
         ld bc,0x0104
         ld d,CH_DIR
         call dk_var
-        ld hl,(dk_dir)          ; iobuf = "DIR " + the dir part
-        ld (iobuf+1),hl
-        ld hl,(dk_dir+2)
-        ld (iobuf+3),hl
+        ld hl,dk_dir            ; iobuf = "DIR " + the dir part
+        call dk_cmd
         ld a,(dk_dl)
         ld c,a
         ld b,0
@@ -443,26 +405,14 @@ dk_rew: call dk_cl0
         inc a
         ld (dk_open),a
         ret
-; close the list
-dk_cl0: ld a,(dk_open)
-        or a
-        ret z
-        xor a
-        ld (dk_open),a
-        ld a,CH_DIR
-        call sys_in
-        EXOS 3
-        jp sys_out
 ; the : line is done: close and delete the list file
 dk_close:
         ld a,(dk_open)
         or a
         ret z
         call dk_cl0
-        ld hl,(dk_era)          ; "DEL " + the file name
-        ld (iobuf+1),hl
-        ld hl,(dk_era+2)
-        ld (iobuf+3),hl
+        ld hl,dk_era            ; "DEL " + the file name
+        call dk_cmd
         ld hl,dk_fn
         ld a,(hl)
         ld c,a
@@ -476,10 +426,251 @@ dk_close:
         call sys_in
         EXOS 26
         jp sys_out
-; B = 0 read / 1 write, C = EXOS variable, D = value -> D
-dk_var: call sys_in
-        EXOS 16
-        jp sys_out
+dk_cmd: ld de,iobuf+1
+        ld bc,4
+        ldir
+        ret
 dk_tmp: db 'EPVI$DIR.TMP'
 dk_dir: db 'DIR '
 dk_era: db 'DEL '
+
+; ---------------------------------------------------------------------
+; Ctrl-A / Ctrl-X (inc_neg = 1): the number at or after the cursor;
+; decimal, or hex after 0x (the digits keep their width and case)
+; x_incr: a hex number (0x..) at or after the cursor?  NC = done,
+; CF = not hex (the cursor is anywhere: x_incr puts it back)
+hx_try: call cur_char           ; in a hex number: to its start
+        or 0x20
+        cp 'x'
+        jr nz,.in
+        call right1
+.in:    call cur_char
+        call hx_dig
+        jr nc,.f0
+.il:    call at_bol
+        jr z,.f0
+        call prev_char
+        call hx_dig
+        jr nc,.ix
+        call left1
+        jr .il
+.ix:    call at_bol
+        jr z,.f0
+        call prev_char
+        or 0x20
+        cp 'x'
+        jr nz,.f0
+        call left1
+        call at_bol
+        jr z,.f0
+        call prev_char
+        push af
+        call right1
+        pop af
+        cp '0'
+        jr z,hx_hex
+.f0:    ld hl,(inc_save)
+        call goto_pos
+.f:     call cur_char           ; a digit at or after the cursor
+        ret c
+        jr z,.no
+        call hx_dec
+        jr c,.bk
+        call right1
+        jr .f
+.no:    scf
+        ret
+.bk:    call at_bol             ; back to the first digit
+        jr z,.st
+        call prev_char
+        call hx_dec
+        jr nc,.st
+        call left1
+        jr .bk
+.st:    call at_bol             ; 0x before it?
+        jr z,.z0
+        call prev_char
+        or 0x20
+        cp 'x'
+        jr nz,.z0
+        call left1
+        call at_bol
+        jr z,.r1
+        call prev_char
+        push af
+        call right1
+        pop af
+        cp '0'
+        jr z,hx_hex
+        jr .z0
+.r1:    call right1
+.z0:    call cur_char           ; 0x at the cursor?
+        cp '0'
+        scf
+        ret nz
+        call right1
+        call cur_char
+        or 0x20
+        cp 'x'
+        scf
+        ret nz
+        call right1
+        call cur_char
+        call hx_dig
+        ccf
+        ret c
+; hex digits at the cursor: read, + count, write back
+hx_hex: ld hl,0
+        ld bc,0                 ; B = digits, C = 0x20 lower / 0 upper
+        ld c,0x20
+.rd:    call cur_char
+        jr c,.e
+        call hx_dig
+        jr nc,.e
+        push af
+        call cur_char
+        cp 'A'
+        jr c,.cs
+        cp 'G'
+        jr nc,.cs
+        ld c,0
+.cs:    push bc
+        push hl
+        ld ix,del_fwd
+        call far_a
+        pop hl
+        pop bc
+        pop af
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        or l
+        ld l,a
+        inc b
+        jr .rd
+.e:     push bc
+        call hx_add
+        pop bc
+        ld de,numtmp            ; 4 digits, then the width
+        push bc
+        ld b,4
+.dg:    xor a
+        add hl,hl
+        rla
+        add hl,hl
+        rla
+        add hl,hl
+        rla
+        add hl,hl
+        rla
+        add a,'0'
+        cp '9'+1
+        jr c,.d2
+        add a,'A'-'9'-1
+        or c
+.d2:    ld (de),a
+        inc de
+        djnz .dg
+        pop bc
+        ld hl,numtmp            ; D = significant digits (>= 1)
+        ld d,4
+.lz:    ld a,(hl)
+        cp '0'
+        jr nz,.s
+        ld a,d
+        cp 1
+        jr z,.s
+        dec d
+        inc hl
+        jr .lz
+.s:     ld a,b                  ; width: max(old width (<= 4), D)
+        cp 5
+        jr c,.b4
+        ld a,4
+.b4:    cp d
+        jr nc,.ok
+        ld a,d
+.ok:    ld b,a
+        ld e,a
+        ld d,0
+        ld hl,numtmp+4
+        or a
+        sbc hl,de
+        jr hx_wr
+hx_wr:  ld a,(hl)
+        push hl
+        push bc
+        ld ix,ins_char
+        call far_a
+        pop bc
+        pop hl
+        inc hl
+        djnz hx_wr
+        call left1
+        or a
+        ret
+
+; ---------------------------------------------------------------------
+; :g + :normal: the next matching line (lines removed or added count)
+gn_next:
+        ld hl,(g_tot)
+        ld de,(tot_lf)
+        or a
+        sbc hl,de               ; removed (negative = added)
+        ex de,hl
+        ld hl,(g_end)
+        or a
+        sbc hl,de
+        ld (g_end),hl
+        ld hl,(nm_line)
+        bit 7,d
+        jr z,.r
+        or a
+        sbc hl,de
+        ld de,0
+.r:     ld a,d
+        or e
+        jr nz,.f
+        inc hl
+.f:     call gn_find
+        jr c,.end
+        ld (nm_line),hl
+        call goto_line
+        ld hl,(tot_lf)
+        ld (g_tot),hl
+        or a
+        ret
+.end:   xor a
+        ld (gn_on),a
+        scf
+        ret
+; HL = line: the first line from it to g_end that matches (g_inv) -> HL.
+; CF = none
+gn_find:
+.lp:    ld (g_l),hl
+        ex de,hl
+        ld hl,(g_end)
+        or a
+        sbc hl,de
+        ret c
+        ld hl,g_pat             ; the g pattern is the search pattern
+        ld de,search_pat
+        ld bc,64
+        ldir
+        ld a,(g_plen)
+        ld (pat_len),a
+        ld ix,srch_flags        ; (aux)
+        call far_a
+        ld hl,(g_l)
+        ld ix,line_has
+        call far_a
+        ld a,(g_inv)
+        jr z,.m
+        xor 1
+.m:     or a
+        ld hl,(g_l)
+        ret z
+        inc hl
+        jr .lp
+

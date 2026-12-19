@@ -614,27 +614,43 @@ ex_g2:  ld (g_inv),a
         ld (g_l),hl
         ld hl,(ex_l2)
         ld (g_end),hl
-.lp:    call pk
-        ld hl,(g_end)
-        ld de,(g_l)
-        or a
-        sbc hl,de
-        jp c,.done
-        ; the g pattern is the search pattern while matching
-        ld hl,g_pat
-        ld de,search_pat
-        ld bc,64
-        ldir
-        ld a,(g_plen)
-        ld (pat_len),a
-        call srch_flags
+        ld hl,g_cbuf            ; :g/pat/normal keys: one key replay
+        call skip_bl            ; goes from match to match (nm_next)
+        ld de,gn_w
+        ld b,4
+.nw:    ld a,(de)
+        cp (hl)
+        jr nz,.lp
+        inc hl
+        inc de
+        djnz .nw
+.nk:    ld a,(hl)
+        cp 'a'
+        jr c,.nb
+        inc hl
+        jr .nk
+.nb:    call skip_bl
+        ld (ex_arg),hl
         ld hl,(g_l)
-        call line_has
-        ld a,(g_inv)
-        jr z,.m
-        xor 1
-.m:     or a
-        jr nz,.nx
+        ld ix,gn_find
+        call far3
+        jp c,pat_not_found
+        ld (ex_l1),hl
+        ld hl,(g_end)           ; (enough rounds)
+        ld (ex_l2),hl
+        ld a,2
+        ld (ex_nr),a
+        ld hl,(tot_lf)
+        ld (g_tot),hl
+        call ex_norm
+        ld a,1
+        ld (gn_on),a
+        ret
+.lp:    call pk
+        ld hl,(g_l)
+        ld ix,gn_find
+        call far3
+        jp c,.done
         ; run the command on this line
         ld hl,(g_n)
         inc hl
@@ -689,6 +705,8 @@ ex_g2:  ld (g_inv),a
         ld hl,(g_last)
         call goto_line
         jp first_nb
+
+gn_w:   db 'norm'
 
 ; HL = line: Z = the search pattern is in it
 line_has:
@@ -1224,6 +1242,33 @@ ex_set: ld hl,(ex_arg)
         jr nc,.nx
         ld hl,m_badopt
         jp set_msg
+; HL = digits -> A = 1..16 (CF = not)
+sx_dec: ld e,0
+        ld a,(hl)
+        sub '0'
+        cp 10
+        ccf
+        ret c
+.lp:    ld a,(hl)
+        sub '0'
+        cp 10
+        jr nc,.e
+        ld d,a
+        ld a,e
+        add a,a
+        add a,a
+        add a,e
+        add a,a
+        add a,d
+        ld e,a
+        inc hl
+        jr .lp
+.e:     ld a,e
+        dec a
+        cp 16
+        ccf
+        ld a,e
+        ret
 ; HL = text, DE = table word: Z = the word matches (HL after it)
 set_cmp:
 .lp:    ld a,(de)
@@ -1313,6 +1358,8 @@ ex_help:
 
 ; :[range]norm[al] keys : the keys on every line (the cursor at its start)
 ex_norm:
+        xor a
+        ld (gn_on),a
         call ex_dflt
         ld hl,(ex_arg)
         ld de,NRM_B
@@ -1353,7 +1400,14 @@ ex_norm:
 ; the next line (by number, like vim; goto_line stops at the last)
 nm_next:
         push ix
-        ld hl,(nm_line)
+        ld a,(gn_on)
+        or a
+        jr z,.nm
+        ld ix,gn_next           ; (help segment)
+        call far3
+        pop ix
+        ret
+.nm:    ld hl,(nm_line)
         inc hl
         ld (nm_line),hl
         call goto_line

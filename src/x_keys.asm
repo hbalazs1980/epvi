@@ -329,7 +329,7 @@ x_q:    ld a,(mac_on)
         ld c,a
         ld b,0
         ld a,(mac_reg)          ; the macro is register a..z
-        add a,2
+        add a,R_A
         ld hl,MAC_T
         call reg_store
         ret nc
@@ -354,7 +354,7 @@ x_at:   call get_key
 .r:     call reg_idx
         ret c
 .g:     ld (mac_last),a
-        add a,2
+        add a,R_A
         call reg_ptrs           ; the register's text
         ex de,hl
         ld c,(hl)
@@ -370,7 +370,7 @@ x_at:   call get_key
         pop bc
         ld hl,0
         ld a,(mac_last)
-        add a,2
+        add a,R_A
         jp rp_push_r
 .none:  ld hl,m_noreg
         jp set_msg

@@ -91,3 +91,126 @@ dk_end: ld a,(dk_open)
         ret z
         ld ix,dk_close
         jp far3
+
+; Ctrl-A / Ctrl-X helpers (x_more3.asm)
+; HL += count (or -= with Ctrl-X)
+hx_add: ex de,hl
+        call count1
+        ld a,(inc_neg)
+        or a
+        call nz,hx_neg
+        add hl,de
+        ret
+hx_neg: xor a
+        sub l
+        ld l,a
+        sbc a,a
+        sub h
+        ld h,a
+        ret
+; A = decimal digit?  CF = yes
+hx_dec: cp '0'
+        ccf
+        ret nc
+        cp '9'+1
+        ret
+; A = hex digit?  CF = yes, A = its value
+hx_dig: cp '0'
+        ccf
+        ret nc
+        cp '9'+1
+        jr nc,.l
+        sub '0'
+        scf
+        ret
+.l:     or 0x20
+        cp 'a'
+        ccf
+        ret nc
+        cp 'f'+1
+        ret nc
+        sub 'a'-10
+        scf
+        ret
+
+; disk name list helpers (x_more3.asm)
+dk_rd:  call sys_in
+        ld a,CH_DIR
+        EXOS 5
+        call sys_out
+        or a
+        scf
+        ret nz
+        ld a,b
+        or a
+        ret
+
+; close the list
+dk_cl0: ld a,(dk_open)
+        or a
+        ret z
+        xor a
+        ld (dk_open),a
+        ld a,CH_DIR
+        call sys_in
+        EXOS 3
+        jp sys_out
+; B = 0 read / 1 write, C = EXOS variable, D = value -> D
+dk_var: call sys_in
+        EXOS 16
+        jp sys_out
+
+; register A -> register C (C's entry is empty)
+rg_mv:  push bc
+        call reg_ptrs           ; HL off, DE len, BC line flag
+        push hl
+        push de
+        ld a,(bc)
+        pop hl                  ; len
+        pop de                  ; off
+        pop bc
+        push af                 ; line flag
+        push hl
+        push de
+        ld a,c
+        call reg_ptrs
+        pop ix                  ; off -> (HL)
+        ld a,(ix+0)
+        ld (hl),a
+        inc hl
+        ld a,(ix+1)
+        ld (hl),a
+        pop ix                  ; len -> (DE)
+        ld a,(ix+0)
+        ld (de),a
+        inc de
+        ld a,(ix+1)
+        ld (de),a
+        pop af
+        ld (bc),a
+        ret
+
+; the delete just stored: Z = to "1 (lines, a big motion or an LF)
+rg_big: ld a,(yank_line)
+        or a
+        jr nz,.y
+        ld a,(op_mkey)
+        ld hl,big_mot
+        call in_list
+        ret z
+        ld hl,(yk_dst)
+        ld bc,(yank_len)
+.lf:    ld a,b
+        or c
+        jr z,.n
+        call yk_rd
+        cp LF
+        ret z
+        inc hl
+        dec bc
+        jr .lf
+.n:     or 1
+        ret
+.y:     xor a
+        ret
+big_mot: db '%()`/?nN{}',0
