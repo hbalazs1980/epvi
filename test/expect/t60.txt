@@ -136,3 +136,93 @@ Line 135: exos alpha exos exos gamma dave enterprise enterprise z80
 Line 136: enterprise z80 delta z80 nick z80 delta
 Line 137: gamma gamma z80 exos gamma alpha exos nick
 Line 138: gamma delta nick z80 z80 nick beta gamma gamma enterprise delta
+Line 139: exos alpha gamma beta
+Line 140: delta exos enterprise dave nick alpha
+Line 141: enterprise delta beta
+Line 142: enterprise nick enterprise exos dave alpha
+Line 143: nick nick gamma beta
+Line 144: gamma alpha nick beta beta beta enterprise
+Line 145: delta enterprise exos alpha nick alpha beta gamma
+Line 146: nick delta beta nick enterprise alpha exos nick beta
+Line 147: gamma enterprise dave beta exos z80 dave exos
+Line 148: enterprise delta enterprise exos gamma alpha exos beta gamma
+Line 149: delta dave enterprise exos alpha enterprise
+Line 150: enterprise exos enterprise z80 gamma dave beta nick beta exos nick
+Line 151: exos exos alpha enterprise z80 gamma gamma beta gamma delta z80
+Line 152: nick enterprise gamma gamma dave z80 dave beta
+Line 153: enterprise enterprise alpha exos alpha
+Line 154: dave exos beta z80 alpha
+Line 155: dave enterprise nick dave dave z80 alpha beta z80
+Line 156: alpha alpha beta
+Line 157: exos exos nick exos enterprise
+Line 158: z80 delta delta beta exos nick gamma beta
+Line 159: nick dave nick
+Line 160: alpha dave dave dave nick enterprise nick
+Line 161: delta exos gamma alpha nick beta exos gamma exos z80
+Line 162: beta alpha z80 delta dave gamma dave delta
+Line 163: delta nick nick delta
+Line 164: z80 nick z80 delta dave z80 dave exos beta z80
+Line 165: gamma gamma alpha dave dave beta alpha
+Line 166: gamma z80 dave exos
+Line 167: gamma gamma exos beta enterprise alpha z80
+Line 168: delta exos dave alpha exos delta dave gamma gamma
+Line 169: delta beta exos exos gamma gamma dave alpha
+Line 170: delta dave delta alpha exos delta exos exos beta delta dave
+Line 171: beta alpha dave beta exos beta z80 alpha exos delta
+Line 172: alpha enterprise z80
+Line 173: dave gamma gamma exos nick exos z80
+Line 174: dave exos gamma dave dave delta z80 enterprise nick gamma enterprise
+Line 175: gamma beta nick nick gamma enterprise enterprise
+Line 176: nick dave enterprise z80 alpha gamma gamma
+Line 177: delta delta beta exos delta exos dave
+Line 178: gamma exos z80 dave delta beta
+Line 179: gamma alpha alpha dave
+Line 180: dave gamma gamma exos exos beta delta dave gamma
+Line 181: delta dave nick gamma delta enterprise gamma
+Line 182: z80 exos enterprise beta exos enterprise delta z80
+Line 183: enterprise beta nick
+Line 184: enterprise alpha alpha nick gamma gamma beta beta dave delta
+Line 185: exos exos dave beta delta dave
+Line 186: gamma enterprise alpha beta delta dave z80 exos delta enterprise alpha
+Line 187: exos exos delta dave enterprise
+Line 188: dave enterprise z80 beta gamma gamma exos alpha z80
+Line 189: z80 delta dave
+Line 190: nick delta beta beta alpha dave z80 delta gamma exos delta
+Line 191: dave exos nick delta delta nick beta nick alpha z80 alpha
+Line 192: gamma enterprise z80 alpha exos
+Line 193: dave beta dave exos
+Line 194: dave enterprise nick z80 alpha exos z80
+Line 195: dave enterprise nick
+Line 196: exos enterprise beta nick dave
+Line 197: exos alpha beta alpha exos alpha beta nick nick
+Line 198: exos alpha nick beta z80 beta exos z80
+Line 199: exos exos alpha gamma nick nick delta gamma
+Line 200: beta dave nick exos dave
+Line 201: nick enterprise nick alpha beta delta enterprise dave
+Line 202: enterprise beta beta gamma enterprise dave beta gamma enterprise exos enterprise
+Line 203: delta beta enterprise z80 alpha exos
+Line 204: delta exos beta exos nick nick enterprise
+Line 205: gamma alpha z80 nick alpha alpha nick dave gamma exos alpha
+Line 206: dave gamma delta delta beta gamma exos beta enterprise z80 delta
+Line 207: nick z80 nick
+Line 208: delta alpha alpha z80 alpha gamma enterprise exos
+Line 209: alpha delta beta
+Line 210: gamma alpha exos delta delta z80 enterprise delta z80 exos nick
+Line 211: dave beta delta gamma delta enterprise dave z80
+Line 212: alpha z80 alpha beta dave nick nick beta
+Line 213: delta exos z80 exos exos z80 z80 z80 gamma
+Line 214: exos enterprise dave exos enterprise enterprise enterprise
+Line 215: alpha z80 z80
+Line 216: delta exos z80 delta z80 nick gamma dave
+Line 217: alpha beta nick alpha enterprise exos alpha enterprise dave
+Line 218: nick nick enterprise
+Line 219: delta beta nick
+Line 220: beta gamma enterprise dave
+Line 221: delta alpha gamma exos nick enterprise enterprise dave
+Line 222: exos z80 beta delta dave delta alpha delta delta
+Line 223: dave dave delta gamma enterprise nick
+Line 224: enterprise z80 z80
+Line 225: gamma alpha nick dave exos
+Line 226: exos z80 nick beta enterprise exos enterprise dave
+Line 227: enterprise beta z80
+Line 228: exos delta enterpri
