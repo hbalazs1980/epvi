@@ -137,6 +137,9 @@ free_segments:
         ld hl,seg_hp
         ld a,1
         call nz,.list
+        ld hl,bt_x
+        ld a,NBUF*2
+        call .list
         ld a,(seg_aux)
         out (0xB3),a
         ld hl,bt_s
@@ -461,6 +464,7 @@ yk_move:
         jp map_aux
 map_src:
         ld a,(ib_seg)
+        ld (cur_p3),a           ; (pk keeps it)
         out (0xB3),a
         ret
 

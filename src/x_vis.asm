@@ -402,47 +402,11 @@ x_vis_prep:
         ret
 
 ; HL = position -> physical address in the gap buffer
-to_phys:
-        push de
-        push hl
-        call cur_pos
-        ex de,hl                ; DE = gap position
-        pop hl
-        or a
-        sbc hl,de
-        jr nc,.af
-        add hl,de
-        ld de,TB
-        add hl,de
-        pop de
-        ret
-.af:    ld de,(ge)
-        add hl,de
-        pop de
-        ret
+to_phys equ v_addr
 
 ; HL = position -> start of its line / position of its LF (or the end)
-pos_bol:
-.lp:    ld a,h
-        or l
-        ret z
-        dec hl
-        push hl
-        call char_at
-        pop hl
-        cp LF
-        jr nz,.lp
-        inc hl
-        ret
-pos_eol:
-.lp:    push hl
-        call char_at
-        pop hl
-        ret c
-        cp LF
-        ret z
-        inc hl
-        jr .lp
+pos_bol equ f_bol
+pos_eol equ f_eol
 
 ; render_row: HL = after the character, E = column
 x_selcell:
@@ -802,7 +766,7 @@ to_para:
         inc hl
         call buf_len_cmp
         pop hl
-        jr nc,.e
+        jr nc,.bk
         push hl
         call pos_eol
         inc hl
@@ -811,6 +775,12 @@ to_para:
 .e:     ld (to_e),hl
         or a
         ret
+.bk:    push hl                 ; nothing after it: the blank lines before
+        ld hl,(to_s)
+        call para_back
+        ld (to_s),hl
+        pop hl
+        jr .e
 ; HL = position: C = 0 if HL is past the end
 buf_len_cmp:
         push hl

@@ -121,7 +121,7 @@ buf_layout:
         ld (ue16),hl
         dec hl
         ld (ue17),hl
-        ret
+        jp lay_fin
 
 ; ---------------------------------------------------------------------
 ; the text is full: a 1 segment buffer gets a second one from the pool.
@@ -211,6 +211,10 @@ x_grow: push af
 ; a 2 segment buffer gives its second segment back if the text fits
 ; into one.  CF = not possible
 buf_shrink:
+        ld a,(vbig)
+        or a
+        scf
+        ret nz
         ld a,(seg_t+1)
         inc a
         scf
@@ -246,11 +250,12 @@ buf_shrink:
 ; ---------------------------------------------------------------------
 ; buffer switching.  The current buffer's variables go to its header.
 buf_save:
+        call big_save
         ld hl,bufv_start
         ld de,(hdr)
         ld bc,bufv_end-bufv_start
         ldir
-        ret
+        jp win_fix
 
 ; A = buffer slot: map it and load its variables
 buf_load:
@@ -270,7 +275,7 @@ buf_load:
 .two:   ld de,bufv_start
         ld bc,bufv_end-bufv_start
         ldir
-        ret
+        jp win_fix
 
 ; the current buffer's segments into its bt_s entry
 bt_sync:
@@ -384,6 +389,7 @@ err_msg:
 
 ; A = slot: delete that buffer (not the current one)
 buf_free:
+        call btx_free
         push af
         ld e,a                  ; its undo log segment
         ld d,0

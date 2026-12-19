@@ -435,9 +435,8 @@ yank_range:
         ld a,b
         or c
         jr z,.e
-        ld hl,(ge)
         ld de,(yk_dst)
-        call yk_move
+        call yk_text
         call pk
 .e:     ld a,(mtype)
         cp MT_LINE

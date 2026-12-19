@@ -1,0 +1,3 @@
+k6|b30.txt|/delta{ENTER}|||N|||N|||N||||||x
+k9|b60.txt|G?Line 0300{ENTER}||||||||||x
+k10|b60.txt|gg?Line 0700{ENTER}||||||||||x

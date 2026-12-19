@@ -1,0 +1,8 @@
+p1|pp.txt|5G}}}}dap
+p2|pp.txt|Gdap
+p3|pp.txt|G{dap
+q1|pp.txt|dap
+q2|pp.txt|5Gdip
+q3|pp.txt|11Gdap
+q4|pp.txt|11Gdip
+q5|pp.txt|Gyapggp

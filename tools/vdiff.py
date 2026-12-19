@@ -26,9 +26,9 @@ def run_vim(fn,keys,name):
 def run_ep(fn,keys,name,wait):
     src=f'{EP}/test/vd_{name}.src'
     parts=keys.split('|||')
-    s=f'B\nT :e file:{fn}{{ENTER}}\nwait 250\n'
+    s=f'B\nT :e file:{fn}{{ENTER}}\nwait {os.environ.get("LOADW","250")}\n'
     for p in parts: s+=f'T {p}\nwait {wait}\n'
-    s+='T {ESC}{ESC}:w! file:o.txt{ENTER}\nwait 400\n'
+    s+='T {ESC}{ESC}:w! file:o.txt{ENTER}\nwait '+os.environ.get('SAVEW','400')+'\n'
     open(src,'w').write(s)
     subprocess.run([f'{EP}/tools/run.sh',src],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=300)
     os.remove(src)

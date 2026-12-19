@@ -16,6 +16,11 @@ modified:   db 0
 file_crlf:  db 0
 seg_t:      ds 2            ; text segments (pages 1, 2; FF = none)
 useg:       db 0            ; the undo log's own segment (0: in the text segments)
+vbig:       db 0            ; big buffer: its text segments (3-4), else 0
+wseg:       db 0            ; big buffer: the window (vsegs[wseg], vsegs[wseg+1])
+vsegs:      ds 4            ; big buffer: the text segments
+tbv:        dw 0            ; CPU address of text position 0 (mod 64K)
+tendv:      dw 0            ; CPU address of the text end (tend: clamped)
 hdr:        dw 0            ; header address (end of the last segment)
 ub:         dw 0            ; undo log area ub..hdr
 ue1:        dw 0            ; hdr-1, hdr-8, hdr-16, hdr-17
@@ -117,6 +122,39 @@ ue_data:    dw 0
 ue_next:    dw 0
 ib_src:     dw 0
 ib_len:     dw 0
+bt_x:       ds NBUF*2       ; big buffers: their first segments (0 = none)
+vm_s:       dw 0
+vm_d:       dw 0
+vm_n:       dw 0
+vm_k:       dw 0
+mv_n:       dw 0
+yt_d:       dw 0
+yt_n:       dw 0
+yt_p:       dw 0
+tb_d:       dw 0
+tb_i:       dw 0
+tb_x:       dw 0
+tb_n:       dw 0
+fw_v:       dw 0
+fw_e:       dw 0
+fw_n:       dw 0
+lg_rl:      dw 0
+lg_cp:      dw 0
+gl_n:       dw 0
+gl_c:       dw 0
+vp_v:       dw 0
+vp_n:       dw 0
+g_need:     dw 0
+kb_l:       dw 0
+kb_n:       dw 0
+kb_p:       dw 0
+lb_q:       dw 0
+lb_c:       dw 0
+lb_g:       dw 0
+vb_n:       dw 0
+vb_v:       dw 0
+vb_p:       dw 0
+vb_a:       dw 0
 
 ; command line / search / files
 cmd_active: db 0

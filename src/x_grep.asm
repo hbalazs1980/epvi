@@ -213,66 +213,7 @@ lg_restart:
 .e:     ld (lg_done),a
         ret
 
-; search on until the end, a full list or a key
-lg_step:
-.buf:   ld a,(lg_k)             ; the current buffer first, then the others
-        cp NBUF
-        jr nc,.end
-        ld hl,lg_orig
-        add a,(hl)
-        cp NBUF
-        jr c,.s
-        sub NBUF
-.s:     ld (lg_slot),a
-        call bt_used
-        jr nz,.nextb
-        ld a,(lg_slot)
-        call buf_visit
-        ld a,(lg_new)
-        or a
-        jr z,.cont
-        xor a
-        ld (lg_new),a
-        ld hl,TB
-        ld (lg_rp),hl
-        ld hl,0
-        ld (lg_line),hl
-        call hl_prep
-        ld a,1
-        ld (hl_max),a
-        ld (hl_emp),a
-.cont:  ld b,16                 ; lines between looks at the keyboard
-.ln:    push bc
-        xor a
-        ld (hl_n),a
-        ld hl,(lg_rp)
-        call hl_scan
-        ld a,(hl_n)
-        or a
-        call nz,lg_add
-        ld hl,(lg_rp)
-        call lg_nextl
-        pop bc
-        jr c,.nextb
-        ld (lg_rp),hl
-        ld hl,(lg_line)
-        inc hl
-        ld (lg_line),hl
-        ld a,(lg_done)
-        or a
-        ret nz                  ; the list is full
-        djnz .ln
-        call poll_keys
-        ret nz
-        jr .cont
-.nextb: ld hl,lg_k
-        inc (hl)
-        ld a,1
-        ld (lg_new),a
-        jr .buf
-.end:   ld a,1
-        ld (lg_done),a
-        ret
+; lg_step: in vbuf.asm (page 0)
 
 ; A = result index -> HL = its entry
 lg_ent: ld l,a
@@ -344,25 +285,7 @@ lg_255: ld a,h
         ld a,255
         ret
 
-; HL = gap buffer address -> HL = logical position
-lg_logi:
-        push de
-        push hl
-        ld de,(gs)
-        or a
-        sbc hl,de
-        pop hl
-        jr c,.b
-        jr z,.b
-        ld de,(ge)
-        or a
-        sbc hl,de
-        ld de,(gs)
-        add hl,de
-.b:     ld de,-TB
-        add hl,de
-        pop de
-        ret
+lg_logi equ a_logi
 
 ; HL = gap buffer address of a line -> HL = the next line, CF = none
 lg_nextl:
@@ -536,8 +459,11 @@ lg_row: call lg_ent
         inc de
         inc de
         ; the match columns are highlighted
+        ld a,e
+        sub low linebuf
+        ld c,a
         ld a,(lg_col)
-        add a,e
+        add a,c
         jr c,.tx
         ld c,a                  ; first highlighted cell
         ld a,(lg_len)
@@ -554,6 +480,7 @@ lg_row: call lg_ent
         djnz .hb
 .tx:    pop hl                  ; the line's text
 .ch:    ld a,e
+        sub low linebuf
         cp COLS
         ret nc
         push hl

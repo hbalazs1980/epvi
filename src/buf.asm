@@ -5,6 +5,9 @@
 ; =====================================================================
 
 buf_clear:
+        ld a,(vbig)             ; a big buffer: back to 2 segments
+        or a
+        call nz,big_drop
         ld hl,TB
         ld (gs),hl
         ld hl,(tend)
@@ -22,7 +25,7 @@ buf_clear:
 ; HL = cursor position (logical)
 cur_pos:
         ld hl,(gs)
-        ld de,TB
+        ld de,(tbv)
         or a
         sbc hl,de
         ret
@@ -30,41 +33,50 @@ cur_pos:
 ; HL = text length
 buf_len:
         push de
-        ld hl,(tend)
+        ld hl,(tendv)
         ld de,(ge)
         or a
         sbc hl,de
         ex de,hl
         ld hl,(gs)
         add hl,de
-        ld de,TB
+        ld de,(tbv)
         or a
         sbc hl,de
         pop de
         ret
 
-; HL = logical position -> A = character, CF = past the end
+; HL = logical position -> A = character, CF = past the end.
+; BC, DE kept.  (big buffer: a position outside the window is read by
+; mapping its segment in page 2 for a moment)
 char_at:
         push de
-        ld de,TB
-        add hl,de
-        ld de,(gs)
+        push hl
+        call cur_pos
+        ex de,hl                ; DE = cursor
+        pop hl
         or a
         sbc hl,de
-        jr c,.before
+        jr c,.bef
+        push hl
+        ld hl,(tendv)
         ld de,(ge)
-        add hl,de
-        ld de,(tend)
         or a
-        sbc hl,de
-        jr nc,.end
-        add hl,de
-        ld a,(hl)
+        sbc hl,de               ; text after the gap
         pop de
         or a
-        ret
-.before:
+        sbc hl,de
+        jr c,.end
+        jr z,.end
+        ld hl,(ge)
         add hl,de
+        jr .rd
+.bef:   ld de,(gs)
+        add hl,de
+.rd:    ld a,h
+        sub 0x40
+        cp 0x80
+        jr nc,.far
         ld a,(hl)
         pop de
         or a
@@ -72,13 +84,31 @@ char_at:
 .end:   pop de
         scf
         ret
+.far:   push bc
+        ld de,(tbv)
+        or a
+        sbc hl,de               ; V
+        call vm_seg
+        out (0xB2),a
+        ld a,h
+        and 0x3F
+        or 0x80
+        ld h,a
+        ld b,(hl)
+        ld a,(seg_t+1)
+        out (0xB2),a
+        ld a,b
+        pop bc
+        pop de
+        or a
+        ret
 
 ; A = character under the cursor; Z = LF or end of text; CF = end
 cur_char:
         push hl
         push de
         ld hl,(ge)
-        ld de,(tend)
+        ld de,(tendv)
         or a
         sbc hl,de
         jr z,.eof
@@ -101,7 +131,7 @@ prev_char:
         push hl
         push de
         ld hl,(gs)
-        ld de,TB
+        ld de,(tbv)
         or a
         sbc hl,de
         jr z,.bof
@@ -123,7 +153,7 @@ at_eof:
         push hl
         push de
         ld hl,(ge)
-        ld de,(tend)
+        ld de,(tendv)
         or a
         sbc hl,de
         pop de
@@ -153,7 +183,7 @@ left1:
         push hl
         push de
         ld hl,(gs)
-        ld de,TB
+        ld de,(tbv)
         or a
         sbc hl,de
         jr z,.no
@@ -170,7 +200,8 @@ left1:
         ld hl,(cur_line)
         dec hl
         ld (cur_line),hl
-.ok:    pop de
+.ok:    call win_fix
+        pop de
         pop hl
         or a
         ret
@@ -183,7 +214,7 @@ right1:
         push hl
         push de
         ld hl,(ge)
-        ld de,(tend)
+        ld de,(tendv)
         or a
         sbc hl,de
         jr z,.no
@@ -200,7 +231,8 @@ right1:
         ld hl,(cur_line)
         inc hl
         ld (cur_line),hl
-.ok:    pop de
+.ok:    call win_fix
+        pop de
         pop hl
         or a
         ret
@@ -242,7 +274,10 @@ goto_pos:
 
 ; move the gap right over BC characters (BC > 0)
 move_right_n:
-        call pk
+        ld a,(vbig)
+        or a
+        jp nz,mrn_big
+mrn1:   call pk
         push bc
         ld hl,(ge)
         call count_lf
@@ -259,7 +294,10 @@ move_right_n:
 
 ; move the gap left over BC characters (BC > 0)
 move_left_n:
-        call pk
+        ld a,(vbig)
+        or a
+        jp nz,mln_big
+mln1:   call pk
         push bc
         ld hl,(gs)
         or a
@@ -327,7 +365,7 @@ ins_char:
         pop hl
         or a
         ret
-.full:  call x_grow             ; a second segment?
+.full:  call grow               ; more room?
         jr nc,.go
         pop de
         pop hl
@@ -341,7 +379,7 @@ del_fwd:
         push hl
         push de
         ld hl,(ge)
-        ld de,(tend)
+        ld de,(tendv)
         or a
         sbc hl,de
         jr z,.no
@@ -353,6 +391,7 @@ del_fwd:
         pop af
         inc hl
         ld (ge),hl
+        call gap_chk
         cp LF
         jr nz,.ok
         ld hl,(tot_lf)
@@ -390,7 +429,10 @@ del_blk:
         ld a,b
         or c
         ret z
-        ld a,(log_off)
+        ld a,(vbig)
+        or a
+        jp nz,db_big
+db1:    ld a,(log_off)
         or a
         jr nz,.cnt
         call map_log
@@ -432,9 +474,7 @@ del_blk:
         inc hl
         ex de,hl
         ld hl,(ge)
-        push bc
-        ldir
-        pop bc
+        call t_tolog
         ex de,hl
         ld (hl),c
         inc hl
@@ -448,17 +488,7 @@ del_blk:
         ld (last_ok),a
 .cnl:   call map_aux
 .cnt:   ld hl,(ge)              ; the LFs in it
-        push bc
-        ld de,0
-.cl:    ld a,b
-        or c
-        jr z,.cd
-        ld a,LF
-        cpir
-        jr nz,.cd
-        inc de
-        jr .cl
-.cd:    pop bc
+        call t_cntlf
         ld hl,(tot_lf)
         or a
         sbc hl,de
@@ -529,6 +559,9 @@ goto_line:
         jr nc,.ok
         ld hl,(tot_lf)          ; clamp to the last line
 .ok:    ld (gl_t),hl
+        ld a,(vbig)
+        or a
+        jp nz,gl_big
         ld de,(cur_line)
         or a
         sbc hl,de

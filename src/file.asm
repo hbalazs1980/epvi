@@ -9,7 +9,7 @@ IOBUF_N equ 256
 ; A = 0 ok, else the EXOS error.  Sets file_crlf, counts in ld_lines/ld_bytes.
 file_insert:
         ld (fi_name),de
-        ld hl,(gs)
+        call cur_pos
         ld (fi_start),hl
         xor a
         ld (file_crlf),a
@@ -114,7 +114,7 @@ file_insert:
         ret
 ; the file's last LF is not kept; ld_bytes = characters inserted
 .drop_lf:
-        ld hl,(gs)
+        call cur_pos
         ld de,(fi_start)
         or a
         sbc hl,de
@@ -161,7 +161,7 @@ fins:
 .ok:    pop hl
         or a
         ret
-.full:  call x_grow
+.full:  call grow
         jr nc,.go
         pop hl
         ld a,1
@@ -171,7 +171,12 @@ fins:
 
 ; empty buffer after a load: move all the text after the gap (cursor 0)
 gap_to_start:
-        ld hl,(gs)
+        ld a,(vbig)
+        or a
+        jr z,.s
+        ld hl,0
+        jp goto_pos
+.s:     ld hl,(gs)
         ld de,TB
         or a
         sbc hl,de
@@ -225,7 +230,16 @@ file_write:
         ld hl,0
         ld (wr_bytes),hl
         ld de,iobuf
-        ld hl,TB
+        ld a,(vbig)
+        or a
+        jr z,.sm
+        call fw_big
+        push af
+        call win_map
+        pop af
+        jr nz,.err
+        jr .end
+.sm:    ld hl,TB
 .lp:    ; HL = phys pointer
         push de
         ld de,(gs)

@@ -1,4 +1,4 @@
-# EPVI 1.5 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.6 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -21,9 +21,28 @@ Akinek a vim a kezében van, azonnal tudja használni.
 
 ---
 
+### Újdonságok az 1.6-ban
+
+* **Nagy fájlok:** egy pufferbe most legfeljebb kb. **63 KB** (65 280 bájt)
+  szöveg fér, eddig 31 KB. Ehhez 256 KB memória kell; 128 KB-on marad a 25 KB.
+  A nagy fájl szövege 3–4 szegmensben van. Egyszerre ebből 32 KB látszik a
+  kurzor körül (az 1–2. lapon), ez az „ablak” magától követi a kurzort. A
+  többi részt minden parancs eléri: mozgás, `G`, keresés előre és hátra,
+  `n`/`N`, `:s`, `:g`, `:t`, `:m`, törlés, másolás, beillesztés, visszavonás,
+  mentés, live grep, `Ctrl-N`, két ablak, pufferváltás.
+* Gyorsabb a `{` és a `}`, valamint a bekezdés-objektum (`ip`, `ap`) nagy
+  fájlon. Gyorsabb a visszafelé keresés (`?`, `N`) is.
+* Hosszú műveletek (nagy törlés, beillesztés, `G`) közben a program
+  gyakrabban olvassa a billentyűzetet, így kevésbé vesznek el a közben
+  leütött billentyűk.
+* Javítva: a live grep listájában az 1.5 óta nem látszott a talált sorok
+  szövege, csak a fájl neve és a sor száma.
+* Javítva: az `ap` a szöveg végén lévő bekezdésnél az előtte álló üres
+  sorokat is törli, ahogy a vim.
+
 ### Újdonságok az 1.5-ben
 
-Az első lépés a nagy fájlok felé (a következő kiadásban kb. 60 KB lesz).
+Az első lépés a nagy fájlok felé.
 
 * Több memóriánál (256 KB-tól) a visszavonási napló saját, 16 KB-os
   szegmenst kap. Így egy pufferbe kb. **31 KB** szöveg fér (eddig 25 KB), és
@@ -103,18 +122,25 @@ előtag nem kell.
 
 128 KB-os gépen fut, és minden szabad memóriát kihasznál. Egy puffer
 (megnyitott fájl) egy vagy két 16 KB-os szegmenst kap a szövegnek. Ha van elég
-szabad memória (256 KB-tól), a visszavonási napló egy harmadik, saját
-szegmenst kap (16 KB): ekkor a puffer kb. 31 KB szöveget tárol. Különben a
-napló a szöveg szegmenseiben van (6 KB, illetve 3 KB), és a puffer kettővel kb.
-25 KB, eggyel kb. 12 KB szöveget tárol.
+szabad memória (256 KB-tól), a visszavonási napló egy saját szegmenst kap
+(16 KB), és ha a szöveg nem fér el két szegmensben, a puffer egy harmadik,
+majd egy negyedik szegmenst is kap: így legfeljebb kb. 63 KB szöveget tárol.
+Különben a napló a szöveg szegmenseiben van (6 KB, illetve 3 KB), és a puffer
+kettővel kb. 25 KB, eggyel kb. 12 KB szöveget tárol.
 
 * **128 KB:** az első fájl két szegmenst kap. Egy második fájlnak a program
   szükség esetén elvesz egy szegmenst egy kisebb (12 KB alatti) puffertől.
   Így két-három kisebb fájl lehet nyitva egyszerre.
 * **Több memória:** annyi puffer lehet nyitva, amennyi belefér, legfeljebb
-  64. Egy 1 MB-os gépen kb. 19, egy 1,6 MB-os gépen kb. 31 nagy (31 KB-os)
-  fájl, kisebbekből több. Ha elfogy a memória, az új puffer napló szegmens
+  64. Egy 60 KB-os fájl 5 szegmenst használ (4 a szöveg, 1 a napló), egy
+  31 KB-os 3-at. Egy 1 MB-os gépen kb. 11, egy 1,6 MB-os gépen kb. 18
+  darab 60 KB-os fájl lehet nyitva, kisebbekből több. Már 256 KB-on is
+  elfér egy 60 KB-os fájl. Ha elfogy a memória, az új puffer napló szegmens
   nélkül indul.
+* Egy nagy (3–4 szegmenses) pufferből egyszerre 32 KB látszik az 1–2. lapon,
+  a kurzor előtt és után legalább 6 KB. Ez a munkában nem érezhető: ha a
+  kurzor távolabb megy, a program átkapcsolja a lapokat. A szöveg távoli
+  részeit a keresés és a többi parancs is eléri.
 * Ha egy egyszegmenses puffer megtelik, és van szabad szegmens, a program
   magától hozzáad egy másodikat.
 
@@ -542,8 +568,8 @@ Egyszerre több is megadható: `:set nu ic scs`.
 
 * A CR LF sorvégű (DOS) fájlok sorvége megmarad, mentéskor visszakerül. A
   fájl végére mentéskor mindig kerül sorvég (az üres pufferből üres fájl lesz).
-* Egy puffer legfeljebb kb. 31 KB szöveget tárol (128 KB-on 25 KB-ot,
-  egyszegmenses puffer kb. 12 KB-ot). Ha egy fájl nem fér el, a betöltés a vége előtt megáll (`E: Text
+* Egy puffer legfeljebb kb. 63 KB (65 280 bájt) szöveget tárol (128 KB-on
+  25 KB-ot, egyszegmenses puffer kb. 12 KB-ot). Ha egy fájl nem fér el, a betöltés a vége előtt megáll (`E: Text
   buffer full`): ilyenkor ne mentsd el ugyanazon a néven.
 * A visszavonási napló pufferenként 16 KB (128 KB-on 6 KB, egyszegmenses
   puffernél 3 KB), ezért nagyon nagy változtatásoknál csak a legutóbbi lépések
@@ -567,8 +593,11 @@ Egyszerre több is megadható: `:set nu ic scs`.
 * Az Enterprise karakterkészletében a `#` helyén `£` áll: a képernyőn ez
   látszik, de a billentyű ugyanúgy működik (`:b#`, `:e #`, `#` keresés). A
   `Ctrl-^` nem minden billentyűzetkiosztáson ad kódot, ilyenkor `:b#`.
-* Még nincs benne: 31 KB-nál nagyobb fájlok (jön a következő kiadásban), függőleges osztás, TAB-
-  kiegészítés a lemez könyvtárából.
+* Még nincs benne: 63 KB-nál nagyobb fájlok, függőleges osztás (jön), két
+  fájl összevetése (diff, jön), TAB-kiegészítés a lemez könyvtárából.
+* Nagy fájlon a nagyon nagy változtatások visszavonásához a 16 KB-os napló
+  kevés lehet (például `dG` egy 60 KB-os fájlon nem vonható vissza), és egy
+  regiszterbe legfeljebb 15 KB másolható.
 * A gyors gépelés hosszabb műveletek közben sem vész el, mert a programnak
   saját billentyűpuffere van, de ez legfeljebb 16 billentyűt tárol.
 * A `"1` regiszter a vimben külön `"1`–`"9` és `"-` regiszter: itt mindig az
@@ -596,7 +625,11 @@ videómemória a 2. lapon), valamint a regiszterek, a `.` és a makró
 billentyűi; több memóriánál ez utóbbiak saját szegmenst kapnak. Induláskor a
 program az összes szabad szegmenst lefoglalja. Minden puffernek egy vagy két
 saját szegmense van az 1–2. lapon: a szöveg (gap buffer) és egy 256 bájtos
-fejléc, ahová a háttérbe kerülő puffer állapota mentődik. A visszavonási
+fejléc, ahová a háttérbe kerülő puffer állapota mentődik. Egy nagy puffer
+szövege 3–4 szegmensben van (`src/vbuf.asm`): a gap legfeljebb 4 KB, és az
+1–2. lapon mindig a gap körüli két szegmens látszik (legalább 6 KB a kurzor
+mindkét oldalán). A távoli szöveget a program darabonként olvassa az 1. lapon
+át, vagy odaviszi a gapet. A visszavonási
 napló vagy egy harmadik saját szegmensben van (ezt a 3. lapra kapcsolja be a
 program, amikor írja vagy olvassa), vagy 128 KB-on a szöveg szegmenseinek
 végén.

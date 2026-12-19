@@ -468,7 +468,7 @@ ins_block:
         ld a,b
         or c
         ret z
-        ld (ib_src),hl
+ib1:    ld (ib_src),hl
         ld (ib_len),bc
         ld hl,(ge)
         ld de,(gs)
@@ -476,10 +476,14 @@ ins_block:
         sbc hl,de
         sbc hl,bc
         jr nc,.room
-        call x_grow
+        ld (g_need),bc          ; (a big buffer: a gap that big)
+        call grow
+        ld hl,1
+        ld (g_need),hl
         ld hl,(ib_src)
         ld bc,(ib_len)
-        jr nc,ins_block
+        jr nc,ib1
+.full:
         ld a,1
         ld (buf_full),a
         scf
@@ -493,12 +497,13 @@ ins_block:
         ld de,(gs)
         ld bc,(ib_len)
         call map_src
-        ldir
+        call t_copy
         call map_aux
         ld hl,(gs)
         ld (gs),de
         ld bc,(ib_len)
-        call count_lf
+        call t_cntlf
+        call win_fix
         ld hl,(cur_line)
         add hl,de
         ld (cur_line),hl
@@ -549,7 +554,7 @@ ins_block:
         ld hl,(gs)
         or a
         sbc hl,bc               ; HL = the inserted text
-        ldir
+        call t_tolog
         ex de,hl
         ld bc,(ib_len)
         ld (hl),c

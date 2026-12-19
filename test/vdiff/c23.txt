@@ -1,0 +1,12 @@
+m1|b60.txt|700Gi{ESC}|||ihello world this is a long insert{ENTER}second line{ENTER}{ESC}||||
+m2|b60.txt|600G100p|||||||||||
+m3|b60.txt|660G:t0{ENTER}|||:1,50t700{ENTER}||||||
+m4|b60.txt|:600,620m1{ENTER}||||||:1,10m${ENTER}||||||
+m5|b60.txt|680GVjjjjjjjjjjjjd|||G|||p|||
+m6|b60.txt|680G50J|||u|||
+m7|b60.txt|660G}}}}dap|||
+m8|b60.txt|700G30wD|||
+m9|b60.txt|:%s/^Line/L/{ENTER}||||||||||||||||||||||||||||||
+m10|b60.txt|:g/z80/s/beta/B/g{ENTER}||||||||||||||||||||||||||||||||||||
+m11|b60.txt|ggOabc{ESC}|||Gu|||u|||
+m12|b60.txt|1000Gdd|||u|||{C-r}|||

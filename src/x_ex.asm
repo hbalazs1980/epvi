@@ -527,6 +527,9 @@ tm_full:
 ; insert the text tm_s..tm_e at the cursor (it may contain the cursor).
 ; CF = no room
 tm_copy:
+        ld a,(vbig)
+        or a
+        jp nz,tm_big
         call cur_pos
         ld (tm_d),hl
         ; piece 2 (after the gap): max(s,d)..e
@@ -822,9 +825,9 @@ subst_again:
         or a
         sbc hl,de
         jr z,.at
-        ld de,(gs)              ; logical target = gs-TB+offset
+        ld de,(gs)              ; logical target = gs-tbv+offset
         add hl,de
-        ld de,TB
+        ld de,(tbv)
         or a
         sbc hl,de
         call goto_pos

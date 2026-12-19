@@ -572,13 +572,18 @@ m_para_f:
         ld b,h
         ld c,l
 .cnt:   push bc
-.lp:    call right1
-        jr c,.end
-        call cur_char
+        call cur_pos
+.lp:    inc hl                  ; an LF after an LF, after the cursor
+        call f_eol
+        jr c,.end               ; none: the end of the text
+        push hl
+        dec hl
+        call char_at
+        pop hl
+        cp LF
         jr nz,.lp
-        call at_bol
-        jr nz,.lp
-.end:   pop bc
+.end:   call goto_pos
+        pop bc
         dec bc
         ld a,b
         or c
@@ -589,13 +594,31 @@ m_para_b:
         ld b,h
         ld c,l
 .cnt:   push bc
-.lp:    call left1
-        jr c,.end
-        call at_bol
+        call cur_pos
+.lp:    ld a,h                  ; an LF at a line start, before the cursor
+        or l
+        jr z,.end
+        dec hl
+        call lf_back
+        inc hl
+        ld a,h
+        or l
+        jr z,.end               ; none: the start of the text
+        dec hl
+        ld a,h
+        or l
+        jr z,.end
+        push hl
+        dec hl
+        call char_at
+        pop hl
+        cp LF
         jr nz,.lp
-        call cur_char
-        jr nz,.lp
-.end:   pop bc
+.end:   push hl
+        call win_map
+        pop hl
+        call goto_pos
+        pop bc
         dec bc
         ld a,b
         or c

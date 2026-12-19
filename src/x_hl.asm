@@ -223,8 +223,9 @@ hl_scan:
         sbc hl,de
         ld de,(gs)
         add hl,de
-.lg:    ld de,-TB
-        add hl,de
+.lg:    ld de,(tbv)
+        or a
+        sbc hl,de
         ld (s_p),hl
         ld a,(hl_lit)
         or a
@@ -357,24 +358,7 @@ hl_run: push hl
         ret
 
 ; HL = logical position -> HL = its address in the gap buffer
-hl_phys:
-        push bc
-        ld de,TB
-        add hl,de
-        push hl
-        ld de,(gs)
-        or a
-        sbc hl,de
-        pop hl
-        jr c,.r
-        ex de,hl
-        ld hl,(ge)
-        ld bc,(gs)
-        or a
-        sbc hl,bc
-        add hl,de
-.r:     pop bc
-        ret
+hl_phys equ v_addr
 
 ; HL = address after the character, DE = its cell in linebuf: mark the
 ; cell when the character is inside a match.  The cells come in text
@@ -459,6 +443,7 @@ x_hlcell:
 ; / ? n N: Z = a match at s_p.  Forward, when there is none, s_p moves on
 ; to just before the next possible start (not past the end or s_start)
 x_smatch:
+        call srch_win           ; (big buffer: the window there)
         ld a,(hl_any)
         or a
         jp nz,match_at
@@ -472,7 +457,7 @@ x_smatch:
         jp z,match_at
 .no:    ld a,(s_dir)
         or a
-        jr nz,.nz
+        jp nz,sk_back
         ld hl,(s_len)
         ld a,(s_wrap)
         or a
@@ -490,7 +475,8 @@ x_smatch:
         jr c,.e
         ld (sk_n),hl
         ld hl,(sk_p)
-        call hl_phys
+        call v_addrw
+        jr c,.e                 ; outside the window: next time
         ld (sk_a),hl
         ex de,hl
         ld hl,(gs)

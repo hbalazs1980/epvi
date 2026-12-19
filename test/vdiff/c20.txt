@@ -1,0 +1,15 @@
+g60a|b60.txt|
+g60b|b60.txt|G
+g60c|b60.txt|GoEND{ESC}ggOTOP{ESC}
+g60d|b60.txt|700Gdd1000Gp
+g60e|b60.txt|G200ddggP|||
+g60f|b60.txt|/Line 0700{ENTER}|||||||||x
+g60g|b60.txt|Gx?Line 0003{ENTER}|||||||||x
+g60h|b60.txt|:%s/z80/Z/g{ENTER}||||||||||||||||||||||||
+g60i|b60.txt|:%s/z80/Z/g{ENTER}||||||||||||||||||||||||u||||||||||||
+g60j|b60.txt|ggyGGp||||||||||||
+g60k|b60.txt|ggdGu||||||||||||
+g60l|b60.txt|500Gd700G||||ggP|||||u|||||u||||
+g60m|b60.txt|:g/nick/d{ENTER}||||||||||||||||||||||||
+g60n|b60.txt|:1,300t${ENTER}||||||||||
+g60o|b60.txt|1000GJJJxxx|||ggiabc{ESC}Gu
