@@ -92,19 +92,19 @@ rx_m:   ex de,hl
         or l
         jr z,.fail
         dec hl
-        call wchar_at
+        call rx_wch
         inc hl
         jr nz,.fail
-        call wchar_at
+        call rx_wch
         jr z,.fail
         jr .zw
-.bow:   call wchar_at           ; \< : a word character here, none before
+.bow:   call rx_wch           ; \< : a word character here, none before
         jr nz,.fail
         ld a,h
         or l
         jr z,.zw
         dec hl
-        call wchar_at
+        call rx_wch
         inc hl
         jr z,.fail
 .zw:    inc de
@@ -518,4 +518,23 @@ is_word:
         ret z
         ld a,c
         cp '_'
+        ret
+
+; Z = a word character at position HL (a copy of wchar_at)
+rx_wch: push hl
+        push bc
+        call char_at
+        jr c,.n
+        ld c,a
+        xor a
+        ld (bigword),a
+        ld a,c
+        call char_class
+        pop bc
+        pop hl
+        cp 1
+        ret
+.n:     pop bc
+        pop hl
+        or 1
         ret

@@ -6,7 +6,7 @@
         INCLUDE "x_buf.asm"
         INCLUDE "x_win.asm"
         INCLUDE "x_regs.asm"
-        INCLUDE "x_rx.asm"
+        INCLUDE "x_more4.asm"
         INCLUDE "x_comp.asm"
         INCLUDE "x_draw.asm"
         INCLUDE "x_hl.asm"

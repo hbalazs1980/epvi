@@ -632,8 +632,7 @@ ex_g2:  ld (g_inv),a
 .nb:    call skip_bl
         ld (ex_arg),hl
         ld hl,(g_l)
-        ld ix,gn_find
-        call far3
+        call gn_find
         jp c,pat_not_found
         ld (ex_l1),hl
         ld hl,(g_end)           ; (enough rounds)
@@ -648,8 +647,7 @@ ex_g2:  ld (g_inv),a
         ret
 .lp:    call pk
         ld hl,(g_l)
-        ld ix,gn_find
-        call far3
+        call gn_find
         jp c,.done
         ; run the command on this line
         ld hl,(g_n)
@@ -1072,7 +1070,13 @@ match_cursor:
 match_at:
         ld a,(s_word)
         or a
-        jp z,rx_at              ; / ? :s :g : regular expression
+        jr nz,.lt
+        push ix                 ; / ? :s :g : regular expression
+        ld ix,rx_at             ; (help segment)
+        call far3
+        pop ix
+        ret
+.lt:
         ld a,(pat_len)
         ld (m_len),a
         xor a
@@ -1237,8 +1241,7 @@ ex_set: ld hl,(ex_arg)
         ld (hl),b
         ex de,hl
         jr .nx
-.bad:   ld ix,set_x             ; ts= sw= et (help segment)
-        call far3
+.bad:   call set_x
         jr nc,.nx
         ld hl,m_badopt
         jp set_msg
@@ -1316,16 +1319,8 @@ ex_help:
         ld de,linebuf
 .ch:    ld a,(hl)
         inc hl
-        or a
-        jr z,.eol
-        jp p,.c
-        and 0x7F                ; 0x80+n = n blanks
-        add a,e
-        ld e,a
-        jr .ch
-.c:     ld (de),a
-        inc de
-        jr .ch
+        call hp_dc
+        jr nz,.ch
 .eol:   call hdr_done          ; page 2 back
         ld a,0xFF
         ld (row_curs),a
@@ -1354,6 +1349,41 @@ ex_help:
         call hdr_done
         cp 0xFF                 ; the end of the last page
         jr nz,.page
+        ret
+
+; A = a help byte -> linebuf at DE.  Z = 0 (the row's end)
+hp_dc:  or a
+        ret z
+        cp 0x20
+        jr c,.pr
+        cp 0xE5
+        jr nc,.pe
+        cp 0x80
+        jr c,.c
+        and 0x7F                ; 0x80+n = n blanks
+        add a,e
+        ld e,a
+        ret                     ; (NZ: n > 0)
+.c:     ld (de),a
+        inc de
+        ret
+.pe:    sub 0xE5-32             ; 0xE5.. -> 32..
+.pr:    push hl                 ; a pair of bytes
+        dec a
+        add a,a
+        ld l,a
+        ld h,0
+        ld bc,help_bpe-0x4000
+        add hl,bc
+        ld a,(hl)
+        inc hl
+        push hl
+        call hp_dc
+        pop hl
+        ld a,(hl)
+        call hp_dc
+        pop hl
+        or 1
         ret
 
 ; :[range]norm[al] keys : the keys on every line (the cursor at its start)
@@ -1403,8 +1433,7 @@ nm_next:
         ld a,(gn_on)
         or a
         jr z,.nm
-        ld ix,gn_next           ; (help segment)
-        call far3
+        call gn_next
         pop ix
         ret
 .nm:    ld hl,(nm_line)

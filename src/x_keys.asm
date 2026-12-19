@@ -257,8 +257,7 @@ x_cmd_end:
         jr z,.f
         ld hl,(jm_pos)
         ld (marks+MK_Q*2),hl
-        ld ix,jl_add            ; Ctrl-O / Ctrl-I
-        call far3
+        call jl_add
 .f:     xor a
         ld (cmd_key),a
         ld a,(mfail)            ; a failed motion stops macros

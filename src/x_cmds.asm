@@ -336,8 +336,7 @@ x_incr: xor a
 incr2:  ld (inc_neg),a
         call cur_pos
         ld (inc_save),hl
-        ld ix,hx_try            ; 0x1f: hex (help segment)
-        call far3
+        call hx_try
         ret nc
         ld hl,(inc_save)
         call goto_pos

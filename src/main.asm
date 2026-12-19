@@ -90,6 +90,7 @@ aux2_start:
         INCLUDE "help.asm"
         INCLUDE "x_extab.asm"
         INCLUDE "x_more3.asm"
+        INCLUDE "x_rx.asm"
 aux2_end:
         ENT
         ; the diff code: after the help segment's data in the file, moved
