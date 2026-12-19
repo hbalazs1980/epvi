@@ -18,7 +18,7 @@ Akinek a vim a kezében van, azonnal tudja használni.
    pufferek, ablakok (egymás alatt és egymás mellett), két fájl összevetése
    (diff), beállítások
 5. Tudnivalók és korlátok
-6. Forrás, fordítás és tesztek
+6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
 
@@ -856,11 +856,26 @@ A `test/` mappában vannak az emulátoros tesztek (`t*.src`, az elvárt
 kimenetek a `test/expect` mappában). A futtatásukhoz a `tools/run.sh` és a
 `tools/check.sh` kell.
 
-A két PDF segédlet (regex puska, EPVI gyorstalpaló) forrása a `docs/`
-mappában van (HTML). A `./docs.sh` legyártja őket a `build/docs/` mappába:
-`EPVI_regex_puska.pdf` és `epvi_gyorstalpalo.pdf`. Ehhez Chrome vagy Chromium
-kell (más böngészőt a `BROWSER=...` változóval adhatsz meg), és a DejaVu
-betűk.
+### Dokumentáció generálása: `docs.sh`
+
+A repóban két nyomtatható PDF segédlet forrása van, HTML-ben, a `docs/`
+mappában. A `docs.sh` ezekből PDF-et készít:
+
+    ./docs.sh
+
+| Forrás | Elkészült PDF | Tartalma |
+|---|---|---|
+| `docs/regex_puska.html` | `build/docs/EPVI_regex_puska.pdf` | a keresés és a csere reguláris kifejezései két oldalon (`/`, `?`, `:s`, csoportok, példák) |
+| `docs/epvi_gyorstalpalo.html` | `build/docs/epvi_gyorstalpalo.pdf` | vim / EPVI gyorstalpaló két oldalon: módok, mozgás, szerkesztés, kijelölés, keresés, regiszterek, makrók, ablakok |
+
+A PDF-ek a `build/docs/` mappába kerülnek (a `build/` nincs a gitben, ezért a
+szkript bármikor újra lefuttatható). A szkript a fájlok nevét ki is írja.
+Ehhez Chrome vagy Chromium kell, fejléc és lábléc nélküli fejetlen (headless)
+nyomtatással; a szkript magától keresi a `google-chrome`,
+`google-chrome-stable`, `chromium` és `chromium-browser` parancsot, más
+böngészőt a `BROWSER=...` változóval adhatsz meg, például
+`BROWSER=chromium ./docs.sh`. A szép betűkhöz a DejaVu betűkészlet kell
+(Manjarón `ttf-dejavu`, Debianon és Ubuntun `fonts-dejavu`).
 
 Összevetés a valódi vimmel: `python3 tools/vdiff.py test/vdiff/c2.txt [nevek]`
 ugyanazokat a billentyűket lefuttatja az EPVI-ben (emulátorban) és a vimben,
