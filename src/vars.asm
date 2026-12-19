@@ -190,9 +190,7 @@ wr_bytes:   dw 0
 msg_buf:    ds 100
 iobuf:      ds 256
 
-        IF (($+COLS-1) & 0xFF00) != ($ & 0xFF00)
-        ALIGN 256               ; (blit_row steps through it with inc l)
-        ENDIF
+        ALIGN 256               ; (E = column: render, hlsearch, selection)
 linebuf:    ds COLS
 row_mask:   db 0
 row_curs:   db 0
