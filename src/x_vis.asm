@@ -21,44 +21,69 @@ vis_loop:
         jr z,.v
         cp 'V'
         jr z,.bv
+        cp 0x16                 ; Ctrl-V
+        jr z,.cv
         cp 'o'
         jr z,.o
         cp 'O'
         jr z,.o
         cp 'i'
-        jr z,.obj
+        jp z,.obj
         cp 'a'
         jr z,.obj
+        ld a,(vis)
+        cp 3
+        jr nz,.nb
+        ld a,(nkey)
+        ld hl,blk_tab
+        call tab_find
+        jr c,.nb2
+        call jp_hl
+        jr vis_loop
+.nb2:   ld a,(nkey)             ; other operators: on the whole lines
+        ld hl,vis_tab
+        call tab_find
+        jp c,.mot
+        ld a,2
+        ld (vis),a
+        jr .nb3
+.nb:    ld a,(nkey)
         ld hl,vis_tab
         call tab_find
         jr c,.mot
-        call jp_hl
+.nb3:   call jp_hl
+        jr vis_loop
+.cv:    ld a,(vis)
+        cp 3
+        jp z,vis_exit
+        ld a,3
+        ld (vis),a
         jr vis_loop
 .v:     ld a,(vis)
         cp 1
         jp z,vis_exit
         ld a,1
         ld (vis),a
-        jr vis_loop
+        jp vis_loop
 .bv:    ld a,(vis)
         cp 2
         jp z,vis_exit
         ld a,2
         ld (vis),a
-        jr vis_loop
+        jp vis_loop
 .o:     call cur_pos
         ld de,(vstart)
         ld (vstart),hl
         ex de,hl
         call goto_pos
         call set_want
-        jr vis_loop
+        jp vis_loop
 .obj:   ld b,a
         call get_key
         ld c,a
         ld a,b
         call tobj
-        jr c,vis_loop
+        jp c,vis_loop
         ld hl,(to_s)
         ld (vstart),hl
         ld a,(to_type)
@@ -344,6 +369,8 @@ x_vis_prep:
         ld (vis_on),a
         or a
         ret z
+        cp 3
+        jp z,bk_prep
         call cur_pos
         ld de,(vstart)
         or a
@@ -433,7 +460,18 @@ x_selcell:
         jr nc,.no
         pop de
         push de
-        ld a,(sel_c0)
+        ld a,(vis_on)           ; block: only its columns
+        cp 3
+        jr nz,.in
+        ld a,(bk_s0)
+        ld l,a
+        ld a,e
+        cp l
+        jr c,.no
+        ld a,(bk_s1)
+        cp e
+        jr c,.no
+.in:    ld a,(sel_c0)
         cp 0xFF
         jr nz,.s1
         ld a,e

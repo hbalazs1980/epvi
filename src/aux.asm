@@ -11,6 +11,7 @@
         INCLUDE "x_draw.asm"
         INCLUDE "x_hl.asm"
         INCLUDE "x_grep.asm"
+        INCLUDE "x_blk.asm"
         INCLUDE "x_vars3.asm"
 ; messages
 m_rec:      db 'recording',0

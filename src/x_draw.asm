@@ -167,6 +167,9 @@ x_stat_hl:
         ld hl,m_vline
         cp 2
         ret z
+        ld hl,m_vblock
+        cp 3
+        ret z
         ld a,(mac_on)
         or a
         ld hl,m_ver
@@ -178,6 +181,7 @@ x_stat_hl:
         ret
 m_visual:   db '-- VISUAL --',0
 m_vline:    db '-- VISUAL LINE --',0
+m_vblock:   db '-- VISUAL BLOCK --',0
 m_recr:     db 'recording @a',0
         INCLUDE "version.inc"
 

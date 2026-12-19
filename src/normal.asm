@@ -710,6 +710,8 @@ put2:   ld (put_before),a
         ld a,(yank_line)
         or a
         jr z,.chars
+        cp 2
+        jp z,x_bput             ; a block
         ; lines
         ld a,(put_before)
         or a

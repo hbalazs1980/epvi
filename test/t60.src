@@ -1,0 +1,17 @@
+B
+T :e file:b12.txt{ENTER}
+wait 40
+T 2G6l{C-v}jjjlll
+wait 60
+S bk1
+T d
+wait 60
+S bk2
+T u3G{C-v}jjIXX {ESC}
+wait 80
+S bk3
+T uu1G{C-v}jjeey$p
+wait 80
+S bk4
+T :w file:o.txt{ENTER}
+wait 40
