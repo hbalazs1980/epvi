@@ -1,0 +1,22 @@
+B
+T :e file:b12.txt{ENTER}
+wait 40
+T :e file:hello.c{ENTER}
+wait 40
+T \g
+wait 20
+T main
+wait 60
+S lg1
+T {ERASE}{ERASE}{ERASE}{ERASE}e
+wait 100
+S lg2
+T {ERASE}{LEFT}delta{DOWN}
+wait 100
+S lg3
+T {ENTER}
+wait 60
+S lg4
+T :ls{ENTER}
+wait 40
+S lg5

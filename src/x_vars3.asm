@@ -75,6 +75,7 @@ set_hls:    db 1            ; :set hlsearch (on by default, like neovim)
 hl_off:     db 0            ; :noh
 hl_n:       db 0
 hl_any:     db 0
+hl_max:     db 0
 hl_on:      db 0
 hl_cb:      dw 0
 hl_lit:     db 0
@@ -85,3 +86,22 @@ hl_k:       db 0
 hl_nx:      dw 0xFFFF
 hl_ip:      dw 0
 hl_r:       ds 4*HL_MAX
+lg_n:       db 0
+lg_sel:     db 0
+lg_top:     db 0
+lg_done:    db 0
+lg_slot:    db 0
+lg_new:     db 0
+lg_orig:    db 0
+lg_spl:     db 0
+lg_sw:      db 0
+lg_ic:      db 0
+lg_scs:     db 0
+lg_col:     db 0
+lg_len:     db 0
+lg_rp:      dw 0
+lg_line:    dw 0
+lg_p:       dw 0
+lg_t1:      dw 0
+lg_t2:      dw 0
+lg_k:       db 0

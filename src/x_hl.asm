@@ -16,6 +16,8 @@ ex_noh: ld a,1
 ; rp = gap buffer address of the line about to be drawn: collect its
 ; matches as [first, last] address pairs in hl_r
 x_hl_line:
+        ld a,HL_MAX
+        ld (hl_max),a
         xor a
         ld (hl_n),a
         ld (hl_k),a
@@ -32,8 +34,8 @@ x_hl_line:
         ld a,(hl_on)
         or a
         ret z
-        ld bc,(hl_cb)
-        jp .cs
+.cs:    ld hl,(rp)
+        jp hl_scan
 .setup: ld (hl_on),a
         ld a,(set_hls)
         or a
@@ -44,6 +46,14 @@ x_hl_line:
         ld a,(pat_len)
         or a
         ret z
+        call hl_prep
+        ld a,1
+        ld (hl_on),a
+        jr .cs
+
+; look at search_pat: s_ic, s_len, the first characters a match can
+; start with (hl_cb, hl_any) and whether it is plain text (hl_lit)
+hl_prep:
         call srch_fl2
         call buf_len
         ld (s_len),hl
@@ -121,10 +131,13 @@ x_hl_line:
         or 0x20
         ld c,a                  ; lower case
 .cs0:   ld (hl_cb),bc
-        ld a,1
-        ld (hl_on),a
-.cs:    ld ixl,HL_SCAN          ; characters left to look at
-        ld hl,(rp)
+        ret
+
+; HL = gap buffer address of a line: its matches (at most hl_max) into
+; hl_r, hl_n
+hl_scan:
+        ld bc,(hl_cb)
+        ld ixl,HL_SCAN          ; characters left to look at
         call hl_run
 .go:    ld a,(hl_any)
         or a
@@ -197,8 +210,10 @@ x_hl_line:
         ld a,h
         or l
         jr z,.no                ; an empty match shows nothing
+        ld a,(hl_max)
+        ld e,a
         ld a,(hl_n)
-        cp HL_MAX
+        cp e
         jr nc,.full
         inc a
         ld (hl_n),a

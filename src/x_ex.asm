@@ -173,6 +173,8 @@ ex_tab:
         db 'bdelete',0 : dw x_bd
         db 'bw',0 : dw x_bd
         db 'bwipeout',0 : dw x_bd
+        db 'gr',0 : dw ex_grep
+        db 'grep',0 : dw ex_grep
         db 'noh',0 : dw ex_noh
         db 'nohlsearch',0 : dw ex_noh
         db 's',0 : dw ex_s

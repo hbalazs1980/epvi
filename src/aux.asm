@@ -10,6 +10,7 @@
         INCLUDE "x_comp.asm"
         INCLUDE "x_draw.asm"
         INCLUDE "x_hl.asm"
+        INCLUDE "x_grep.asm"
         INCLUDE "x_vars3.asm"
 ; messages
 m_rec:      db 'recording',0
@@ -22,6 +23,8 @@ m_ga2:      db ',  Hex ',0
 m_nobuf:    db 'E: Too many buffers',0
 m_nomem:    db 'E: No memory for a new buffer',0
 m_noalt:    db 'E23: No alternate file',0
+m_lgrep:    db 'Live grep',0
+m_lgbusy:   db '...',0
 m_nobufn:   db 'E86: Buffer does not exist',0
 m_e89:      db 'E89: No write since last change for this buffer (add ! to override)',0
 m_e162:     db 'E162: No write since last change for buffer ',0
