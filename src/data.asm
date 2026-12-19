@@ -19,7 +19,7 @@ m_linesw:   db 'L, ',0
 m_byteswr:  db 'B written',0
 m_dos:      db ' [dos]',0
 m_newfile:  db '[New file]',0
-m_yankbig:  db 'Too much text for the register (14 KB)',0
+m_yankbig:  db 'Too much text for the register (12 KB)',0
 m_full:     db 'E: Text buffer full',0
 m_oldest:   db 'Already at oldest change',0
 m_newest:   db 'Already at newest change',0

@@ -1,8 +1,8 @@
-# EPVI 1.2 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.3 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
-EXOS 5-ös típusú .COM program (kb. 34 KB). A felülete angol, ahogy a vimé is.
+EXOS 5-ös típusú .COM program (kb. 35 KB). A felülete angol, ahogy a vimé is.
 Akinek a vim a kezében van, azonnal tudja használni.
 
 ![Indulás](kepek/welcome.png)
@@ -13,12 +13,26 @@ Akinek a vim a kezében van, azonnal tudja használni.
 2. A képernyő
 3. Módok
 4. Teljes funkciólista: mozgás, görgetés, beszúrás, szerkesztés, operátorok,
-   szövegobjektumok, vizuális mód, keresés, makrók, jelek, ex parancsok,
+   szövegobjektumok, vizuális mód (blokkos is), keresés és reguláris
+   kifejezések, live grep, regiszterek, makrók, jelek, ex parancsok,
    pufferek, ablakok, beállítások
 5. Tudnivalók és korlátok
 6. Forrás, fordítás és tesztek
 
 ---
+
+### Újdonságok az 1.3-ban
+
+* Regiszterek: `"a`–`"z`, `"A` hozzáfűz, `"0` másolás, `"1` törlés, `"_`,
+  `:reg`. A makrók is a regiszterekben vannak.
+* Reguláris kifejezések a keresésben, a `:s`-ben és a `:g`-ben.
+* A keresés találatai kiemelve látszanak (hlsearch), `:noh` elrejti.
+* Live grep (mint a Telescope-ban): `\g` vagy `:grep`, gépelés közben keres
+  az összes nyitott pufferben.
+* Blokkos vizuális mód: `Ctrl-V`.
+* Szókiegészítés beszúrás közben: `Ctrl-N` / `Ctrl-P`.
+* Sortördelés: `:set wrap`.
+* TAB-kiegészítés a parancssorban.
 
 ## 1. Indítás
 
@@ -70,16 +84,19 @@ naplója van a saját szegmensében (6 KB, illetve 3 KB).
 részt). A státuszsor részei:
 
 * **Bal oldalt** az üzenetek. Ha nincs üzenet, a mód látszik (`-- INSERT --`,
-  `-- VISUAL --`, `recording @a`). Normál módban itt van a **build azonosító**
-  is, például `EPVI 1.2  build 11  git 1a2b3c4`: a verzió, a build száma (a git
+  `-- VISUAL --`, `-- VISUAL BLOCK --`, `recording @a`). Normál módban itt
+  van a **build azonosító** is, például `EPVI 1.3  build 25  git 1a2b3c4`: a verzió, a build száma (a git
   commitok száma) és a commit rövid azonosítója. Ha a forrás a commit óta
   változott, `+` jel áll a végén. Induláskor ugyanez látszik, a `:help`
   emlékeztetővel.
 * **A 47. oszloptól** a fájl neve, és `[+]`, ha módosult.
 * **A 69. oszloptól** a kurzor helye: `sor,oszlop`.
 
-A szöveg alatti üres sorokat `~` jelzi. A hosszú sorok vízszintesen
-görgetnek, sortördelés nincs. A `:set nu` sorszámokat mutat.
+A szöveg alatti üres sorokat `~` jelzi. A hosszú sorok alapból vízszintesen
+görgetnek. `:set wrap` mellett a sor a következő képernyősorokban folytatódik
+(a sorszám csak az első darab előtt áll). A `:set nu` sorszámokat mutat.
+
+![Sortördelés sorszámokkal](kepek/wrap.png)
 
 ## 3. Módok
 
@@ -88,7 +105,8 @@ görgetnek, sortördelés nincs. A `:set nu` sorszámokat mutat.
 | Normál | induláskor, illetve ESC | |
 | Beszúró | `i a I A o O gi s S c C` | ESC |
 | Felülíró | `R` | ESC |
-| Vizuális (karakter / sor) | `v` / `V`, `gv` | ESC, vagy újra `v` / `V` |
+| Vizuális (karakter / sor / blokk) | `v` / `V` / `Ctrl-V`, `gv` | ESC, vagy újra `v` / `V` / `Ctrl-V` |
+| Live grep | `\g`, `:grep` | ENTER a találatra ugrik, ESC vissza |
 | Parancssor | `:` `/` `?` | ENTER végrehajtja, ESC elveti |
 
 ![Vizuális mód](kepek/visual.png)
@@ -155,7 +173,8 @@ Beszúró módban ezek működnek:
 | `Ctrl-W` | a kurzor előtti szó törlése |
 | `Ctrl-U` | törlés a sor elejéig |
 | `Ctrl-T` / `Ctrl-D` | a sor behúzása / a behúzás csökkentése |
-| `Ctrl-R "` | a regiszter tartalmának beszúrása |
+| `Ctrl-R "` / `Ctrl-R a` | a névtelen / az `a` regiszter tartalmának beszúrása |
+| `Ctrl-N` / `Ctrl-P` | szókiegészítés: a kurzor előtti szókezdet folytatása a szövegben előre / hátra talált szavakkal. Újabb `Ctrl-N` / `Ctrl-P`: a következő jelölt, a végén visszaáll az eredeti. |
 | ESC | vissza normál módba |
 
 ### Szerkesztés
@@ -169,7 +188,8 @@ Beszúró módban ezek működnek:
 | `J` / `gJ` | sorok összefűzése szóközzel / szóköz nélkül |
 | `~` | kis- és nagybetű váltása |
 | `Ctrl-A` / `Ctrl-X` | a kurzornál vagy utána álló szám növelése / csökkentése (`10 Ctrl-A`) |
-| `p` / `P` | beillesztés a kurzor után / elé (soros szövegnél alá / fölé) |
+| `p` / `P` | beillesztés a kurzor után / elé (soros szövegnél alá / fölé, blokknál blokként) |
+| `"a` + parancs | a parancs az `a` regisztert használja: `"ayy`, `"ap`, `"Ayy` (hozzáfűz), `"_dd` |
 | `yy` `Y` | sor másolása |
 | `dd` / `cc` | sor törlése / cseréje |
 | `>>` / `<<` | sor behúzása / a behúzás csökkentése |
@@ -226,23 +246,106 @@ kijelölést. A kijelölés kék alapon fehérrel látszik. Mozgással, számlá
 | `p` `P` | a kijelölés cseréje a regiszter tartalmára |
 | `:` | ex parancs a kijelölt sorokra (például `:s/a/b/g`) |
 
+**Blokkos vizuális mód.** A `Ctrl-V` egy téglalapot jelöl ki: a sorok a
+kezdőpont és a kurzor sora között, az oszlopok a két oszlop között (a
+tabulátor szélességét is figyelembe veszi). A téglalap kék alapon látszik.
+
+| Billentyű | Hatás a blokkon |
+|---|---|
+| `d` `x` DEL | a blokk törlése (a regiszterbe blokként kerül) |
+| `y` | a blokk másolása |
+| `c` `s` | a blokk cseréje: törlés, majd beszúrás az első sorba; ESC után a beírt szöveg minden sorba bekerül |
+| `I` | beszúrás a blokk elé minden sorban (a rövidebb sorok kimaradnak) |
+| `A` | hozzáfűzés a blokk mögé minden sorban (a rövid sorokat szóközzel kipótolja) |
+| `r` + karakter | a blokk minden karakterének felülírása |
+| más (`>` `<` `J` `:` `~` ...) | az egész sorokra hat, mint a `V` |
+
+A blokkos regisztert a `p` / `P` blokként illeszti be: a sorai a kurzor
+oszlopában (`p`: utána) egymás alatti sorokba kerülnek, a rövid sorokat
+szóközzel kipótolja, a fájl végén új sorokat kezd.
+
+![Blokkos kijelölés](kepek/block.png)
+
 ### Keresés
 
 | Billentyű | Hatás |
 |---|---|
-| `/szöveg` / `?szöveg` | keresés előre / hátra (a fájl végén körbefordul) |
+| `/minta` / `?minta` | keresés előre / hátra (a fájl végén körbefordul) |
 | `n` / `N` | következő / előző találat |
 | `*` / `#` | a kurzor alatti szó keresése egész szóként, előre / hátra (a gépen a `#` a `£` billentyű) |
 
-A keresés sima szöveggel dolgozik. `:set ic` esetén nem számít a kis- és
-nagybetű, `:set scs` mellett viszont mégis számít, ha a minta nagybetűt
-tartalmaz.
+| `:noh` | a találatok kiemelésének elrejtése a következő keresésig |
+| `\g` / `:grep [minta]` | live grep, lásd lent |
+
+A minta reguláris kifejezés (a vim „magic” alakja), ugyanígy a `:s` és a `:g`
+mintája is:
+
+| Jel | Jelentés |
+|---|---|
+| `.` | bármely karakter |
+| `[abc]` `[a-z]` `[^x]` | karakterosztály / kizárás |
+| `*` `\+` `\=` `\?` | az előző elem 0 vagy több / 1 vagy több / 0 vagy 1 példánya |
+| `^` `$` | a sor eleje / vége |
+| `\<` `\>` | a szó eleje / vége |
+| `\d` `\D` | számjegy / nem számjegy |
+| `\s` `\S` | szóköz vagy tabulátor / más |
+| `\w` `\W` | szókarakter (betű, szám, `_`) / más |
+| `\a` `\A` `\l` `\u` | betű / nem betű / kisbetű / nagybetű |
+| `\t` | tabulátor |
+| `\.` `\*` `\[` `\\` ... | maga a karakter |
+
+Például: `/^\s*#`, `:%s/\<foo\>/bar/g`, `:g/^$/d`, `/x\d\+`. Egy találat
+egy soron belül marad. `:set ic` esetén nem számít a kis- és nagybetű, `:set
+scs` mellett viszont mégis számít, ha a minta nagybetűt tartalmaz.
+
+**Kiemelés.** Az utolsó keresés összes találata kék alapon látszik (mint a
+neovimben, alapból be van kapcsolva). A `:noh` a következő keresésig elrejti,
+a `:set nohls` kikapcsolja, a `:set hls` visszakapcsolja.
+
+![Kiemelt találatok](kepek/hlsearch.png)
+
+### Live grep
+
+A Telescope `live_grep`-jéhez hasonló kereső: `\g` (a `\` a vim „leader”
+billentyűje) vagy `:grep`. A legalsó sorba írd a mintát: gépelés közben az
+összes nyitott pufferben keres, és felette listázza a találatokat
+`név:sor: szöveg` alakban, a talált részt kiemelve. Előbb a mostani puffer
+sorai jönnek, utána a többi pufferé. A cím sorában `3/12`: a kiválasztott és
+az összes találat (`+`: van még).
+
+| Billentyű | Hatás |
+|---|---|
+| betűk, ERASE, `Ctrl-U` | a minta írása, törlése, ürítése |
+| le / fel, `Ctrl-N` / `Ctrl-P`, `Ctrl-J` / `Ctrl-K` | a kiválasztás mozgatása |
+| ENTER | ugrás a kiválasztott sorra (más puffer esetén átvált rá) |
+| ESC | vissza oda, ahonnan indultál |
+
+A minta ugyanolyan reguláris kifejezés, mint a keresésnél, okos kis- és
+nagybetűvel (kisbetűs minta mindenre illik). ENTER után ez lesz az utolsó
+keresési minta, így az `n` / `N` folytatja. A `:grep szöveg` előre kitölti a
+mintát. Soronként egy találat látszik, legfeljebb 36.
+
+![Live grep](kepek/livegrep.png)
+
+### Regiszterek
+
+| Regiszter | Mit tárol |
+|---|---|
+| `""` (névtelen) | az utolsó másolás vagy törlés; a `p` alapból ezt teszi be |
+| `"0` | az utolsó másolás (`y`) |
+| `"1` (`"-`) | az utolsó törlés vagy csere |
+| `"a`–`"z` | saját regiszterek; nagybetűvel (`"A`) hozzáfűz |
+| `"_` | fekete lyuk: ami ide kerül, eltűnik (`"_dd`) |
+
+Használat: `"ayy`, `"a3dd`, `"ap`, `"Ayw`, beszúrásnál `Ctrl-R a`, ex
+parancsban `:d a`, `:y a`, `:pu a`. A `:reg` (`:di`) listázza a regisztereket.
+A regiszterek együtt 12 KB-on osztoznak.
 
 ### Makrók
 
 | Billentyű | Hatás |
 |---|---|
-| `qa` … `q` | a leütött billentyűk felvétele az `a` regiszterbe (`a`–`z`) |
+| `qa` … `q` | a leütött billentyűk felvétele az `a` regiszterbe (`a`–`z`). A makró egy közönséges regiszter: `"ap` kiírja, átírás után `"ayy` (vagy `"ay$`) visszateszi. |
 | `@a` | lejátszás, `3@a` háromszor |
 | `@@` | az utolsó makró újra |
 | `@:` | az utolsó ex parancssor újra |
@@ -316,11 +419,25 @@ A jelek szerkesztés közben a szöveggel együtt mozognak.
 | `:wqa` `:xa` | minden módosított puffer mentése és kilépés |
 | `:h` `:help` | súgó, két oldal (bármely billentyű: következő oldal, ESC: vissza) |
 
+**Egyéb:**
+
+| Parancs | Hatás |
+|---|---|
+| `:reg` `:di` | a regiszterek tartalma |
+| `:grep [minta]` `:gr` | live grep |
+| `:noh` | a keresési kiemelés elrejtése |
+
+**TAB-kiegészítés.** A parancssorban a TAB kiegészíti a kurzor előtti szót:
+az első szónál a parancs nevét (`:wr` TAB → `:write`), a `:set` után az
+opciót, egyébként a nyitott pufferek nevét (`:e fi` TAB → `:e file:b12.txt`).
+Újabb TAB: a következő jelölt. A lemez könyvtárából nem tud kiegészíteni,
+mert az EXDOS-hoz nem találtam erre használható, kipróbálható hívást.
+
 Hosszabb nevek is működnek: `:write`, `:quit`, `:edit`, `:read`, `:delete`,
 `:yank`, `:join`, `:move`, `:copy`, `:global`, `:vglobal`, `:substitute`,
 `:put`, `:undo`, `:redo`, `:update`, `:saveas`, `:buffer`, `:buffers`,
 `:files`, `:bnext`, `:bdelete`, `:split`, `:close`, `:only`, `:wall`,
-`:qall`, `:exit`, `:noh`.
+`:qall`, `:exit`, `:noh`, `:nohlsearch`, `:registers`, `:display`.
 
 ### Pufferek
 
@@ -370,6 +487,8 @@ a másik ablak is követi a változásokat.
 | `:set ic` / `:set noic` | a kis- és nagybetű nem számít a keresésben (`ignorecase`) |
 | `:set scs` / `:set noscs` | okos kis- és nagybetű: nagybetűs mintánál mégis számít (`smartcase`) |
 | `:set ai` / `:set noai` | automatikus behúzás új sornál (`autoindent`) |
+| `:set hls` / `:set nohls` | a keresési találatok kiemelése be / ki (`hlsearch`, alapból be) |
+| `:set wrap` / `:set nowrap` | sortördelés be / ki (alapból ki) |
 
 Egyszerre több is megadható: `:set nu ic scs`.
 
@@ -384,19 +503,25 @@ Egyszerre több is megadható: `:set nu ic scs`.
   buffer full`): ilyenkor ne mentsd el ugyanazon a néven.
 * A visszavonási napló pufferenként 6 KB (egyszegmenses puffernél 3 KB),
   ezért nagyon nagy változtatásoknál csak a legutóbbi lépések vonhatók vissza.
-* Egyetlen regiszter (vágólap) van, 14 KB-os. Ennél nagyobb másolásnál
-  üzenetet kapsz. A `"a`-szerű regiszternevet a program elfogadja, de nem
-  veszi figyelembe.
-* A makróregiszterek együtt kb. 500 billentyűt tárolnak, egy makró
-  legfeljebb 254-et.
-* A `.` legfeljebb 254 billentyűs változtatást ismétel meg.
-* A keresés és a csere sima szöveggel dolgozik, reguláris kifejezés nincs.
+* A regiszterek együtt 12 KB-ot tárolnak. Ennél nagyobb másolásnál
+  üzenetet kapsz.
+* Egy makró legfeljebb 254 billentyű, és a `.` is legfeljebb 254 billentyűs
+  változtatást ismétel meg.
+* A reguláris kifejezésből hiányzik a csoportosítás (`\( \)`), a vagy (`\|`)
+  és az ismétlésszám (`\{n,m}`). Egy találat nem nyúlhat át a következő sorba.
+* A kiemelés (hlsearch) és a sortördelés lassítja a képernyő frissítését:
+  sok találatnál a gépelés kb. kétszer annyi ideig rajzol. Ha zavar,
+  `:noh` vagy `:set nohls`.
+* A live grep legfeljebb 36 találatot listáz (soronként egyet, a sor első
+  250 karakterében). Pontosabb minta kevesebb találatot ad.
+* Blokkos módban a `$` (minden sor végéig) nem működik, a blokk oszlopai a
+  két sarokból jönnek.
 * Legfeljebb 2 ablak lehet, csak vízszintes osztással (`:vsplit` nincs).
 * Az Enterprise karakterkészletében a `#` helyén `£` áll: a képernyőn ez
   látszik, de a billentyű ugyanúgy működik (`:b#`, `:e #`, `#` keresés). A
   `Ctrl-^` nem minden billentyűzetkiosztáson ad kódot, ilyenkor `:b#`.
-* Még nincs benne: blokkos vizuális mód (`Ctrl-V`), regiszternevek,
-  sortördelés, reguláris kifejezés, függőleges osztás.
+* Még nincs benne: 25 KB-nál nagyobb fájlok, függőleges osztás, TAB-
+  kiegészítés a lemez könyvtárából.
 * A gyors gépelés hosszabb műveletek közben sem vész el, mert a programnak
   saját billentyűpuffere van.
 
@@ -415,7 +540,7 @@ azonosítót a `build.sh` a git-ből veszi.
 Felépítés: a program első 16 KB-ja a 0. lapon fut. A többit az EXOS a
 betöltéskor két saját szegmensbe tölti. Az egyikben a bővített kód, a
 makró- és a `.` puffer van, ez a 3. lapon fut (0xC000-tól). A másikban a
-súgó és a 14 KB-os regiszter. Induláskor a program az összes szabad szegmenst
+súgó és a regiszterek 12 KB-os tára. Induláskor a program az összes szabad szegmenst
 lefoglalja. Minden puffernek egy vagy két saját szegmense van az 1–2. lapon:
 a szöveg (gap buffer), a visszavonási napló és egy 256 bájtos fejléc, ahová
 a háttérbe kerülő puffer állapota mentődik.
