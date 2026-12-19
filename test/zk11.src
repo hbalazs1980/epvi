@@ -1,0 +1,31 @@
+B
+T :e file:b60.txt{ENTER}
+wait 600
+T gg?Line 0700{ENTER}
+wait 40
+S a
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+S b
+T |x
+wait 40
+S c
+T {ESC}{ESC}:w! file:o.txt{ENTER}
+wait 1300
+S d

@@ -1,0 +1,25 @@
+# 1.10.1: plain-string fast path, ic/scs, matches across the gap, :t full
+l1|words.txt|/eta{ENTER}x
+l2|words.txt|:set ic{ENTER}/ETA{ENTER}x
+l3|words.txt|:set ic scs{ENTER}/Eta{ENTER}nx
+l4|words.txt|:set ic scs{ENTER}/eta{ENTER}nnx
+l5|words.txt|wi{ESC}/ta g{ENTER}x
+l6|words.txt|wwi{ESC}?ha b{ENTER}x
+l7|words.txt|jA{ESC}/lpha beta{ENTER}x
+l8|words.txt|ea{ESC}/a b{ENTER}D
+l9|words.txt|:%s/eta/ETA/g{ENTER}
+l10|words.txt|:%s/a/[&]/g{ENTER}
+l11|words.txt|:set ic{ENTER}:%s/ETA/x/g{ENTER}
+l12|words.txt|:%s/mu/M/{ENTER}u:s/mu/X/{ENTER}
+l13|words.txt|3Gwi{ESC}:%s/ta i/TA_I/{ENTER}
+l14|words.txt|:g/eta/s//E/g{ENTER}
+l15|words.txt|/a{ENTER}nnnnnnnx
+l16|words.txt|G?a{ENTER}NNx
+l17|words.txt|/zz{ENTER}x
+l18|words.txt|/ {ENTER}x
+l19|words.txt|:%s/ /_/g{ENTER}
+l20|words.txt|*x
+l21|words.txt|:set ic{ENTER}/A{ENTER}nnx
+l22|words.txt|/kappa lambda mu{ENTER}D
+l23|words.txt|/nu xi omicron pi{ENTER}x
+l24|words.txt|:%s/i/II/g{ENTER}

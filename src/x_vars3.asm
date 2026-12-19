@@ -100,3 +100,4 @@ sk_n:       dw 0
 sk_a:       dw 0
 ins_st:     dw 0
 hl_emp:     db 0
+mac_last:   db 0xFF         ; @@: the last @ register (FF = none yet)

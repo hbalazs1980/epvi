@@ -142,3 +142,36 @@ dk_tmp: db 'EPVI$DIR.TMP'
 dk_dir: db 'DIR '
 
 ; ---------------------------------------------------------------------
+
+; ---------------------------------------------------------------------
+; after u: HL = the cursor before the command, the cursor is at the
+; oldest change.  The same line: back to the old cursor, else the
+; first non-blank of the changed line (as vim)
+u_cur:  push hl
+        call at_eol             ; on an LF before the old cursor: the
+        jr nz,.go               ; change starts on the next line
+        call cur_pos            ; (CF = 0)
+        pop de
+        push de
+        sbc hl,de
+        call c,right1
+.go:    call line_end
+        call cur_pos
+        pop de
+        push de
+        or a
+        sbc hl,de
+        jr c,.far               ; it was after this line
+        call line_start
+        call cur_pos
+        pop de
+        push de
+        ex de,hl
+        or a
+        sbc hl,de
+        jr c,.far               ; before it
+        pop hl
+        jp goto_pos
+.far:   pop hl
+        jp first_nb
+

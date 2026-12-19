@@ -78,10 +78,10 @@ vis_loop:
         call goto_pos
         call set_want
         jp vis_loop
-.obj:   ld b,a
+.obj:   push af                 ; (get_key may change B)
         call get_key
         ld c,a
-        ld a,b
+        pop af
         call tobj
         jp c,vis_loop
         ld hl,(to_s)

@@ -468,8 +468,9 @@ ex_tm:  ld (tm_move),a
         call ins_char
         jp c,tm_full
         call tm_copy
-        jp c,tm_full
-        jr .moved
+        jr nc,.moved
+        call del_back           ; (no room: the LF goes too)
+        jp tm_full
 .mid:   ld hl,(tm_dest)
         inc hl
         call goto_line
@@ -1351,7 +1352,7 @@ hp_dc:  or a
         ret z
         cp 0x20
         jr c,.pr
-        cp 0xB9
+        cp 0x91
         jr nc,.pe
         cp 0x80
         jr c,.c
@@ -1362,7 +1363,7 @@ hp_dc:  or a
 .c:     ld (de),a
         inc de
         ret
-.pe:    sub 0xB9-32             ; 0xB9.. -> 32..
+.pe:    sub 0x91-32             ; 0x91.. -> 32..
 .pr:    push hl                 ; a pair of bytes
         dec a
         add a,a

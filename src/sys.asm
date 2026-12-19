@@ -36,8 +36,10 @@ start:
         call park_cursor
         call init_rowtab
         call force_redraw
-        ld hl,m_welcome
+        ld hl,m_ver             ; the welcome: version + help hint
         call set_msg
+        inc hl
+        call set_msg.lp
         call rc_load            ; EPVI.RC
         jp normal_loop
 

@@ -1,6 +1,6 @@
 # help.txt -> src/help.inc  (pages separated by a line "----"; runs of
-# 3+ spaces become one byte 0x80+n; then byte pairs are replaced by codes
-# 1..31 and 0xE5..0xFE (help_bpe holds the two bytes of each code)
+# 3..16 spaces become one byte 0x80+n; then byte pairs are replaced by codes
+# 1..31 and 0x91..0xFE (help_bpe holds the two bytes of each code)
 import sys
 from collections import Counter
 src,dst=sys.argv[1],sys.argv[2]
@@ -15,14 +15,14 @@ for pg in pages:
         while i<len(r):
             if r[i]==' ':
                 j=i
-                while j<len(r) and r[j]==" " and j-i<56: j+=1
+                while j<len(r) and r[j]==" " and j-i<16: j+=1
                 n=j-i
                 if n>=3 and j<len(r): b.append(0x80+n); i=j; continue
                 if j==len(r): break
                 b+=[32]*n; i=j; continue
             b.append(ord(r[i])); i+=1
         rows.append(b)
-codes=list(range(1,32))+list(range(0xB9,0xFF))
+codes=list(range(1,32))+list(range(0x91,0xFF))
 tab=[]
 for c in codes:
     cnt=Counter()

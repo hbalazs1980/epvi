@@ -1,0 +1,5 @@
+p1|words.txt|:%s/am/X/g{ENTER}
+p2|words.txt|:%s/a\(m\)/X/g{ENTER}
+p3|words.txt|:%s/\(am\)/X/g{ENTER}
+p4|words.txt|:%s/am\|et/X/g{ENTER}
+p5|words.txt|:%s/[oe][ni]/X/g{ENTER}

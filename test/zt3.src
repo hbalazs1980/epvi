@@ -1,0 +1,13 @@
+B
+T :e file:b60.txt{ENTER}
+wait 600
+S a
+T :1,300t${ENTER}
+wait 1500
+S b
+T {C-l}
+wait 100
+S c
+T gg
+wait 100
+S d

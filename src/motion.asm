@@ -338,12 +338,12 @@ m_bw:   ld a,1
         jr m_w2
 m_w:    xor a
 m_w2:   ld (bigword),a
-        call cur_line_get
-        ld (w_line),hl
         call count1
         ld b,h
         ld c,l
 .cnt:   push bc
+        ld hl,(cur_line)        ; (the line where the last word starts)
+        ld (w_line),hl
         call at_eof
         jr z,.stop
         call w_once
@@ -357,7 +357,8 @@ m_w2:   ld (bigword),a
 .fix:   ld a,(op_mode)
         or a
         ret z
-        ; with an operator: do not go past the end of the first line
+        ; with an operator: the last word moved over ends its line:
+        ; the end of that line (as vim)
         ld hl,(cur_line)
         ld de,(w_line)
         or a
@@ -366,10 +367,6 @@ m_w2:   ld (bigword),a
         ld hl,(w_line)
         call goto_line
         jp line_end
-
-cur_line_get:
-        ld hl,(cur_line)
-        ret
 
 w_once:
         call cur_class

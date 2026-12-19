@@ -1,4 +1,4 @@
-# EPVI 1.10 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.10.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -21,6 +21,33 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás és tesztek
 
 ---
+
+### Javítások az 1.10.1-ben
+
+Alapos átnézés és több mint 100 új, a vimmel összevetett próba után:
+
+* **Gyorsabb keresés** sima szövegre (nincs benne `\ . * [ ~ ^ $`): a
+  program a szöveget helyben veti össze a mintával, nem a regex motorral.
+  Egy 60 KB-os fájlban a 700. sorig keresés kb. 2,5 s helyett kb. 1 s.
+* **Visszavonás után a kurzor a módosított sorra áll**, mint a vimben. Eddig a
+  `:s`, `:d`, `:g`, `:m`, `dG` visszavonása után a parancs előtti helyen
+  maradt (és utána egy `:s` vagy `x` rossz soron dolgozott).
+* `3dw`, `d3w`, `3cw`, `3yw` és társaik több soron át is jók. Eddig az első
+  sor végén megálltak (a vim szabálya: csak akkor áll meg a sor végén, ha az
+  utolsó átlépett szó a sor végén van).
+* `viw` / `vaw` a vizuális módban: lassú gépelésnél a `viw` is `aw`-ként
+  működött (a szó utáni szóközt is kijelölte).
+* `@@` úgy, hogy még nem volt `@`: hibaüzenet (eddig az `"a` regisztert
+  futtatta).
+* `:t` (`:co`) nagy fájlban: ha a másolat már nem fér el (63 KB), a szöveg
+  nem változik, csak hibaüzenet jön (eddig egy félbevágott sort is
+  bemásolt).
+* A súgó szövege tömörebben van tárolva (ez adott helyet a javításoknak).
+
+Ismert eltérések a vimtől, amelyek még maradtak: a `;` és a `,` a `t` / `T`
+után nem lép át a szomszédos találaton; a Replace módban (`R`) a
+visszatörlés nem hozza vissza az eredeti betűket; a `2D` nem lesz soros
+törlés.
 
 ### Újdonságok az 1.10-ben
 

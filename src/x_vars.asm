@@ -13,7 +13,6 @@ jm_line:    dw 0
 mac_on:     db 0
 mac_len:    db 0
 mac_reg:    db 0
-mac_last:   db 0
 mk_cmd:     db 0
 mk_from:    dw 0
 adj_p:      dw 0

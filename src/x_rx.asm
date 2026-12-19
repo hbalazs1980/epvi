@@ -43,8 +43,10 @@ rx_at:  ld iy,rx_lh
         ret
 rx_bd:  ld a,(pat_len)
         or a
-        jr z,.no
-        ld hl,search_pat
+        jr nz,.go
+        inc a                   ; (no pattern: NZ)
+        ret
+.go:    ld hl,search_pat
         ld e,a
         ld d,0
         add hl,de
@@ -69,8 +71,10 @@ rx_bd:  ld a,(pat_len)
 .cl:    ld (hl),0
         inc hl
         djnz .cl
-.cc:
-        ld hl,cs_buf
+.cc:    ld a,(rx_lit)           ; a plain string: compare it in place
+        or a
+        jr nz,rx_fast
+.full:  ld hl,cs_buf
         ld (cs_p),hl
         ld de,search_pat
 .alt:   push de                 ; each top-level alternative
@@ -106,6 +110,43 @@ rx_bd:  ld a,(pat_len)
         xor a
         ret
 .no:    or 1
+        ret
+rx_fast:                        ; a plain string: compare it in place
+        ld hl,(s_p)
+        call v_addrw
+        jr c,rx_bd.full
+        ex de,hl                ; DE = its address
+        ld hl,(gs)
+        or a
+        sbc hl,de
+        jr nc,.bg               ; before the gap: up to it
+        ld hl,(tend)
+        or a
+        sbc hl,de
+.bg:    ld a,(pat_len)
+        ld b,a
+        inc h
+        dec h
+        jr nz,.lc
+        ld a,l
+        cp b
+        jr c,rx_bd.full              ; (it runs past the gap or the window)
+.lc:    ex de,hl
+        ld de,search_pat
+.lcl:   ld c,(hl)
+        ld a,(de)
+        push bc
+        call rx_ceq
+        pop bc
+        jr nz,rx_bd.no
+        inc hl
+        inc de
+        djnz .lcl
+        ld a,(pat_len)
+        ld l,a
+        ld h,b                  ; (B = 0)
+        ld (m_len),hl
+        xor a
         ret
 
 ; CF = HL is before the pattern end
@@ -1001,6 +1042,25 @@ rx_gget:
         pop bc
         ret
 
+; rx_lit = 1: the pattern has none of \ . * [ ~ ^ $
+rx_litc:
+        ld de,rx_spc
+.l:     ld hl,search_pat
+        ld a,(pat_len)
+        ld c,a
+        ld b,0
+        ld a,(de)
+        inc de
+        cpir
+        jr z,.n
+        or a
+        jr nz,.l
+        inc a
+        db 0x26                 ; (ld h,n: skips the xor)
+.n:     xor a
+        ld (rx_lit),a
+        ret
+rx_spc: db 0x5C,'.*[~^$',0
 ; the pattern (with s_ic) changed?  Then rx_first.  (A 16-bit check sum)
 rx_chk: ld a,(pat_len)
         ld b,a
@@ -1023,6 +1083,7 @@ rx_chk: ld a,(pat_len)
         or a
         sbc hl,de
         ret z
+        call rx_litc
 ; rx_fs: the characters a match can start with; rx_fa = 1: any (it can
 ; be empty, or starts with $ or \1)
 rx_first:
@@ -1149,6 +1210,7 @@ rx_ck:  dw 0xFFFF
 rx_fs:  ds 32
         ASSERT high rx_fs == high (rx_fs+31)
 rx_fa:  db 1
+rx_lit: db 0                    ; 1 = no special characters in the pattern
 rx_lh:  db 0
 CS_N    equ 8
 rg_s    equ $-2                 ; captures 1-9: start ..

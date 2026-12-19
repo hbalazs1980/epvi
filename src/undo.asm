@@ -373,8 +373,8 @@ do_undo:
         inc hl
         ld d,(hl)
         ex de,hl
-        call map_aux
-        call goto_pos
+        ld ix,u_cur             ; the cursor (help segment)
+        call far3
         jr undo_end
 
 ; Ctrl-R: redo one group.  CF = nothing to redo

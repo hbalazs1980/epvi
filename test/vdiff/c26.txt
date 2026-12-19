@@ -1,0 +1,11 @@
+# count word motions with an operator across lines
+w1|words.txt|w3dw
+w2|words.txt|wd3w
+w3|words.txt|w2dw
+w4|words.txt|wwdw
+w5|words.txt|w3cwX{ESC}
+w6|words.txt|wc3wX{ESC}
+w7|words.txt|w4dw
+w8|words.txt|ww2dw
+w9|words.txt|3dw
+w10|words.txt|w3yw$p

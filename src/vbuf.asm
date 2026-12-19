@@ -1012,7 +1012,18 @@ yk_text:
 
 ; :t / :co for big buffers: copy tm_s..tm_e (positions) to the cursor
 ; in 256 byte pieces through iobuf.  CF = no room
-tm_big: call cur_pos
+tm_big: ld hl,(tm_e)             ; no room for all of it: nothing
+        ld de,(tm_s)            ; (no half copy)
+        or a
+        sbc hl,de
+        ex de,hl
+        call buf_len
+        add hl,de
+        ret c
+        inc h
+        scf
+        ret z                   ; (0xFF00 and more)
+        call cur_pos
         ld (tb_d),hl
         ld hl,0
         ld (tb_i),hl

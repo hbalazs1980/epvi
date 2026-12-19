@@ -3,7 +3,7 @@
 set -e
 T=$1; N=$(basename $T .src)
 D=/tmp/epvi/run/$N; rm -rf $D; mkdir -p $D
-cp /tmp/epvi/build/epvi.com $D/
+cp ${COM:-/tmp/epvi/build/epvi.com} $D/epvi.com
 [ -d /tmp/epvi/test/files ] && cp /tmp/epvi/test/files/* $D/ 2>/dev/null || true
 python3 /tmp/epvi/tools/gen.py $T $D/script.txt
 cd $D && EP_RAM=${EP_RAM:-128} /tmp/harness/ephl80 /tmp/roms $D $D/script.txt

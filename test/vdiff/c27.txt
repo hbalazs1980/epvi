@@ -1,0 +1,9 @@
+# visual text objects
+a1|words.txt|wviwd
+a2|words.txt|wviwy$p
+a3|words.txt|wvawd
+a4|words.txt|wviwyP
+a5|words.txt|wvey$p
+a6|words.txt|wviwP
+a7|words.txt|wyiwP
+a8|words.txt|wvly0P

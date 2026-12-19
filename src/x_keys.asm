@@ -349,6 +349,8 @@ x_at:   call get_key
         cp '@'
         jr nz,.r
         ld a,(mac_last)
+        or a
+        jp m,.none              ; (no @ yet)
         jr .g
 .r:     call reg_idx
         ret c
@@ -372,7 +374,7 @@ x_at:   call get_key
         add a,R_A
         jp rp_push_r
 .none:  ld hl,m_noreg
-        jp set_msg
+        jr x_q.long+3           ; (jp set_msg)
 .ex:    ld hl,last_ex           ; @: repeats the last command line
         ld a,(hl)
         or a
