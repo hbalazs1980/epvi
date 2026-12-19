@@ -76,9 +76,13 @@ render_text:
         ld hl,wy
         add a,(hl)              ; the window's first row
         call blit_row
+        ld a,(r_cont)           ; (a wrapped line goes on: same line)
+        or a
+        jr nz,.same
         ld hl,(rline)
         inc hl
         ld (rline),hl
+.same:
         ld a,(rrow)
         inc a
         ld (rrow),a
@@ -113,6 +117,13 @@ render_row:
         ld (row_mask),a
         ret
 .text:  call x_hl_line          ; search matches of this line
+        ld a,(r_cont)
+        ld (r_cnt2),a
+        xor a
+        ld (r_cont),a
+        ld a,(r_cnt2)           ; the rest of a wrapped line: no number
+        or a
+        jr nz,.nonu
         ld a,(set_nu)
         or a
         jr z,.nonu
@@ -171,13 +182,22 @@ render_row:
         and 7
         jr nz,.tab
         jr .ch
-.ff:    ld a,LF
+.ff:    ld a,(set_wrap)
+        or a
+        jr nz,.wrap
+        ld a,LF
         cpir
         jr z,.eol
 .lim:   ld a,(r_gap)            ; at the gap = the cursor
         or a
         jr z,.eof
-        xor a
+        ld a,ixl
+        or a
+        jr nz,.lm2
+        ld a,(set_wrap)
+        or a
+        jr nz,.wrap2            ; full row: the cursor on the next one
+.lm2:   xor a
         ld (r_gap),a
         ld a,(r_nocur)          ; (the other window: no cursor)
         or a
@@ -205,6 +225,14 @@ render_row:
         ld (r_eof),a
 .eol:   ld (rp),hl
         ret
+.wrap:  ld a,(hl)               ; :set wrap - the line goes on below
+        cp LF
+        jr nz,.wrap2
+        inc hl
+        jr .eol
+.wrap2: ld a,1
+        ld (r_cont),a
+        jr .eol
 
 ; one cell: A = character (skipped left of the window)
 cell:
@@ -513,9 +541,13 @@ init_rowtab:
 ; (EXOS moves the line pointers, no copying) when the step is small
 scroll_page:
         ld hl,(top_line)
+        ld a,(set_wrap)         ; wrapped lines: no page scrolling
+        or a
+        jr nz,.no
         ld a,(win_n)
         dec a
         jr z,.one
+.no:
         ld (disp_top),hl        ; 2 windows: no page scrolling
         ret
 .one:   ld de,(disp_top)

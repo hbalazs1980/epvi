@@ -120,3 +120,4 @@ bk_s1:      db 0
 bk_sh:      db 0
 bk_pad:     db 0
 bk_n:       db 0
+ev_n:       db 0

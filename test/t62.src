@@ -1,0 +1,19 @@
+B
+T :e file:long.txt{ENTER}
+wait 40
+T :set wrap{ENTER}
+wait 60
+S wr1
+T j$
+wait 60
+S wr2
+T :set nu{ENTER}
+wait 60
+S wr3
+T :e file:b12.txt{ENTER}:set nonu{ENTER}
+wait 60
+T 20GA xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy{ESC}
+wait 60
+T 23GA zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz{ESC}
+wait 80
+S wr4

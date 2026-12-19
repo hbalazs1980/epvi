@@ -1266,6 +1266,7 @@ set_tab:
         db 'ignorecase',0 : dw set_ic
         db 'scs',0 : dw set_scs
         db 'smartcase',0 : dw set_scs
+        db 'wrap',0 : dw set_wrap
         db 'hls',0 : dw set_hls
         db 'hlsearch',0 : dw set_hls
         db 'ai',0 : dw set_ai

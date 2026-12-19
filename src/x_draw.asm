@@ -30,7 +30,10 @@ ensure_visible:
         or a
         sbc hl,de
         ld (top_line),hl
-.vok:   call scroll_page
+.vok:   ld a,(set_wrap)
+        or a
+        call nz,ev_wrap
+        call scroll_page
         ld hl,(cur_line)
         ld de,(top_line)
         or a
@@ -42,6 +45,9 @@ ensure_visible:
         ; horizontal
         call cursor_vcol        ; HL = vcol
         ld (cur_vcol),hl
+        ld a,(set_wrap)
+        or a
+        ret nz                  ; (wrap: leftcol stays 0)
         ld de,(leftcol)
         or a
         sbc hl,de
@@ -67,6 +73,79 @@ ensure_visible:
         or a
         sbc hl,de
         ld (leftcol),hl
+        ret
+
+; :set wrap - top_line goes down until the lines up to the cursor fit
+ev_wrap:
+        ld hl,0
+        ld (leftcol),hl
+.lp:    ld hl,(cur_line)
+        ld de,(top_line)
+        or a
+        sbc hl,de
+        ret z                   ; the cursor line is the top line
+        ld a,l
+        ld (ev_n),a
+        ld b,l
+        call line_back          ; HL = start of the top line
+        ld c,0                  ; rows
+.ln:    call ev_h
+        add a,c
+        ld c,a
+        ld a,(ev_n)
+        dec a
+        ld (ev_n),a
+        jr nz,.ln
+        push bc                 ; the cursor line up to the cursor
+        call cursor_vcol
+        call ev_div
+        pop bc
+        add a,c
+        ld hl,wrows
+        cp (hl)
+        ret c
+        ret z
+        ld hl,(top_line)
+        inc hl
+        ld (top_line),hl
+        jr .lp
+; HL = start of a line before the gap -> A = its rows, HL = the next line
+ev_h:   push bc
+        ld bc,0
+.c:     ld a,(hl)
+        inc hl
+        cp LF
+        jr z,.e
+        inc bc
+        cp K_TAB
+        jr nz,.c
+        dec bc
+        ld a,c
+        or 7
+        ld c,a
+        inc bc
+        jr .c
+.e:     push hl
+        ld h,b
+        ld l,c
+        ld a,h
+        or l
+        jr z,.z
+        dec hl
+.z:     call ev_div
+        pop hl
+        pop bc
+        ret
+; HL = column -> A = HL / txt_w + 1
+ev_div: ld a,(txt_w)
+        ld e,a
+        ld d,0
+        ld b,0
+.d:     inc b
+        or a
+        sbc hl,de
+        jr nc,.d
+        ld a,b
         ret
 
 ; ---------------------------------------------------------------------

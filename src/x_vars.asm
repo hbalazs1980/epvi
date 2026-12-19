@@ -39,6 +39,7 @@ inc_save:   dw 0
 set_ic:     db 0
 set_scs:    db 0
 set_ai:     db 0
+set_wrap:   db 0
 s_ic:       db 0
 s_word:     db 0
 ex_nr:      db 0

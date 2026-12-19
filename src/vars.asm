@@ -58,6 +58,8 @@ rskip:      dw 0
 disp_top:   dw 0
 rowtab:     ds SROWS*2
 r_gap:      db 0
+r_cont:     db 0
+r_cnt2:     db 0
 brow:       db 0
 baddr:      dw 0
 bplane:     db 0
