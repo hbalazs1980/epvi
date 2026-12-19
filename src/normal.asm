@@ -674,8 +674,7 @@ c_u:    call count1
         or c
         jr nz,.lp
         ret
-.none:  ld hl,m_oldest
-        jp set_msg
+.none:  jp x_unone
 c_redo: call count1
         ld b,h
         ld c,l
@@ -919,6 +918,7 @@ insert_mode:
         ld a,1
 insert_mode2:
         ld (mode),a
+.mv:    call x_ins_mark         ; where the new text starts (Ctrl-U)
 .lp:    call get_key
         call clear_msg
         cp K_ESC
@@ -971,10 +971,10 @@ insert_mode2:
         jr .lp
 .left:  call at_bol
         call nz,left1
-        jr .lp
+        jp .lp
 .right: call at_eol
         call nz,right1
-        jr .lp
+        jp .lp
 .up:    call set_want
         call m_up
         jp .lp

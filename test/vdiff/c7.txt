@@ -1,0 +1,66 @@
+marks|words.txt|jmajjd'a
+markb|words.txt|wmbjjd`b
+bufsw|words.txt|yy:e! file:hello.c{ENTER}|||p:w{ENTER}:b1{ENTER}
+R|words.txt|Rxyz{ESC}jR12345678901234567890{ESC}
+xp|words.txt|xpjddp
+ddP|words.txt|jddkP
+cnt_dot|words.txt|3x..
+cw_end|words.txt|ecwZ{ESC}
+dw_eol|words.txt|$dw
+D_cnt|words.txt|2D
+Ccnt|words.txt|w2CQ{ESC}
+s_cmd|words.txt|3sQ{ESC}
+S_cnt|words.txt|2SZ{ESC}
+ge|words.txt|$gex
+bW|words.txt|$BBx
+eE|words.txt|eEEx
+Gcnt|words.txt|3Gdd
+gg|words.txt|Gggdd
+dG2|words.txt|jdG
+dgg|words.txt|jjdgg
+yj|words.txt|yjGp
+dk|words.txt|jjdk
+c_dollar|words.txt|wc$X{ESC}
+vU|words.txt|veU
+vtilde|words.txt|v$~
+vJ|words.txt|VjjJ
+vgt|words.txt|Vj>
+vrx|words.txt|vllrx
+vo|words.txt|wvlohd
+vc|words.txt|wvecZZ{ESC}
+Vy|words.txt|VjyGp
+Vp|words.txt|yyjVp
+dt|words.txt|dtm
+dT|words.txt|$dTa
+F|words.txt|$Fadb
+cnt_f|words.txt|2fax
+H_L|words.txt|Ldd
+semicol|words.txt|fa;;x
+amp|words.txt|:s/a/X/{ENTER}j&
+gt|words.txt|:2,3>{ENTER}
+lt|hello.c|:5,7<{ENTER}
+normal|words.txt|:%norm Ax{ENTER}
+dline|words.txt|:2,4d{ENTER}
+yput|words.txt|:1y{ENTER}:3put{ENTER}
+join|words.txt|:1,3j{ENTER}
+sub_amp|words.txt|:%s/[aeiou]/<&>/g{ENTER}
+sub_cnt|words.txt|:%s/a//gn{ENTER}
+sub_i|words.txt|:%s/ALPHA/X/i{ENTER}
+g_norm|words.txt|:g/a/normal dw{ENTER}
+emptyl|hello.c|:g/^$/d{ENTER}
+dollar_re|words.txt|:%s/a$/END/{ENTER}
+caret_re|words.txt|:%s/^/> /{ENTER}
+dot_ins|words.txt|ix{ESC}j.j.
+o_dot|words.txt|oNEW{ESC}j.
+A_dot|words.txt|A!{ESC}j.j.
+cnt_i|words.txt|3ia{ESC}
+cnt_o|words.txt|2oab{ESC}
+pcnt|words.txt|yy3p
+Pcnt|words.txt|yw3P
+tabs|hello.c|jjjjjx>>
+ind_cpy|hello.c|5GoZ{ESC}
+pct2|hello.c|6G$%x
+brace|hello.c|7Gdi{
+ctrl_a2|words.txt|A 0x0f{ESC}{C-a}
+ctrl_a3|words.txt|A -5{ESC}10{C-a}
+incw|words.txt|A 9{ESC}{C-a}

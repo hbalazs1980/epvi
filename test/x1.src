@@ -1,0 +1,11 @@
+B
+T :e file:b12.txt{ENTER}
+wait 60
+T :%s/delta/D/g{ENTER}
+wait 40
+S a
+wait 300
+S b
+T {ESC}{ESC}:w! file:o.txt{ENTER}
+wait 150
+S c

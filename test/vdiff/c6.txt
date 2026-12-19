@@ -1,0 +1,4 @@
+cu1|words.txt|A xyz{C-u}Q{ESC}
+cu2|words.txt|wi12{C-u}{C-u}Z{ESC}
+cu3|words.txt|A ab{LEFT}{C-u}Q{ESC}
+cu4|words.txt|jI{C-u}K{ESC}

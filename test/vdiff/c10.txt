@@ -1,0 +1,4 @@
+nF|words.txt|:1,3norm x{ENTER}
+nG|words.txt|:2,5norm x{ENTER}
+nH|words.txt|:2norm x{ENTER}
+nI|words.txt|j:.,.+1norm x{ENTER}

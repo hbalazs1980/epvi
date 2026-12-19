@@ -27,7 +27,8 @@ YK_F        equ (aux2_end+0xFF) & 0xFF00
 DOT_T       equ YK_F        ; keys of the command being recorded (256)
 DOT_B       equ YK_F+0x100  ; keys of the last change (256)
 MAC_T       equ YK_F+0x200  ; macro being recorded (256)
-YANK_B      equ YK_F+0x300  ; registers (also the macros)
+NRM_B       equ YK_F+0x300  ; the keys of :normal (128)
+YANK_B      equ YK_F+0x380  ; registers (also the macros)
 YANK_E      equ 0xFFF0
 UNDO1       equ 0x0C00      ; undo log of a 1 / 2 segment buffer
 UNDO2       equ 0x1800
@@ -78,10 +79,11 @@ aux_img_end:
         DISP 0xC000
 aux2_start:
         INCLUDE "help.asm"
+        INCLUDE "x_extab.asm"
 aux2_end:
         ENT
 com_end     equ 0x8000+aux2_end-0xC000
-        ASSERT YANK_E-YANK_B >= 0x3000
+        ASSERT YANK_E-YANK_B >= 0x2C00
         ASSERT bufv_end-bufv_start <= 0x100
         SAVEBIN "../build/epvi.com",0x00F0,com_end-0x00F0
         ORG prog_end

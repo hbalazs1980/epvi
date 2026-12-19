@@ -1,0 +1,5 @@
+B
+T :e file:b12.txt{ENTER}
+wait 60
+T :g/gamma/d{ENTER}
+prof 200 prof.txt

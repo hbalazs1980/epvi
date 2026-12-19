@@ -380,8 +380,94 @@ del_back:
 ; delete BC characters forward
 del_n:
         call x_deln             ; marks in one step
-        call del_n2
+        call del_blk            ; one block (CF: char by char)
+        call c,del_n2
         jp x_adj_on
+
+; delete BC (> 0) characters at the cursor in one go, as one undo entry.
+; CF = no room in the undo log: nothing done
+del_blk:
+        ld a,b
+        or c
+        ret z
+        ld a,(log_off)
+        or a
+        jr nz,.cnt
+        push bc
+        call log_prep
+        pop bc
+        ld hl,(ue17)
+        ld de,(ulp)
+        or a
+        sbc hl,de
+        ret c
+        sbc hl,bc
+        jr nc,.room
+        call log_overflow       ; too long for what is left: start again
+        ld hl,(ue17)
+        ld de,(ub)
+        or a
+        sbc hl,de
+        sbc hl,bc
+        jr c,.cnt               ; longer than the whole log: not logged
+        ld a,1
+        ld (mark_pending),a
+        push bc
+        call log_prep
+        pop bc
+.room:  call cur_pos
+        ex de,hl                ; DE = position
+        ld hl,(ulp)
+        ld (last_ent),hl
+        ld (hl),U_DEL
+        inc hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        inc hl
+        ex de,hl
+        ld hl,(ge)
+        push bc
+        ldir
+        pop bc
+        ex de,hl
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        inc hl
+        ld (hl),U_DEL
+        inc hl
+        ld (ulp),hl
+        ld (ulmax),hl
+        ld a,1
+        ld (last_ok),a
+.cnt:   ld hl,(ge)              ; the LFs in it
+        push bc
+        ld de,0
+.cl:    ld a,b
+        or c
+        jr z,.cd
+        ld a,LF
+        cpir
+        jr nz,.cd
+        inc de
+        jr .cl
+.cd:    pop bc
+        ld hl,(tot_lf)
+        or a
+        sbc hl,de
+        ld (tot_lf),hl
+        ld hl,(ge)
+        add hl,bc
+        ld (ge),hl
+        ld a,1
+        ld (modified),a
+        or a
+        ret
 del_n2:
         ld a,b
         or c

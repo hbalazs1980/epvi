@@ -69,15 +69,19 @@ rp_next:
         scf
         ret z
         call rp_top
+        call rp_base            ; DE = where the keys are now
         ld l,(ix+0)
         ld h,(ix+1)
-        ld e,(ix+2)
-        ld d,(ix+3)
+        ld c,(ix+2)
+        ld b,(ix+3)
         or a
-        sbc hl,de
+        sbc hl,bc
         jr nc,.end
+        add hl,bc
+        push hl
         add hl,de
         call yk_rd
+        pop hl
         inc hl
         ld (ix+0),l
         ld (ix+1),h
@@ -91,6 +95,12 @@ rp_next:
         ld a,h
         or l
         jr z,.pop
+        ld a,(ix+8)
+        cp 0xFE
+        jr nz,.ag
+        call nm_next            ; :normal: the next line
+        jr c,.pop
+.ag:
         ld a,(ix+4)
         ld (ix+0),a
         ld a,(ix+5)
@@ -100,11 +110,34 @@ rp_next:
         dec (hl)
         jr rp_next
 
+; a register's keys: offsets from its text, which can move in the heap
+; while the macro runs (deletes store registers); its length is the end
+rp_base:
+        ld de,0
+        ld a,(ix+8)
+        cp 0xFE
+        ret nc
+        or a
+        call reg_ptrs
+        ex de,hl
+        ld a,(hl)
+        ld (ix+2),a
+        inc hl
+        ld a,(hl)
+        ld (ix+3),a
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ret
+
 rp_top: ld a,(rp_n)
         dec a
         add a,a
+        ld e,a
         add a,a
         add a,a
+        add a,e
         ld e,a
         ld d,0
         ld ix,rp_stk
@@ -113,14 +146,21 @@ rp_top: ld a,(rp_n)
 
 ; replay BC keys from HL, DE times
 rp_push:
+        ld a,0xFF
+rp_push_r:                      ; A = register (HL = 0) or 0xFF
+        push af
         ld a,(rp_n)
         cp RPD
-        ret nc
-        inc a
+        jr c,.ok
+        pop af
+        ret
+.ok:    inc a
         ld (rp_n),a
         push de
         call rp_top
         pop de
+        pop af
+        ld (ix+8),a
         ld (ix+0),l
         ld (ix+1),h
         ld (ix+4),l
@@ -321,17 +361,14 @@ x_at:   call get_key
         ld a,b
         or c
         jr z,.none
-        ld a,(hl)
-        inc hl
-        ld h,(hl)
-        ld l,a
-        push hl
         push bc
         call count1
         ex de,hl
         pop bc
-        pop hl
-        jp rp_push
+        ld hl,0
+        ld a,(mac_last)
+        add a,2
+        jp rp_push_r
 .none:  ld hl,m_noreg
         jp set_msg
 .ex:    ld hl,last_ex           ; @: repeats the last command line

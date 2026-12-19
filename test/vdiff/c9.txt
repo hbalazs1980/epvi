@@ -1,0 +1,6 @@
+normal|words.txt|:%norm Ax{ENTER}
+norm2|words.txt|:2,4normal dw{ENTER}
+norm3|words.txt|:%norm yyp{ENTER}
+norm4|words.txt|:%norm dd{ENTER}
+norm5|words.txt|:norm 3x{ENTER}
+norm6|words.txt|:%norm I# {ENTER}

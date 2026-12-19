@@ -1,0 +1,54 @@
+dd|b12.txt|dd3ddjdj
+yyp|b12.txt|yyp5Gyyjp
+P|words.txt|yyjPjywP
+dollar|words.txt|d$jD
+cc|words.txt|ccX{ESC}jSY{ESC}
+J|words.txt|JjJ3J
+gJ|words.txt|gJ
+tilde|words.txt|~~~j5~
+r|words.txt|rXj3rY
+dot|words.txt|dw.j.
+dotc|words.txt|cwFOO{ESC}w.j.
+u|words.txt|dwdwdwuu
+redo|words.txt|dwdwuu{C-r}
+fx|words.txt|fadf ;x,x
+tx|words.txt|tgd0jTmx
+pct|hello.c|/(%x
+para|b12.txt|d}|||
+textw|words.txt|wdiwjdaw
+textp|hello.c|/(ci(X{ESC}
+texta|hello.c|/"da"
+textB|hello.c|/{{}jdiB
+vis|words.txt|vjjd
+visV|words.txt|Vjd
+visy|words.txt|wvey$p
+gu|words.txt|gUUjguwg~~
+indent|hello.c|>>j3>>j<<
+ctrla|hello.c|/10{ENTER}5{C-a}j{C-x}
+o|words.txt|oNEW{ESC}OUP{ESC}
+A|words.txt|A END{ESC}jI X{ESC}
+macro|words.txt|qadwjq3@a
+regs|words.txt|"ayyj"byyG"ap"bp
+regA|words.txt|"ayyj"Ayy"ap
+reg0|words.txt|yyjddk"0p
+regbh|words.txt|yyj"_ddp
+subst|b12.txt|:%s/delta/D/g{ENTER}
+substre|b12.txt|:%s/\<e\w*/E/g{ENTER}
+subst2|rx.txt|:%s/a*b/X/g{ENTER}
+gdel|b12.txt|:g/gamma/d{ENTER}
+vdel|b12.txt|:v/alpha/d{ENTER}
+move|b12.txt|:1,3m 10{ENTER}
+copy|b12.txt|:5t 0{ENTER}
+search|b12.txt|/nick{ENTER}nnD
+searchb|b12.txt|G?nick{ENTER}nD
+star|b12.txt|w*D
+blkd|b12.txt|2G6l{C-v}jjjllld
+blkI|b12.txt|3G{C-v}jjIXX {ESC}
+blkA|b12.txt|4G${C-v}jA;{ESC}
+blkc|b12.txt|1G{C-v}jj3lcAB{ESC}
+blkyp|b12.txt|1G{C-v}jjeey$p
+blkr|b12.txt|6G{C-v}jllrZ
+ins_cw|words.txt|A one two{C-w}{ESC}
+ins_cu|words.txt|A one two{C-u}{ESC}
+ins_bs|words.txt|jI{ERASE}{ESC}
+comp|words.txt|Go ga{C-n}{ESC}

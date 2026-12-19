@@ -245,10 +245,14 @@ file_write:
         call wr_char
         jr nz,.err
         jr .lp
-.end:   ld a,LF                 ; the last line's LF
+.end:   call buf_len            ; (an empty text: an empty file)
+        ld a,h
+        or l
+        jr z,.fl
+        ld a,LF                 ; the last line's LF
         call wr_char
         jr nz,.err
-        call wr_flush
+.fl:    call wr_flush
         jr nz,.err
         call file_close
         xor a

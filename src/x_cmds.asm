@@ -538,11 +538,11 @@ x_ins_ctrl:
         cp 0x15
         jr z,i_cu
         cp 0x14
-        jr z,i_ct
+        jp z,i_ct
         cp 4
-        jr z,i_cd
+        jp z,i_cd
         cp 0x12
-        jr z,i_cr
+        jp z,i_cr
         cp 0x0E
         jp z,x_cnext
         cp 0x10
@@ -571,10 +571,38 @@ i_cw:   call at_bol             ; Ctrl-W: the word before the cursor
         ret nz
         call del_back
         jr .wl
-i_cu:   call at_bol             ; Ctrl-U: to the start of the line
+i_cu:   call at_bol             ; Ctrl-U: the new text of this line,
+        jp z,del_back           ; else to the start of the line
+        call cur_pos
+        ld de,(ins_st)
+        or a
+        sbc hl,de
+        jr z,.all
+        jr c,.all
+        ld b,h
+        ld c,l
+.n:     call at_bol             ; (not over the line start)
+        ret z
+        push bc
+        call del_back
+        pop bc
+        dec bc
+        ld a,b
+        or c
+        jr nz,.n
+        ret
+.all:   call at_bol
         ret z
         call del_back
-        jr i_cu
+        jr .all
+x_ins_mark:
+        push hl
+        push de
+        call cur_pos
+        ld (ins_st),hl
+        pop de
+        pop hl
+        ret
 i_ct:   call cur_pos            ; Ctrl-T / Ctrl-D: indent / unindent
         push hl
         call line_start
@@ -619,8 +647,88 @@ i_cr:   call get_key            ; Ctrl-R x: the register
 ; insert mode left: remember the place (gi, '^)
 x_ins_esc:
         push af
+        call ins_rep
         call cur_pos
         ld a,MK_INS
         call mark_set
         pop af
         ret
+
+; 3ia<ESC>, 2o...: the typed text again count-1 times
+ins_rep:
+        ld a,(cmd_key)
+        ld hl,rep_keys
+        call in_list
+        ret nz
+        ld hl,(count)
+        dec hl
+        ld a,h
+        or a
+        ret nz
+        or l
+        ret z
+        ld b,l
+        push bc
+        call cur_pos
+        ld de,(ins_st)
+        or a
+        sbc hl,de
+        pop bc
+        ret c
+        ld a,h
+        or a
+        ret nz
+        ld a,l
+        cp 80
+        ret nc
+        or a
+        ret z
+        ld c,a                  ; C = length, B = times
+        ex de,hl
+        ld de,g_cbuf
+        push bc
+.cp:    push hl
+        push de
+        push bc
+        call char_at
+        pop bc
+        pop de
+        pop hl
+        ld (de),a
+        inc hl
+        inc de
+        dec c
+        jr nz,.cp
+        pop bc
+.rp:    push bc
+        ld a,(cmd_key)
+        or 0x20
+        cp 'o'
+        jr nz,.t
+        ld a,LF
+        call ins_char
+        call auto_ind
+.t:     ld hl,g_cbuf
+        ld b,c
+.in:    ld a,(hl)
+        push hl
+        push bc
+        call ins_char
+        pop bc
+        pop hl
+        inc hl
+        djnz .in
+        pop bc
+        djnz .rp
+        ret
+rep_keys:   db 'iaIAoO',0
+
+; u with nothing (more) to undo
+x_unone:
+        ld hl,m_oldest
+        ld a,(undo_lost)
+        or a
+        jp z,set_msg
+        ld hl,m_ulost
+        jp set_msg
+m_ulost:    db 'Older changes lost: undo log full',0

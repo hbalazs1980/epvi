@@ -448,7 +448,7 @@ do_search2:
         ld (s_cnt),hl
 .next:  call s_step
         jr c,.fail
-        call match_at
+        call x_smatch           ; (skips to the next possible start)
         jr nz,.next
         ld hl,(s_cnt)
         dec hl

@@ -240,6 +240,7 @@ lg_step:
         call hl_prep
         ld a,1
         ld (hl_max),a
+        ld (hl_emp),a
 .cont:  ld b,16                 ; lines between looks at the keyboard
 .ln:    push bc
         xor a

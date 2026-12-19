@@ -259,11 +259,19 @@ bk_ins: xor a
         jr bk_ia
 ; A: append after the block on every line (short lines are padded)
 bk_A:   pop hl
+        ld hl,(want_col)        ; after $: at every line's end
+        inc hl
+        ld a,h
+        or l
+        push af
         call bk_init
         ld hl,(bk_c1)
         inc hl
         ld (bk_c0),hl
+        pop af
         ld a,1
+        jr nz,bk_ia
+        inc a
 bk_ia:  ld (bk_pad),a
         ld hl,(bk_l0)
         call goto_line
@@ -333,7 +341,13 @@ bk_ia:  ld (bk_pad),a
 
 ; on the current line to column bk_c0; bk_pad: pad a short line with
 ; blanks, else CF = the line is too short
-bk_col: ld hl,(bk_c0)
+bk_col: ld a,(bk_pad)
+        cp 2
+        jr nz,.c
+        call line_end
+        or a
+        ret
+.c:     ld hl,(bk_c0)
         call goto_vcol
         call at_eol
         ret nz

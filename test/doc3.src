@@ -1,0 +1,29 @@
+B
+T :e file:b12.txt{ENTER}
+wait 40
+T :e file:hello.c{ENTER}
+wait 40
+T \g
+wait 20
+T delta
+wait 150
+T {DOWN}{DOWN}
+wait 60
+S livegrep
+T {ESC}
+wait 40
+T :b1{ENTER}
+wait 40
+T 2G6l{C-v}jjjlll
+wait 80
+S block
+T {ESC}/enterprise{ENTER}
+wait 80
+S hlsearch
+T :e file:long.txt{ENTER}
+wait 40
+T :set wrap nu{ENTER}
+wait 60
+T j$
+wait 60
+S wrap

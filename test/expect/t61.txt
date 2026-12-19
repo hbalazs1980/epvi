@@ -2,7 +2,7 @@ AB 001: beta enterprise beta z80 z80
 AB 002: dave delta beta z80 alpha dave dave alpha z80 enterprise
 LinAB 003: beta nick alpha alpha alpha exos
 LinLine 004: dave delta dave;
-LinLine 005: exos delta z80 ;
+LinLine 005: exos delta z80;
 ZZZe 006: exos delta nick delta delta z80 enterprise alpha dave exos
 ZZZe 007: gamma enterprise beta nick
 e 008: dave exos delta enterprise enterprise z80 exos dave alpha z80 delta

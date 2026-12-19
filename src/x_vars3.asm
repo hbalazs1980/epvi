@@ -126,3 +126,10 @@ tc_ws:      db 0
 tc_pl:      db 0
 tc_i:       db 0
 tc_wrap:    db 0
+sk_lim:     dw 0
+sk_p:       dw 0
+sk_n:       dw 0
+sk_a:       dw 0
+ins_st:     dw 0
+nm_line:    dw 0
+hl_emp:     db 0

@@ -87,10 +87,12 @@ x_ex_cmd:
 .nb:    ld (ex_raw),hl
         call skip_bl
         ld (ex_arg),hl
-        ld hl,ex_tab
+        ld a,(seg_yk)           ; the table is in the help segment:
+        out (0xB2),a            ; read it in page 2
+        ld hl,ex_tab-0x4000
 .lk:    ld a,(hl)
         or a
-        jp z,ex_unknown
+        jr z,.unk
         ld de,ex_word
         push hl
 .cmp:   ld a,(de)
@@ -114,100 +116,15 @@ x_ex_cmd:
         inc hl
         ld d,(hl)
         pop hl
+        call hdr_done           ; the text back in page 2
         ex de,hl
         jp (hl)
+.unk:   call hdr_done
+        jp ex_unknown
 .ind:   ld (op_key),a
         call ex_dflt
         jp ex_lines_op
 
-ex_tab:
-        db 'w',0 : dw ex_w
-        db 'write',0 : dw ex_w
-        db 'wa',0 : dw x_wa
-        db 'wall',0 : dw x_wa
-        db 'up',0 : dw ex_up
-        db 'update',0 : dw ex_up
-        db 'sav',0 : dw ex_sav
-        db 'saveas',0 : dw ex_sav
-        db 'q',0 : dw x_quit
-        db 'quit',0 : dw x_quit
-        db 'qa',0 : dw x_qa
-        db 'qall',0 : dw x_qa
-        db 'wq',0 : dw x_wq
-        db 'wqa',0 : dw x_wqa
-        db 'wqall',0 : dw x_wqa
-        db 'xa',0 : dw x_wqa
-        db 'xall',0 : dw x_wqa
-        db 'x',0 : dw x_x
-        db 'xit',0 : dw x_x
-        db 'exit',0 : dw x_x
-        db 'e',0 : dw x_edit
-        db 'edit',0 : dw x_edit
-        db 'r',0 : dw ex_r
-        db 'read',0 : dw ex_r
-        db 'set',0 : dw ex_set
-        db 'se',0 : dw ex_set
-        db 'h',0 : dw ex_help
-        db 'help',0 : dw ex_help
-        db 'f',0 : dw ex_file
-        db 'file',0 : dw ex_file
-        db 'new',0 : dw x_wnew
-        db 'sp',0 : dw x_split
-        db 'split',0 : dw x_split
-        db 'clo',0 : dw x_close
-        db 'close',0 : dw x_close
-        db 'on',0 : dw x_only
-        db 'only',0 : dw x_only
-        db 'enew',0 : dw x_enew
-        db 'ls',0 : dw x_ls
-        db 'buffers',0 : dw x_ls
-        db 'files',0 : dw x_ls
-        db 'b',0 : dw x_b
-        db 'buffer',0 : dw x_b
-        db 'bn',0 : dw x_bn
-        db 'bnext',0 : dw x_bn
-        db 'bp',0 : dw x_bp
-        db 'bN',0 : dw x_bp
-        db 'bprevious',0 : dw x_bp
-        db 'bd',0 : dw x_bd
-        db 'bdelete',0 : dw x_bd
-        db 'bw',0 : dw x_bd
-        db 'bwipeout',0 : dw x_bd
-        db 'gr',0 : dw ex_grep
-        db 'grep',0 : dw ex_grep
-        db 'noh',0 : dw ex_noh
-        db 'nohlsearch',0 : dw ex_noh
-        db 's',0 : dw ex_s
-        db 'substitute',0 : dw ex_s
-        db 'd',0 : dw ex_d
-        db 'delete',0 : dw ex_d
-        db 'y',0 : dw ex_y
-        db 'yank',0 : dw ex_y
-        db 'j',0 : dw ex_j
-        db 'join',0 : dw ex_j
-        db 'm',0 : dw ex_m
-        db 'move',0 : dw ex_m
-        db 't',0 : dw ex_t
-        db 'co',0 : dw ex_t
-        db 'copy',0 : dw ex_t
-        db 'g',0 : dw ex_g
-        db 'global',0 : dw ex_g
-        db 'v',0 : dw ex_v
-        db 'vglobal',0 : dw ex_v
-        db 'k',0 : dw ex_k
-        db 'ma',0 : dw ex_k
-        db 'mark',0 : dw ex_k
-        db 'pu',0 : dw ex_pu
-        db 'put',0 : dw ex_pu
-        db 'reg',0 : dw x_regs
-        db 'registe',0 : dw x_regs
-        db 'di',0 : dw x_regs
-        db 'display',0 : dw x_regs
-        db 'u',0 : dw c_u
-        db 'undo',0 : dw c_u
-        db 'red',0 : dw c_redo
-        db 'redo',0 : dw c_redo
-        db 0
 
 ex_unknown:
         ld hl,m_notcmd
@@ -773,13 +690,15 @@ ex_g2:  ld (g_inv),a
 ; HL = line: Z = the search pattern is in it
 line_has:
         call goto_line
-.lp:    call match_cursor
-        ret z
-        call at_eol
-        jr z,.no
-        call right1
-        jr .lp
-.no:    or 1
+        ld a,1
+        ld (hl_max),a
+        ld (hl_emp),a
+        xor a
+        ld (hl_n),a
+        ld hl,(ge)              ; the line starts after the gap
+        call hl_scan
+        ld a,(hl_n)
+        dec a                   ; Z = a match
         ret
 
 ; ---------------------------------------------------------------------
@@ -819,6 +738,7 @@ ex_s:   call ex_dflt
         xor a
         ld (sub_g),a
         ld (sub_ic),a
+        ld (sub_cn),a
 .fl:    ld a,(hl)
         inc hl
         cp 'g'
@@ -827,7 +747,12 @@ ex_s:   call ex_dflt
         jr z,.i
         cp 'I'
         jr z,.ci
+        cp 'n'
+        jr z,.n
         jr subst_again
+.n:     ld a,1                  ; n: only count the matches
+        ld (sub_cn),a
+        jr .fl
 .g:     ld a,1
         ld (sub_g),a
         jr .fl
@@ -859,6 +784,7 @@ subst_again:
         ld (s_ic),a
 .f:     xor a
         ld (s_word),a
+        call hl_prep2
         call cur_pos
         ld (mark_pos),hl
         ld hl,0
@@ -870,12 +796,54 @@ subst_again:
         call goto_line
 .line:  call pk
         call line_start
-.scan:  call match_cursor        ; (also at the line end: $)
+.scan:  ld a,(hl_any)           ; a known first character: skip to it
+        or a
+        jr nz,.slow
+        ld bc,(hl_cb)
+        ld hl,(tend)
+        ld de,(ge)
+        or a
+        sbc hl,de
+        ex de,hl
+.fs:    ld a,d
+        or e
+        jp z,.nextl
+        ld a,(hl)
+        cp LF
+        jr z,.fe
+        cp c
+        jr z,.fe
+        cp b
+        jr z,.fe
+        inc hl
+        dec de
+        jr .fs
+.fe:    ld de,(ge)
+        or a
+        sbc hl,de
+        jr z,.at
+        ld de,(gs)              ; logical target = gs-TB+offset
+        add hl,de
+        ld de,TB
+        or a
+        sbc hl,de
+        call goto_pos
+.at:    call at_eol
+        jp z,.nextl
+.slow:  call match_cursor        ; (also at the line end: $)
         jr z,.rep
         call at_eol
         jp z,.nextl
         jp .adv
-.rep:
+.rep:   ld a,(sub_cn)
+        or a
+        jr z,.rp2
+        ld bc,(m_len)           ; n: over the match
+        ld a,b
+        or c
+        call nz,move_right_n
+        jp .idone
+.rp2:
         ; replace: remember the matched text (for &), delete it
         ld bc,(m_len)
         push bc
@@ -974,7 +942,11 @@ subst_again:
         ld hl,(sub_n)
         call fmt_dec
         ld hl,m_subst
-        call copy_z
+        ld a,(sub_cn)
+        or a
+        jr z,.ms
+        ld hl,m_match
+.ms:    call copy_z
         xor a
         ld (de),a
         ret
@@ -1017,6 +989,8 @@ copy_part:
 srch_flags:
         xor a
         ld (hl_off),a           ; a new search shows its matches again
+        call srch_fl2
+        jp hl_prep2             ; (first characters for the fast skip)
 srch_fl2:
         ld a,(set_ic)
         ld (s_ic),a
@@ -1329,4 +1303,54 @@ ex_help:
         call hdr_done
         cp 0xFF                 ; the end of the last page
         jr nz,.page
+        ret
+
+; :[range]norm[al] keys : the keys on every line (the cursor at its start)
+ex_norm:
+        call ex_dflt
+        ld hl,(ex_arg)
+        ld de,NRM_B
+        ld bc,0
+.cp:    ld a,(hl)
+        or a
+        jr z,.ce
+        ex de,hl
+        call yk_wr
+        ex de,hl
+        inc hl
+        inc de
+        inc c
+        ld a,c
+        cp 126
+        jr c,.cp
+.ce:    ld a,c
+        or a
+        ret z
+        ex de,hl
+        ld a,K_ESC              ; an unfinished command ends
+        call yk_wr
+        inc c
+        ld hl,(ex_l1)
+        ld (nm_line),hl
+        push bc
+        call goto_line
+        pop bc
+        ld hl,(ex_l2)
+        ld de,(ex_l1)
+        or a
+        sbc hl,de
+        inc hl
+        ex de,hl                ; DE = lines
+        ld hl,NRM_B
+        ld a,0xFE
+        jp rp_push_r
+; the next line (by number, like vim; goto_line stops at the last)
+nm_next:
+        push ix
+        ld hl,(nm_line)
+        inc hl
+        ld (nm_line),hl
+        call goto_line
+        pop ix
+        or a
         ret

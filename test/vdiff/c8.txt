@@ -1,0 +1,5 @@
+cnt_i|words.txt|3ia{ESC}
+cnt_o|words.txt|2oab{ESC}
+cnt_O|words.txt|j3Oxy{ESC}
+cnt_A|words.txt|2A-{ESC}j.
+cnt_a|words.txt|5a.{ESC}

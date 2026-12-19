@@ -19,6 +19,7 @@ x_hl_line:
         ld a,HL_MAX
         ld (hl_max),a
         xor a
+        ld (hl_emp),a
         ld (hl_n),a
         ld (hl_k),a
         ld hl,hl_r
@@ -55,6 +56,7 @@ x_hl_line:
 ; start with (hl_cb, hl_any) and whether it is plain text (hl_lit)
 hl_prep:
         call srch_fl2
+hl_prep2:                       ; (s_ic already set)
         call buf_len
         ld (s_len),hl
         ; C, B = the possible first characters (hl_any: any character)
@@ -82,20 +84,42 @@ hl_prep:
         ld (hl_lit),a
 .nl:
         ld hl,search_pat
-        ld c,(hl)
+        ld a,(pat_len)
+        ld b,a
+        ld a,(s_word)
+        or a
+        jr nz,.nw
+        ld a,b                  ; \< at the start: the character after it
+        cp 3
+        jr c,.nw
+        ld a,(hl)
+        cp 0x5C
+        jr nz,.nw
+        inc hl
+        ld a,(hl)
+        dec hl
+        cp '<'
+        jr nz,.nw
+        inc hl
+        inc hl
+        dec b
+        dec b
+.nw:    ld c,(hl)
         ld a,(s_word)
         or a
         jr nz,.lit
         ld a,c
         push hl
+        push bc
         ld hl,hl_meta
         ld b,hl_meta_n
 .mt:    cp (hl)
         jr z,.any0
         inc hl
         djnz .mt
+        pop bc
         pop hl
-        ld a,(pat_len)
+        ld a,b
         cp 2
         jr c,.lit
         inc hl
@@ -113,7 +137,8 @@ hl_prep:
         cp '{'
         jr nz,.lit
         jr .any
-.any0:  pop hl
+.any0:  pop bc
+        pop hl
 .any:   ld a,1
         ld (hl_any),a
 .lit:   ld b,c
@@ -162,7 +187,11 @@ hl_scan:
         jr z,.bnd
         ld a,(hl)
         cp LF
+        jr nz,.cand
+        ld a,(hl_emp)           ; (:g/^$/ - also at the line end)
+        or a
         ret z
+        ld ixl,1
         jr .cand
 .adv:   inc hl
         dec de
@@ -209,7 +238,11 @@ hl_scan:
 .hit:   ld hl,(m_len)
         ld a,h
         or l
+        jr nz,.rec
+        ld a,(hl_emp)
+        or a
         jr z,.no                ; an empty match shows nothing
+.rec:
         ld a,(hl_max)
         ld e,a
         ld a,(hl_n)
@@ -421,4 +454,79 @@ x_hlcell:
 .out:   pop bc
         pop de
         pop hl
+        ret
+
+; / ? n N: Z = a match at s_p.  Forward, when there is none, s_p moves on
+; to just before the next possible start (not past the end or s_start)
+x_smatch:
+        ld a,(hl_any)
+        or a
+        jp nz,match_at
+        ld bc,(hl_cb)
+        ld hl,(s_p)
+        call char_at
+        jr c,.no
+        cp c
+        jp z,match_at
+        cp b
+        jp z,match_at
+.no:    ld a,(s_dir)
+        or a
+        jr nz,.nz
+        ld hl,(s_len)
+        ld a,(s_wrap)
+        or a
+        jr z,.l
+        ld hl,(s_start)
+.l:     ld (sk_lim),hl
+        ld hl,(s_p)
+        inc hl
+.r:     ld (sk_p),hl
+        ex de,hl
+        ld hl,(sk_lim)
+        or a
+        sbc hl,de               ; characters to the limit
+        jr z,.e
+        jr c,.e
+        ld (sk_n),hl
+        ld hl,(sk_p)
+        call hl_phys
+        ld (sk_a),hl
+        ex de,hl
+        ld hl,(gs)
+        or a
+        sbc hl,de
+        jr nc,.bg               ; before the gap: up to it
+        ld hl,(tend)
+        or a
+        sbc hl,de
+.bg:    ld de,(sk_n)
+        call sort_hd            ; HL = this run
+        ld (sk_n),hl
+        ld de,(sk_a)
+.lp:    ld a,(de)
+        cp c
+        jr z,.f
+        cp b
+        jr z,.f
+        inc de
+        dec hl
+        ld a,h
+        or l
+        jr nz,.lp
+        ld hl,(sk_p)            ; none in this run
+        ld de,(sk_n)
+        add hl,de
+        jr .r
+.f:     ex de,hl
+        ld de,(sk_a)
+        or a
+        sbc hl,de
+        ld de,(sk_p)
+        add hl,de
+        ld (sk_p),hl
+.e:     ld hl,(sk_p)
+        dec hl
+        ld (s_p),hl
+.nz:    or 1
         ret

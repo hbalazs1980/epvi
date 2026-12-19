@@ -1,4 +1,4 @@
-# EPVI 1.3 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.4 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -20,6 +20,26 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás és tesztek
 
 ---
+
+### Újdonságok az 1.4-ben
+
+Ez a kiadás főleg hibajavítás: az EPVI-t ugyanazokkal a billentyűkkel
+lefuttattam, mint a valódi vim 9.1-et, és összevetettem a mentett fájlokat
+(kb. 130 eset).
+
+* Új: `:norm[al] billentyűk`: normál módú parancsok a tartomány minden során,
+  például `:%norm A;`.
+* Új: számláló a beszúrásnál: `3ia` ESC → `aaa`, `2o` szöveg ESC két sort ír.
+* Új: `:s///n` csak megszámolja a találatokat.
+* Javítva: a `3@a` csak egyszer futott le, ha a makró törölt (`x`, `dw`).
+* Javítva: beszúrás közben a `Ctrl-U` a vimhez hasonlóan először csak a most
+  beírt szöveget törli.
+* Javítva: blokkos `A` a `$` után minden sor végéhez fűz, kipótlás nélkül.
+* Javítva: üres puffer mentésekor üres fájl lesz (nem egy üres sor).
+* Gyorsabb: a `:s` és a `:g` nagy fájlon 4–8-szor, a `*`, a keresés, a `dG`,
+  a `d}` és a nagy törlések 3–5-ször gyorsabbak.
+* Ha egy törlés nagyobb a visszavonási naplónál, az `u` ezt jelzi:
+  `Older changes lost: undo log full`.
 
 ### Újdonságok az 1.3-ban
 
@@ -85,7 +105,7 @@ részt). A státuszsor részei:
 
 * **Bal oldalt** az üzenetek. Ha nincs üzenet, a mód látszik (`-- INSERT --`,
   `-- VISUAL --`, `-- VISUAL BLOCK --`, `recording @a`). Normál módban itt
-  van a **build azonosító** is, például `EPVI 1.3  build 25  git 1a2b3c4`: a verzió, a build száma (a git
+  van a **build azonosító** is, például `EPVI 1.4  build 30  git 1a2b3c4`: a verzió, a build száma (a git
   commitok száma) és a commit rövid azonosítója. Ha a forrás a commit óta
   változott, `+` jel áll a végén. Induláskor ugyanez látszik, a `:help`
   emlékeztetővel.
@@ -163,6 +183,9 @@ vagy `10G`.
 | `gi` | beszúrás ott, ahol legutóbb kiléptél a beszúró módból |
 | `R` | felülíró mód |
 
+Számlálóval a beírt szöveg többször kerül be: `3ia` ESC → `aaa`, `5A-` ESC,
+`2o` szöveg ESC (két új sor).
+
 Beszúró módban ezek működnek:
 
 | Billentyű | Hatás |
@@ -171,7 +194,7 @@ Beszúró módban ezek működnek:
 | nyilak | mozgás |
 | TAB, ENTER | tabulátor, új sor (`:set ai` esetén behúzással) |
 | `Ctrl-W` | a kurzor előtti szó törlése |
-| `Ctrl-U` | törlés a sor elejéig |
+| `Ctrl-U` | a sorban most beírt szöveg törlése; ha nincs ilyen, törlés a sor elejéig (a sor elején összefűz) |
 | `Ctrl-T` / `Ctrl-D` | a sor behúzása / a behúzás csökkentése |
 | `Ctrl-R "` / `Ctrl-R a` | a névtelen / az `a` regiszter tartalmának beszúrása |
 | `Ctrl-N` / `Ctrl-P` | szókiegészítés: a kurzor előtti szókezdet folytatása a szövegben előre / hátra talált szavakkal. Újabb `Ctrl-N` / `Ctrl-P`: a következő jelölt, a végén visszaáll az eredeti. |
@@ -256,7 +279,7 @@ tabulátor szélességét is figyelembe veszi). A téglalap kék alapon látszik
 | `y` | a blokk másolása |
 | `c` `s` | a blokk cseréje: törlés, majd beszúrás az első sorba; ESC után a beírt szöveg minden sorba bekerül |
 | `I` | beszúrás a blokk elé minden sorban (a rövidebb sorok kimaradnak) |
-| `A` | hozzáfűzés a blokk mögé minden sorban (a rövid sorokat szóközzel kipótolja) |
+| `A` | hozzáfűzés a blokk mögé minden sorban (a rövid sorokat szóközzel kipótolja). Ha a kijelölés `$`-ral ért a sor végére, minden sor saját végéhez fűz. |
 | `r` + karakter | a blokk minden karakterének felülírása |
 | más (`>` `<` `J` `:` `~` ...) | az egész sorokra hat, mint a `V` |
 
@@ -394,12 +417,13 @@ A jelek szerkesztés közben a szöveggel együtt mozognak.
 | `:t $` / `:co 3` | a sorok másolása a megadott sor alá |
 | `:pu` | a regiszter beillesztése a sor alá |
 | `:k a` / `:mark a` | jel letétele a sorra |
-| `:s/régi/új/[g][i][I]` | csere a soron vagy a tartományon. `g` = mind, `i` / `I` = a kis- és nagybetű nem számít / számít. Az új szövegben `&` a megtalált szöveg, a `\/` perjel. |
+| `:s/régi/új/[g][i][I][n]` | csere a soron vagy a tartományon. `g` = mind, `i` / `I` = a kis- és nagybetű nem számít / számít, `n` = nem cserél, csak megszámolja a találatokat. Az új szövegben `&` a megtalált szöveg, a `\/` perjel. |
 | `:%s/a/b/g` | csere az egész fájlban |
 | `:&` / `:&&` | az utolsó csere ismétlése (`&&`: ugyanazokkal a jelzőkkel) |
 | `&` / `g&` | normál módban: az utolsó csere a mostani soron / az egész fájlon |
 | `:g/minta/parancs` | a parancs végrehajtása minden sorban, amelyben a minta szerepel, például `:g/TODO/d`, `:g/x/s/a/b/` |
 | `:g!/minta/parancs`, `:v/minta/parancs` | ugyanez azokban a sorokban, amelyekben nem szerepel |
+| `:norm billentyűk` `:normal` | a billentyűk végrehajtása normál módban a tartomány minden során (alapból a mostani sor), a kurzor a sor elején kezd. Például `:%norm A;`, `:5,9norm I// `, `:%norm 0x`. A végén egy ESC lezárja a félbemaradt beszúrást. A `:g`-vel együtt nem működik. |
 | `:u` / `:red` | visszavonás / újra |
 
 **Fájlok:**
@@ -437,7 +461,7 @@ Hosszabb nevek is működnek: `:write`, `:quit`, `:edit`, `:read`, `:delete`,
 `:yank`, `:join`, `:move`, `:copy`, `:global`, `:vglobal`, `:substitute`,
 `:put`, `:undo`, `:redo`, `:update`, `:saveas`, `:buffer`, `:buffers`,
 `:files`, `:bnext`, `:bdelete`, `:split`, `:close`, `:only`, `:wall`,
-`:qall`, `:exit`, `:noh`, `:nohlsearch`, `:registers`, `:display`.
+`:qall`, `:exit`, `:noh`, `:nohlsearch`, `:registers`, `:display`, `:normal`.
 
 ### Pufferek
 
@@ -497,12 +521,14 @@ Egyszerre több is megadható: `:set nu ic scs`.
 ## 5. Tudnivalók és korlátok
 
 * A CR LF sorvégű (DOS) fájlok sorvége megmarad, mentéskor visszakerül. A
-  fájl végére mentéskor mindig kerül sorvég.
+  fájl végére mentéskor mindig kerül sorvég (az üres pufferből üres fájl lesz).
 * Egy puffer legfeljebb kb. 25 KB szöveget tárol (egyszegmenses puffer kb.
   12 KB-ot). Ha egy fájl nem fér el, a betöltés a vége előtt megáll (`E: Text
   buffer full`): ilyenkor ne mentsd el ugyanazon a néven.
 * A visszavonási napló pufferenként 6 KB (egyszegmenses puffernél 3 KB),
   ezért nagyon nagy változtatásoknál csak a legutóbbi lépések vonhatók vissza.
+  Egy ennél nagyobb törlés (például `dG` egy 12 KB-os fájlon) nem vonható
+  vissza; ilyenkor az `u` ezt írja: `Older changes lost: undo log full`.
 * A regiszterek együtt 12 KB-ot tárolnak. Ennél nagyobb másolásnál
   üzenetet kapsz.
 * Egy makró legfeljebb 254 billentyű, és a `.` is legfeljebb 254 billentyűs
@@ -514,8 +540,8 @@ Egyszerre több is megadható: `:set nu ic scs`.
   `:noh` vagy `:set nohls`.
 * A live grep legfeljebb 36 találatot listáz (soronként egyet, a sor első
   250 karakterében). Pontosabb minta kevesebb találatot ad.
-* Blokkos módban a `$` (minden sor végéig) nem működik, a blokk oszlopai a
-  két sarokból jönnek.
+* Blokkos módban a `$` csak az `A`-nál számít (minden sor végéhez fűz). A
+  kiemelés és a többi blokkművelet oszlopai a két sarokból jönnek.
 * Legfeljebb 2 ablak lehet, csak vízszintes osztással (`:vsplit` nincs).
 * Az Enterprise karakterkészletében a `#` helyén `£` áll: a képernyőn ez
   látszik, de a billentyű ugyanúgy működik (`:b#`, `:e #`, `#` keresés). A
@@ -523,7 +549,11 @@ Egyszerre több is megadható: `:set nu ic scs`.
 * Még nincs benne: 25 KB-nál nagyobb fájlok, függőleges osztás, TAB-
   kiegészítés a lemez könyvtárából.
 * A gyors gépelés hosszabb műveletek közben sem vész el, mert a programnak
-  saját billentyűpuffere van.
+  saját billentyűpuffere van, de ez legfeljebb 16 billentyűt tárol.
+* A `"1` regiszter a vimben külön `"1`–`"9` és `"-` regiszter: itt mindig az
+  utolsó törlés van benne (a kis törléseké is).
+* A `Ctrl-A` / `Ctrl-X` csak tízes számrendszerben számol (a `0x1f` alakot
+  nem ismeri fel hexának).
 
 ## 6. Forrás, fordítás és tesztek
 
@@ -548,3 +578,8 @@ a háttérbe kerülő puffer állapota mentődik.
 A `test/` mappában vannak az emulátoros tesztek (`t*.src`, az elvárt
 kimenetek a `test/expect` mappában). A futtatásukhoz a `tools/run.sh` és a
 `tools/check.sh` kell.
+
+Összevetés a valódi vimmel: `python3 tools/vdiff.py test/vdiff/c2.txt [nevek]`
+ugyanazokat a billentyűket lefuttatja az EPVI-ben (emulátorban) és a vimben,
+majd összeveti a mentett fájlokat. Egy sor: `név|fájl|billentyűk`, a `|||`
+várakozást tesz a billentyűk közé (hosszú műveletek után).

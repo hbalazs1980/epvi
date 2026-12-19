@@ -1,0 +1,5 @@
+s_a|s1.txt|:%s/A/a/{ENTER}
+s_b|s1.txt|:%s/A/a/g{ENTER}
+s_c|s1.txt|:2s/a/X/g{ENTER}
+s_d|s1.txt|:g/alpha/s/a/A/g{ENTER}
+s_e|s1.txt|:%s/a/A/{ENTER}

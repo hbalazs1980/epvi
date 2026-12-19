@@ -4,7 +4,9 @@
 ;  More TABs give the next candidate.
 ; =====================================================================
 
-x_tabc: ld a,(cmd_prompt)
+x_tabc: call tabc2
+        jp hdr_done             ; (the command table was in page 2)
+tabc2:  ld a,(cmd_prompt)
         cp ':'
         ret nz
         ld a,(cmd_len)
@@ -96,8 +98,12 @@ x_tabc: ld a,(cmd_prompt)
 tc_get: ld c,a
         ld a,(tc_ws)
         or a
-        ld hl,ex_tab
-        jr z,tc_tab             ; the first word: commands
+        jr nz,.nc
+        ld a,(seg_yk)           ; the first word: commands (help segment)
+        out (0xB2),a
+        ld hl,ex_tab-0x4000
+        jr tc_tab
+.nc:
         ld a,(cmd_buf)
         cp 's'
         jr nz,tc_buf

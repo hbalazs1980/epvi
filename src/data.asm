@@ -30,6 +30,7 @@ m_noname_e: db 'E32: No file name',0
 m_err:      db 'E: ',0
 m_badopt:   db 'E518: Unknown option (nu / nonu)',0
 m_subst:    db ' substitutions',0
+m_match:    db ' matches',0
 m_notfound: db 'E486: Pattern not found: ',0
 m_nopat:    db 'E35: No previous regular expression',0
 m_wrapb:    db 'search hit BOTTOM, continuing at TOP',0
@@ -38,3 +39,12 @@ m_noword:   db 'E348: No string under cursor',0
 
 ; the help page is copied to the aux segment at start; the variables
 ; overlay it afterwards
+
+; messages of the aux code (moved here for room)
+m_badrange: db 'E16: Invalid range',0
+m_nomark:   db 'E20: Mark not set',0
+m_nobuf:    db 'E: Too many buffers',0
+m_noalt:    db 'E23: No alternate file',0
+m_nobufn:   db 'E86: Buffer does not exist',0
+m_e141:     db 'E141: No file name for a buffer',0
+m_presskey: db 'Press a key to continue',0

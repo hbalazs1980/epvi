@@ -1,0 +1,4 @@
+n1|words.txt|qaxq@a@a@a
+n2|words.txt|qalq3@ax
+n3|words.txt|qaxq|||3@a
+n4|words.txt|qaxq|||@a|||@a

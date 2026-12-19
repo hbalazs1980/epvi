@@ -1,6 +1,6 @@
 ; aux variables (part of the image)
 rp_n:       db 0
-rp_stk:     ds RPD*8
+rp_stk:     ds RPD*10
 dot_on:     db 0
 dot_len:    db 0
 dot_blen:   db 0
@@ -63,3 +63,4 @@ g_tot:      dw 0
 g_last:     dw 0
 sub_plen:   db 0
 sub_ic:     db 0
+sub_cn:     db 0
