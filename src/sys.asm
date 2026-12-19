@@ -27,7 +27,6 @@ start:
         call x_buf_first        ; the first buffer
         jp c,no_memory
         call font_capture
-        call map_aux
         call park_cursor
         call init_rowtab
         call force_redraw
@@ -229,6 +228,7 @@ font_capture:
         or a
         jr nz,.row
         call sys_out
+        call map_scr
         ; read the cells back
         ld c,32
 .cell:  ld a,c
@@ -301,7 +301,7 @@ font_capture:
         inc de
         inc h
         djnz .tl
-        ret
+        jp scr_done
 tilde_gl:   db 0,0,0,0x32,0x4C,0,0,0,0
 
 ; the (invisible) EXOS cursor goes to the bottom right corner
@@ -318,20 +318,35 @@ park_cursor:
         jp sys_out
 
 ; HL = Nick address -> page 3 mapped, HL = CPU address
-vmap:
+vmap:                           ; (the video goes to page 2)
         push af
         ld a,h
         rlca
         rlca
         and 3
         or 0xFC
-        ld (cur_p3),a
-        out (0xB3),a
+        out (0xB2),a
         ld a,h
-        or 0xC0
+        and 0x3F
+        or 0x80
         ld h,a
         pop af
         ret
+; the screen data segment (font, shadow) in page 3
+map_scr:
+        push af
+        ld a,(seg_yk)
+        ld (cur_p3),a
+        out (0xB3),a
+        pop af
+        ret
+; page 2 back to the text, page 3 to the aux code
+scr_done:
+        push af
+        ld a,(seg_t+1)
+        out (0xB2),a
+        pop af
+        jp map_aux
 
 ; ---------------------------------------------------------------------
 ; get_key: redraw while nothing is waiting, then read one key -> A.

@@ -285,8 +285,9 @@ blit_row:
 .rs:    ld (hl),0
         inc hl
         djnz .rs
-        jp map_aux              ; page 3 is the aux segment outside drawing
+        jp scr_done             ; page 3 is the aux segment outside drawing
 blit_row0:
+        call map_scr
         ld (brow),a
         ld hl,shadow
         ld de,SHW
@@ -596,6 +597,7 @@ scroll_up1:
         ldir
         pop hl
         ld (rowtab+(TROWS-1)*2),hl
+        call map_scr
         ld hl,shadow+SHW
         ld de,shadow
         ld bc,(TROWS-1)*(SHW)
@@ -614,6 +616,7 @@ scroll_down1:
         lddr
         pop hl
         ld (rowtab),hl
+        call map_scr
         ld hl,shadow+(TROWS-1)*(SHW)-1
         ld de,shadow+TROWS*(SHW)-1
         ld bc,(TROWS-1)*(SHW)
@@ -627,7 +630,7 @@ shadow_bad:
         ld (hl),0xFE
         ld bc,COLS+1
         ldir
-        ret
+        jp map_aux
 
 ; A = 'U' or 'D': EXOS scroll of the text rows 1..TROWS
 exos_scroll:
@@ -638,3 +641,13 @@ exos_scroll:
         ld bc,4
         EXOS 8
         jp sys_out
+
+; every shadow row is out of date (called from the aux code)
+shadow_clr:
+        call map_scr
+        ld hl,shadow
+        ld de,shadow+1
+        ld bc,SROWS*SHW-1
+        ld (hl),0xFE
+        ldir
+        jp map_aux

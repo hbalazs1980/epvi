@@ -23,13 +23,15 @@ HLB         equ COLS/8      ; hlsearch bitmap bytes per row
 SHW         equ COLS+4+HLB  ; shadow row: chars, mask, cursor, selection, matches
 WIN         equ 0xC000      ; page 3 window (video / aux segment)
 ; the 2nd segment (help, yank): after the help text come
-YK_F        equ (aux2_end+0xFF) & 0xFF00
-DOT_T       equ YK_F        ; keys of the command being recorded (256)
-DOT_B       equ YK_F+0x100  ; keys of the last change (256)
-MAC_T       equ YK_F+0x200  ; macro being recorded (256)
-NRM_B       equ YK_F+0x300  ; the keys of :normal (128)
-YANK_B      equ YK_F+0x380  ; registers (also the macros)
-YANK_E      equ 0xFFF0
+; the screen data (read in page 3 while drawing; the video is in page 2)
+font        equ (aux2_end+0xFF) & 0xFF00    ; 9 planes of 256 glyphs
+shadow      equ font+0x900  ; what each screen row shows now
+YANK_B      equ shadow+SROWS*SHW    ; registers (also the macros)
+YANK_E      equ 0xFC00
+DOT_T       equ 0xFC00      ; keys of the command being recorded (256)
+DOT_B       equ 0xFD00      ; keys of the last change (256)
+MAC_T       equ 0xFE00      ; macro being recorded (256)
+NRM_B       equ 0xFF00      ; the keys of :normal (128)
 UNDO1       equ 0x0C00      ; undo log of a 1 / 2 segment buffer
 UNDO2       equ 0x1800
 POOLMAX     equ 128
@@ -83,7 +85,7 @@ aux2_start:
 aux2_end:
         ENT
 com_end     equ 0x8000+aux2_end-0xC000
-        ASSERT YANK_E-YANK_B >= 0x2C00
+        ASSERT YANK_E-YANK_B >= 0x1800
         ASSERT bufv_end-bufv_start <= 0x100
         SAVEBIN "../build/epvi.com",0x00F0,com_end-0x00F0
         ORG prog_end
