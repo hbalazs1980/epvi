@@ -11,4 +11,4 @@ T 8G{C-v}jjllx3G0P
 wait 60
 S bk5
 T :w file:o.txt{ENTER}
-wait 40
+wait 100
