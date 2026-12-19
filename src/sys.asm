@@ -24,6 +24,7 @@ start:
         call sys_out
         jp nz,fatal_video
         call pool_alloc         ; then all free segments are ours
+        call heap_init        ; registers: a segment of their own?
         call x_buf_first        ; the first buffer
         jp c,no_memory
         call font_capture
@@ -127,6 +128,17 @@ free_segments:
         call .list
         xor a
         ld (pool_n),a
+        ld hl,bt_u
+        ld a,NBUF
+        call .list
+        ld a,(seg_hp)
+        ld hl,seg_yk
+        cp (hl)
+        ld hl,seg_hp
+        ld a,1
+        call nz,.list
+        ld a,(seg_aux)
+        out (0xB3),a
         ld hl,bt_s
         ld a,NBUF*2
 .list:  or a
@@ -418,12 +430,12 @@ poll_keys:
 ; pk: poll the keyboard from long operations (all registers kept)
 ; the yank segment in page 3 (no EXOS call until map_aux)
 map_yank:
-        ld a,(seg_yk)
+        ld a,(seg_hp)
         out (0xB3),a
         ret
 ; ins_block from the yank register
 ins_yank:
-        ld a,(seg_yk)
+        ld a,(seg_hp)
         ld (ib_seg),a
         call ins_block
         push af
@@ -433,12 +445,12 @@ ins_yank:
         ret
 ; (HL) <- A / A <- (HL) with the yank segment in page 3
 yk_wr:  push af
-        ld a,(seg_yk)
+        ld a,(seg_hp)
         out (0xB3),a
         pop af
         ld (hl),a
         jp map_aux
-yk_rd:  ld a,(seg_yk)
+yk_rd:  ld a,(seg_hp)
         out (0xB3),a
         ld a,(hl)
         jp map_aux
@@ -523,3 +535,18 @@ s_basic:    db 5,'BASIC'
 vid_init:   db 27,'o',27,'s'
             db 27,'C',0x00,0x92,0x92,0x00,0x24,0xFF,0x00,0x24
 vid_init_e:
+
+; at start: a big machine gives the registers a segment of their own
+; (15 KB), else they share the help segment
+heap_init:                      ; (page 3 = aux)
+        ld a,(seg_yk)
+        ld (seg_hp),a
+        ld hl,YANK_B
+        ld a,(pool_n)
+        cp 6
+        jr c,.sh
+        call pool_take
+        ld (seg_hp),a
+        ld hl,0xC000
+.sh:    ld (heap_end),hl
+        ret

@@ -64,6 +64,7 @@ LF          equ 10
         INCLUDE "motion.asm"
         INCLUDE "ex.asm"
         INCLUDE "file.asm"
+        INCLUDE "p0x.asm"
         INCLUDE "data.asm"
 prog_end:
         ; the aux segment image: loaded by EXOS into page 1, then the

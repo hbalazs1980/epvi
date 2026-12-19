@@ -15,6 +15,7 @@ want_col:   dw 0
 modified:   db 0
 file_crlf:  db 0
 seg_t:      ds 2            ; text segments (pages 1, 2; FF = none)
+useg:       db 0            ; the undo log's own segment (0: in the text segments)
 hdr:        dw 0            ; header address (end of the last segment)
 ub:         dw 0            ; undo log area ub..hdr
 ue1:        dw 0            ; hdr-1, hdr-8, hdr-16, hdr-17
@@ -107,6 +108,8 @@ mark_pending: db 0
 mark_pos:   dw 0
 lg_ch:      db 0
 lg_pos:     dw 0
+bt_u:       ds NBUF         ; the buffers' undo log segments (0 = none)
+grp_st:     dw 0
 undo_lost:  db 0
 ue_len:     dw 0
 ue_pos:     dw 0

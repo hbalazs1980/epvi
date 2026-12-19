@@ -15,6 +15,16 @@ map_aux:
         pop af
         ret
 
+; the undo log in page 3 when it has a segment of its own (useg)
+map_log:
+        push af
+        ld a,(useg)
+        or a
+        jr z,.t
+        ld (cur_p3),a
+        out (0xB3),a
+.t:     pop af
+        ret
 undo_reset:
         ld hl,(ub)
         ld (ulp),hl
@@ -25,7 +35,12 @@ undo_reset:
 
 ; start of a normal mode command: the next change opens a new group
 begin_cmd:
-        call cur_pos
+        ld a,(log_off)          ; a command that could not be logged ended
+        cp 2
+        jr nz,.b
+        xor a
+        ld (log_off),a
+.b:     call cur_pos
         ld (mark_pos),hl
         ld a,1
         ld (mark_pending),a
@@ -40,7 +55,7 @@ log_ins:
         push hl
         push de
         push bc
-        call map_aux
+        call map_log
         call log_prep
         call cur_pos
         ld (lg_pos),hl
@@ -66,7 +81,8 @@ log_ins:
         jr .done
 .new:   ld a,U_INS
         call log_new
-.done:  pop bc
+.done:  call map_aux
+        pop bc
         pop de
         pop hl
         ret
@@ -80,7 +96,7 @@ log_del:
         push hl
         push de
         push bc
-        call map_aux
+        call map_log
         call log_prep
         call cur_pos
         ld (lg_pos),hl
@@ -124,7 +140,8 @@ log_del:
         jr .done
 .new:   ld a,U_DEL
         call log_new
-.done:  pop bc
+.done:  call map_aux
+        pop bc
         pop de
         pop hl
         ret
@@ -160,10 +177,31 @@ log_prep:
         inc hl
         ld (ulp),hl
         ld (ulmax),hl
+        ld (grp_st),hl
         xor a
         ld (last_ok),a
         ret
 
+; no room for the next entry.  Nothing logged yet in this command: the
+; log starts again with it (CF = 0).  Else the command cannot be undone
+; as a whole: the log is emptied and the rest of it is not logged (CF)
+log_full:
+        ld hl,(ulp)
+        ld de,(grp_st)
+        or a
+        sbc hl,de
+        jr z,.re
+        call log_overflow
+        ld a,2
+        ld (log_off),a          ; (begin_cmd clears it)
+        scf
+        ret
+.re:    call log_overflow
+        ld a,1
+        ld (mark_pending),a
+        call log_prep
+        or a
+        ret
 ; the log is full: start it again (older changes cannot be undone)
 log_overflow:
         ld hl,(ub)
@@ -183,13 +221,10 @@ log_new:
         or a
         sbc hl,de
         jr c,.room
-        call log_overflow
-        ; keep the group: a mark at the current command start
         push bc
-        ld a,1
-        ld (mark_pending),a
-        call log_prep
+        call log_full
         pop bc
+        ret c
 .room:  ld hl,(ulp)
         ld (last_ent),hl
         ld (hl),c
@@ -296,7 +331,8 @@ do_undo:
         ret z
         ld a,1
         ld (log_off),a
-.lp:    ld hl,(ulp)
+.lp:    call map_log
+        ld hl,(ulp)
         dec hl
         ld a,(hl)               ; type
         dec hl
@@ -322,6 +358,7 @@ do_undo:
         ld (ue_data),hl
         ex de,hl
         ld (ue_pos),hl
+        call map_aux
         call goto_pos
         pop af
         cp U_INS
@@ -336,6 +373,7 @@ do_undo:
         inc hl
         ld d,(hl)
         ex de,hl
+        call map_aux
         call goto_pos
         jr undo_end
 
@@ -358,6 +396,7 @@ do_redo:
         or a
         sbc hl,de
         jr z,.end
+        call map_log
         ld hl,(ulp)
         ld a,(hl)
         cp U_MARK
@@ -381,6 +420,7 @@ do_redo:
         ld (ue_next),hl
         ex de,hl
         ld (ue_pos),hl
+        call map_aux
         call goto_pos
         pop af
         cp U_INS
@@ -395,6 +435,7 @@ do_redo:
         jr .lp
 .end:
 undo_end:
+        call map_aux
         xor a
         ld (log_off),a
         ld (last_ok),a
@@ -407,9 +448,16 @@ undo_end:
 
 ; insert ue_len bytes from ue_data at the cursor, cursor back to ue_pos
 ue_insert:
+        ld a,(useg)             ; the text comes from the log
+        or a
+        jr nz,.s
+        ld a,(seg_aux)
+.s:     ld (ib_seg),a
         ld hl,(ue_data)
         ld bc,(ue_len)
         call ins_block
+        ld a,(seg_aux)
+        ld (ib_seg),a
         ld hl,(ue_pos)
         jp goto_pos
 
@@ -437,63 +485,9 @@ ins_block:
         scf
         ret
 .room:  call map_aux
-        ld a,(log_off)
-        or a
-        jr nz,.ins
-        call log_prep
-        ; room in the log for 5 + len + 3 bytes?
-        ld hl,(ue16)
-        ld de,(ulp)
-        or a
-        sbc hl,de
-        ld bc,(ib_len)
-        sbc hl,bc
-        jr nc,.log
-        call log_overflow
-        ld a,1
-        ld (mark_pending),a
-        call log_prep
-        ld hl,(ue16)
-        ld de,(ulp)
-        or a
-        sbc hl,de
-        ld bc,(ib_len)
-        sbc hl,bc
-        jr c,.ins               ; too big to undo
-.log:   ld hl,(ulp)
-        ld (hl),U_INS
-        inc hl
-        push hl
         call cur_pos
-        ex de,hl
-        pop hl
-        ld (hl),e
-        inc hl
-        ld (hl),d
-        inc hl
-        ld bc,(ib_len)
-        ld (hl),c
-        inc hl
-        ld (hl),b
-        inc hl
-        ex de,hl
-        ld hl,(ib_src)
-        call map_src
-        ldir
-        call map_aux
-        ex de,hl
-        ld bc,(ib_len)
-        ld (hl),c
-        inc hl
-        ld (hl),b
-        inc hl
-        ld (hl),U_INS
-        inc hl
-        ld (ulp),hl
-        ld (ulmax),hl
-        xor a
-        ld (last_ok),a
-.ins:   call pk
+        ld (lg_pos),hl
+        call pk
         call x_insb
         ld hl,(ib_src)
         ld de,(gs)
@@ -513,5 +507,68 @@ ins_block:
         ld (tot_lf),hl
         ld a,1
         ld (modified),a
+        ld a,(log_off)
         or a
+        jr nz,.e
+        ; log it: the inserted text is now just before the gap
+        call map_log
+        call log_prep
+        ld hl,(ue16)            ; room for 5 + len + 3 bytes?
+        ld de,(ulp)
+        or a
+        sbc hl,de
+        jr c,.ov
+        ld bc,(ib_len)
+        sbc hl,bc
+        jr nc,.log
+.ov:    call log_full
+        jr c,.nl
+        ld hl,(ue16)
+        ld de,(ulp)
+        or a
+        sbc hl,de
+        ld bc,(ib_len)
+        sbc hl,bc
+        jr nc,.log
+        call log_brk            ; too big to undo
+        jr .nl
+.log:   ld hl,(ulp)
+        ld (hl),U_INS
+        inc hl
+        ld de,(lg_pos)
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld bc,(ib_len)
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        inc hl
+        ex de,hl                ; DE = log
+        ld hl,(gs)
+        or a
+        sbc hl,bc               ; HL = the inserted text
+        ldir
+        ex de,hl
+        ld bc,(ib_len)
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        inc hl
+        ld (hl),U_INS
+        inc hl
+        ld (ulp),hl
+        ld (ulmax),hl
+        xor a
+        ld (last_ok),a
+.nl:    call map_aux
+.e:     or a
+        ret
+
+; this command is not logged any more (the log is emptied)
+log_brk:
+        call log_overflow
+        ld a,2
+        ld (log_off),a
         ret

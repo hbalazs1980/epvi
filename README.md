@@ -1,4 +1,4 @@
-# EPVI 1.4 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.5 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -20,6 +20,22 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás és tesztek
 
 ---
+
+### Újdonságok az 1.5-ben
+
+Az első lépés a nagy fájlok felé (a következő kiadásban kb. 60 KB lesz).
+
+* Több memóriánál (256 KB-tól) a visszavonási napló saját, 16 KB-os
+  szegmenst kap. Így egy pufferbe kb. **31 KB** szöveg fér (eddig 25 KB), és
+  nagyobb változtatások is visszavonhatók (például `dG` egy 12 KB-os fájlon).
+* Több memóriánál a regiszterek is saját szegmenst kapnak: együtt **15 KB**
+  (eddig 12 KB). 128 KB-on viszont csak kb. 7 KB jut nekik, mert a
+  karakterkészlet és a képernyő másolata átkerült melléjük (a programkódnak
+  kellett a hely).
+* Ha egy parancs túl nagy a visszavonási naplóhoz, akkor egészében nem vonható
+  vissza. Eddig ilyenkor félig visszavonható maradt, ami összekuszálta a
+  szöveget.
+* A `3dd` az utolsó soron nem csinál semmit, ahogy a vimben.
 
 ### Újdonságok az 1.4-ben
 
@@ -86,15 +102,19 @@ előtag nem kell.
 ### Memória
 
 128 KB-os gépen fut, és minden szabad memóriát kihasznál. Egy puffer
-(megnyitott fájl) egy vagy két 16 KB-os szegmenst kap: kettővel legfeljebb kb.
-25 KB, eggyel kb. 12 KB szöveget tárol. Minden puffernek saját visszavonási
-naplója van a saját szegmensében (6 KB, illetve 3 KB).
+(megnyitott fájl) egy vagy két 16 KB-os szegmenst kap a szövegnek. Ha van elég
+szabad memória (256 KB-tól), a visszavonási napló egy harmadik, saját
+szegmenst kap (16 KB): ekkor a puffer kb. 31 KB szöveget tárol. Különben a
+napló a szöveg szegmenseiben van (6 KB, illetve 3 KB), és a puffer kettővel kb.
+25 KB, eggyel kb. 12 KB szöveget tárol.
 
 * **128 KB:** az első fájl két szegmenst kap. Egy második fájlnak a program
   szükség esetén elvesz egy szegmenst egy kisebb (12 KB alatti) puffertől.
   Így két-három kisebb fájl lehet nyitva egyszerre.
 * **Több memória:** annyi puffer lehet nyitva, amennyi belefér, legfeljebb
-  64. Egy 1 MB-os gépen kb. 29, egy 1,6 MB-os gépen kb. 47 nagy (25 KB-os) fájl, kisebbekből több.
+  64. Egy 1 MB-os gépen kb. 19, egy 1,6 MB-os gépen kb. 31 nagy (31 KB-os)
+  fájl, kisebbekből több. Ha elfogy a memória, az új puffer napló szegmens
+  nélkül indul.
 * Ha egy egyszegmenses puffer megtelik, és van szabad szegmens, a program
   magától hozzáad egy másodikat.
 
@@ -105,7 +125,7 @@ részt). A státuszsor részei:
 
 * **Bal oldalt** az üzenetek. Ha nincs üzenet, a mód látszik (`-- INSERT --`,
   `-- VISUAL --`, `-- VISUAL BLOCK --`, `recording @a`). Normál módban itt
-  van a **build azonosító** is, például `EPVI 1.4  build 30  git 1a2b3c4`: a verzió, a build száma (a git
+  van a **build azonosító** is, például `EPVI 1.5  build 30  git 1a2b3c4`: a verzió, a build száma (a git
   commitok száma) és a commit rövid azonosítója. Ha a forrás a commit óta
   változott, `+` jel áll a végén. Induláskor ugyanez látszik, a `:help`
   emlékeztetővel.
@@ -362,7 +382,7 @@ mintát. Soronként egy találat látszik, legfeljebb 36.
 
 Használat: `"ayy`, `"a3dd`, `"ap`, `"Ayw`, beszúrásnál `Ctrl-R a`, ex
 parancsban `:d a`, `:y a`, `:pu a`. A `:reg` (`:di`) listázza a regisztereket.
-A regiszterek együtt 12 KB-on osztoznak.
+A regiszterek együtt 15 KB-on osztoznak (128 KB-os gépen kb. 7 KB-on).
 
 ### Makrók
 
@@ -522,14 +542,15 @@ Egyszerre több is megadható: `:set nu ic scs`.
 
 * A CR LF sorvégű (DOS) fájlok sorvége megmarad, mentéskor visszakerül. A
   fájl végére mentéskor mindig kerül sorvég (az üres pufferből üres fájl lesz).
-* Egy puffer legfeljebb kb. 25 KB szöveget tárol (egyszegmenses puffer kb.
-  12 KB-ot). Ha egy fájl nem fér el, a betöltés a vége előtt megáll (`E: Text
+* Egy puffer legfeljebb kb. 31 KB szöveget tárol (128 KB-on 25 KB-ot,
+  egyszegmenses puffer kb. 12 KB-ot). Ha egy fájl nem fér el, a betöltés a vége előtt megáll (`E: Text
   buffer full`): ilyenkor ne mentsd el ugyanazon a néven.
-* A visszavonási napló pufferenként 6 KB (egyszegmenses puffernél 3 KB),
-  ezért nagyon nagy változtatásoknál csak a legutóbbi lépések vonhatók vissza.
-  Egy ennél nagyobb törlés (például `dG` egy 12 KB-os fájlon) nem vonható
+* A visszavonási napló pufferenként 16 KB (128 KB-on 6 KB, egyszegmenses
+  puffernél 3 KB), ezért nagyon nagy változtatásoknál csak a legutóbbi lépések
+  vonhatók vissza. Egy ennél nagyobb parancs (128 KB-on például `dG` egy 12
+  KB-os fájlon, vagy egy több ezer cserét végző `:s`) egészében nem vonható
   vissza; ilyenkor az `u` ezt írja: `Older changes lost: undo log full`.
-* A regiszterek együtt 12 KB-ot tárolnak. Ennél nagyobb másolásnál
+* A regiszterek együtt 15 KB-ot tárolnak (128 KB-on kb. 7 KB-ot). Ennél nagyobb másolásnál
   üzenetet kapsz.
 * Egy makró legfeljebb 254 billentyű, és a `.` is legfeljebb 254 billentyűs
   változtatást ismétel meg.
@@ -546,7 +567,7 @@ Egyszerre több is megadható: `:set nu ic scs`.
 * Az Enterprise karakterkészletében a `#` helyén `£` áll: a képernyőn ez
   látszik, de a billentyű ugyanúgy működik (`:b#`, `:e #`, `#` keresés). A
   `Ctrl-^` nem minden billentyűzetkiosztáson ad kódot, ilyenkor `:b#`.
-* Még nincs benne: 25 KB-nál nagyobb fájlok, függőleges osztás, TAB-
+* Még nincs benne: 31 KB-nál nagyobb fájlok (jön a következő kiadásban), függőleges osztás, TAB-
   kiegészítés a lemez könyvtárából.
 * A gyors gépelés hosszabb műveletek közben sem vész el, mert a programnak
   saját billentyűpuffere van, de ez legfeljebb 16 billentyűt tárol.
@@ -568,12 +589,17 @@ PATH-ban, add meg így: `SJASMPLUS=/út/a/sjasmplus ./build.sh`. A build
 azonosítót a `build.sh` a git-ből veszi.
 
 Felépítés: a program első 16 KB-ja a 0. lapon fut. A többit az EXOS a
-betöltéskor két saját szegmensbe tölti. Az egyikben a bővített kód, a
-makró- és a `.` puffer van, ez a 3. lapon fut (0xC000-tól). A másikban a
-súgó és a regiszterek 12 KB-os tára. Induláskor a program az összes szabad szegmenst
-lefoglalja. Minden puffernek egy vagy két saját szegmense van az 1–2. lapon:
-a szöveg (gap buffer), a visszavonási napló és egy 256 bájtos fejléc, ahová
-a háttérbe kerülő puffer állapota mentődik.
+betöltéskor két saját szegmensbe tölti. Az egyikben a bővített kód van, ez a
+3. lapon fut (0xC000-tól). A másikban a súgó, az ex parancsok táblája, a
+karakterkészlet és a képernyő másolata (rajzoláskor ez van a 3. lapon, a
+videómemória a 2. lapon), valamint a regiszterek, a `.` és a makró
+billentyűi; több memóriánál ez utóbbiak saját szegmenst kapnak. Induláskor a
+program az összes szabad szegmenst lefoglalja. Minden puffernek egy vagy két
+saját szegmense van az 1–2. lapon: a szöveg (gap buffer) és egy 256 bájtos
+fejléc, ahová a háttérbe kerülő puffer állapota mentődik. A visszavonási
+napló vagy egy harmadik saját szegmensben van (ezt a 3. lapra kapcsolja be a
+program, amikor írja vagy olvassa), vagy 128 KB-on a szöveg szegmenseinek
+végén.
 
 A `test/` mappában vannak az emulátoros tesztek (`t*.src`, az elvárt
 kimenetek a `test/expect` mappában). A futtatásukhoz a `tools/run.sh` és a

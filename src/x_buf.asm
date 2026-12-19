@@ -62,6 +62,20 @@ pool_put:
 ; HL = segments: they become the current buffer (empty)
 buf_new_init:
         ld (seg_t),hl
+        xor a                   ; enough memory: the undo log gets a segment
+        ld (useg),a
+        ld a,(pool_n)
+        cp 3
+        jr c,.nu
+        call pool_take
+        ld (useg),a
+.nu:    ld a,(cur_buf)
+        ld e,a
+        ld d,0
+        ld hl,bt_u
+        add hl,de
+        ld a,(useg)
+        ld (hl),a
         call buf_layout
         call buf_clear
         xor a
@@ -83,7 +97,21 @@ buf_layout:
         ld hl,0xC000-0x100
         ld de,UNDO2
 .one:   ld (hdr),hl
-        dec hl
+        ld a,(useg)
+        or a
+        jr z,.in
+        ld (tend),hl            ; the log in its own segment (page 3)
+        ld hl,0xC000
+        ld (ub),hl
+        ld hl,0xFFF0
+        jr .ue
+.in:    push hl
+        or a
+        sbc hl,de
+        ld (ub),hl
+        ld (tend),hl
+        pop hl
+.ue:    dec hl
         ld (ue1),hl
         ld bc,-7
         add hl,bc
@@ -93,11 +121,6 @@ buf_layout:
         ld (ue16),hl
         dec hl
         ld (ue17),hl
-        ld hl,(hdr)
-        or a
-        sbc hl,de
-        ld (ub),hl
-        ld (tend),hl
         ret
 
 ; ---------------------------------------------------------------------
@@ -109,10 +132,10 @@ x_grow: push af
         push hl
         ld a,(seg_t+1)
         inc a
-        jr nz,.no
+        jp nz,.no
         ld a,(pool_n)
         or a
-        jr z,.no
+        jp z,.no
         call pool_take
         ld (seg_t+1),a
         call bt_sync
@@ -121,6 +144,11 @@ x_grow: push af
         ld hl,(tend)
         ld (o_tend),hl
         call buf_layout         ; 2 segments: new hdr, ub, tend
+        ld hl,(ub)
+        ld de,(o_ub)
+        or a
+        sbc hl,de
+        jr z,.nl                ; (the log has a segment of its own)
         ; the undo log to its new place
         ld hl,(ulmax)
         ld de,(o_ub)
@@ -356,6 +384,16 @@ err_msg:
 
 ; A = slot: delete that buffer (not the current one)
 buf_free:
+        push af
+        ld e,a                  ; its undo log segment
+        ld d,0
+        ld hl,bt_u
+        add hl,de
+        ld a,(hl)
+        ld (hl),0
+        or a
+        call nz,pool_put
+        pop af
         call bt_ptr
         ld a,(hl)
         ld (hl),0
@@ -928,3 +966,4 @@ ls_row: push bc
         inc hl
         call fmt_dec
         jp hdr_done
+

@@ -259,7 +259,17 @@ op_abort:
 op_lines:
         ld hl,(op_count)
         dec hl
-        ld de,(cur_line)
+        ld a,h                  ; 3dd on the last line: nothing (as vim)
+        or l
+        jr z,.c1
+        push hl
+        ld hl,(cur_line)
+        ld de,(tot_lf)
+        or a
+        sbc hl,de
+        pop hl
+        jp z,op_abort
+.c1:    ld de,(cur_line)
         add hl,de
         call clamp_bottom
         call goto_line

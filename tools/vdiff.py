@@ -15,7 +15,7 @@ def tovim(t):
         else: o+=m.group(2)
     return o
 def run_vim(fn,keys,name):
-    d=f'/tmp/vd/v_{name}'; os.makedirs('/tmp/vd',exist_ok=True); shutil.rmtree(d,ignore_errors=True); os.makedirs(d)
+    d=f'/tmp/vd/v_{name}'; shutil.rmtree(d,ignore_errors=True); os.makedirs(d)
     shutil.copy(f'{EP}/test/files/{fn}',d)
     open(f'{d}/keys','w').write(tovim(keys)+'\x1b\x1b:w! o.txt\r:qa!\r')
     rc=open(f'{d}/vimrc','w'); rc.write('set nocp hidden bs=indent,eol,start ts=8 noai nohls noswapfile\n'); rc.close()
@@ -26,9 +26,9 @@ def run_vim(fn,keys,name):
 def run_ep(fn,keys,name,wait):
     src=f'{EP}/test/vd_{name}.src'
     parts=keys.split('|||')
-    s=f'B\nT :e file:{fn}{{ENTER}}\nwait 60\n'
+    s=f'B\nT :e file:{fn}{{ENTER}}\nwait 250\n'
     for p in parts: s+=f'T {p}\nwait {wait}\n'
-    s+='T {ESC}{ESC}:w! file:o.txt{ENTER}\nwait 150\n'
+    s+='T {ESC}{ESC}:w! file:o.txt{ENTER}\nwait 400\n'
     open(src,'w').write(s)
     subprocess.run([f'{EP}/tools/run.sh',src],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=300)
     os.remove(src)

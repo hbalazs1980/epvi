@@ -393,6 +393,7 @@ del_blk:
         ld a,(log_off)
         or a
         jr nz,.cnt
+        call map_log
         push bc
         call log_prep
         pop bc
@@ -400,21 +401,21 @@ del_blk:
         ld de,(ulp)
         or a
         sbc hl,de
-        ret c
+        jr c,.ov
         sbc hl,bc
         jr nc,.room
-        call log_overflow       ; too long for what is left: start again
+.ov:    push bc
+        call log_full           ; too long for what is left
+        pop bc
+        jr c,.cnl
         ld hl,(ue17)
-        ld de,(ub)
+        ld de,(ulp)
         or a
         sbc hl,de
         sbc hl,bc
-        jr c,.cnt               ; longer than the whole log: not logged
-        ld a,1
-        ld (mark_pending),a
-        push bc
-        call log_prep
-        pop bc
+        jr nc,.room
+        call log_brk            ; longer than the whole log: not logged
+        jr .cnl
 .room:  call cur_pos
         ex de,hl                ; DE = position
         ld hl,(ulp)
@@ -445,6 +446,7 @@ del_blk:
         ld (ulmax),hl
         ld a,1
         ld (last_ok),a
+.cnl:   call map_aux
 .cnt:   ld hl,(ge)              ; the LFs in it
         push bc
         ld de,0
