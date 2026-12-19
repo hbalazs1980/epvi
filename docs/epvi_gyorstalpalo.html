@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><title>Vim gyorstalpaló</title>
+<style>
+@page{size:A4;margin:13mm 14mm}
+body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:9.4pt;color:#111;line-height:1.3}
+h1{font-size:17pt;margin:0 0 1mm;color:#0a6a3d}
+.sub{color:#555;margin-bottom:3mm}
+h2{font-size:11.5pt;color:#0a6a3d;border-bottom:1.5px solid #0a6a3d;margin:4mm 0 1.5mm;padding-bottom:0.5mm}
+table{border-collapse:collapse;width:100%;margin:1mm 0}
+td{border:1px solid #c8d8d0;padding:1mm 2mm;vertical-align:top}
+td:first-child{white-space:nowrap;width:28%}
+code{font-family:"DejaVu Sans Mono",monospace;font-size:8.9pt;background:#eef3f0;padding:0 1mm;border-radius:1mm}
+.cols{display:flex;gap:5mm}.cols>div{flex:1}
+p{margin:1mm 0}
+.box{background:#eef7f1;border-left:3px solid #0a6a3d;padding:1.5mm 3mm;margin:2mm 0}
+.note{background:#fff7e0;border-left:3px solid #e0a000;padding:1.5mm 3mm;margin:2mm 0}
+</style></head><body>
+<h1>Vim / Neovim gyorstalpaló</h1>
+<div class="sub">A legfontosabbak egy helyen. Minden itt leírt parancs működik az EPVI-ben is (Enterprise 128).</div>
+
+<div class="box"><b>A lényeg: módok.</b> A vim <b>normál módban</b> indul: itt a billentyűk parancsok, nem írnak szöveget. Gépelni <b>beszúró módban</b> lehet (<code>i</code>), onnan az <b>ESC</b> visz vissza. Ha elakadtál: ESC, ESC, aztán <code>:q!</code> ENTER (kilépés mentés nélkül).</div>
+
+<h2>1. Túlélő csomag</h2>
+<table>
+<tr><td><code>i</code> &nbsp; ESC</td><td>beszúrás a kurzor elé / vissza normál módba</td></tr>
+<tr><td><code>:w</code> &nbsp; <code>:w név</code></td><td>mentés / mentés más néven</td></tr>
+<tr><td><code>:q</code> &nbsp; <code>:q!</code> &nbsp; <code>:wq</code> (<code>ZZ</code>)</td><td>kilépés / kilépés mentés nélkül / mentés és kilépés</td></tr>
+<tr><td><code>:e név</code></td><td>fájl megnyitása</td></tr>
+<tr><td><code>u</code> &nbsp; <code>Ctrl-R</code></td><td>visszavonás / újra</td></tr>
+<tr><td><code>:help</code></td><td>súgó (EPVI-ben két oldal billentyűösszefoglaló)</td></tr>
+</table>
+
+<h2>2. Mozgás (normál módban)</h2>
+<div class="cols"><div><table>
+<tr><td><code>h j k l</code></td><td>balra, le, fel, jobbra (a nyilak is)</td></tr>
+<tr><td><code>w</code> <code>b</code> <code>e</code></td><td>következő szó eleje / előző szó / szó vége</td></tr>
+<tr><td><code>0</code> <code>^</code> <code>$</code></td><td>sor eleje / első nem üres / sor vége</td></tr>
+<tr><td><code>f</code><i>x</i> &nbsp; <code>t</code><i>x</i></td><td>a sorban a következő <i>x</i>-re / elé (<code>;</code> ismétli)</td></tr>
+</table></div><div><table>
+<tr><td><code>gg</code> <code>G</code> <code>42G</code></td><td>első / utolsó / 42. sor</td></tr>
+<tr><td><code>{</code> <code>}</code> <code>%</code></td><td>bekezdés vissza / előre, párja a zárójelnek</td></tr>
+<tr><td><code>Ctrl-F</code> <code>Ctrl-B</code></td><td>lapozás előre / vissza (<code>Ctrl-D</code>/<code>U</code> fél lap)</td></tr>
+<tr><td><code>Ctrl-O</code> <code>Ctrl-I</code></td><td>vissza / előre az ugrások helyei között</td></tr>
+</table></div></div>
+<p>Szám előtte = ismétlés: <code>5j</code> öt sorral lejjebb, <code>3w</code> három szóval előre.</p>
+
+<h2>3. Beszúrás</h2>
+<table>
+<tr><td><code>i</code> <code>a</code></td><td>a kurzor elé / mögé</td></tr>
+<tr><td><code>I</code> <code>A</code></td><td>a sor elejére / végére</td></tr>
+<tr><td><code>o</code> <code>O</code></td><td>új sor alá / fölé</td></tr>
+<tr><td><code>Ctrl-N</code> &nbsp; <code>Ctrl-W</code></td><td>beszúrás közben: szókiegészítés / az előző szó törlése</td></tr>
+</table>
+
+<h2>4. Szerkesztés: operátor + mozgás</h2>
+<p>A vim „nyelve”: <b>ige + tárgy</b>. Az ige <code>d</code> (törlés), <code>c</code> (csere: töröl és beszúr), <code>y</code> (másolás), <code>&gt;</code> <code>&lt;</code> (behúzás). A tárgy bármelyik mozgás vagy szövegobjektum.</p>
+<table>
+<tr><td><code>dw</code> <code>d$</code> <code>dG</code></td><td>szó törlése / a sor végéig / a fájl végéig</td></tr>
+<tr><td><code>dd</code> <code>yy</code> <code>cc</code></td><td>egész sor törlése / másolása / újraírása (<code>3dd</code> = 3 sor)</td></tr>
+<tr><td><code>ciw</code> <code>di"</code> <code>da(</code></td><td>a szó átírása / az idézőjelek közötti rész törlése / a zárójeles rész törlése zárójelestül</td></tr>
+<tr><td><code>x</code> <code>r</code><i>c</i> <code>J</code> <code>~</code></td><td>karakter törlése / cseréje <i>c</i>-re / sorok összefűzése / kis-nagybetű váltás</td></tr>
+<tr><td><code>p</code> <code>P</code></td><td>beillesztés a kurzor után / elé</td></tr>
+<tr><td><code>.</code></td><td><b>az utolsó változtatás megismétlése</b> (a vim egyik legerősebb billentyűje)</td></tr>
+</table>
+
+<h2>5. Kijelölés (vizuális mód)</h2>
+<table>
+<tr><td><code>v</code> <code>V</code> <code>Ctrl-V</code></td><td>karakteres / soros / blokkos kijelölés; mozgással bővül</td></tr>
+<tr><td><code>d</code> <code>y</code> <code>c</code> <code>&gt;</code> <code>~</code></td><td>a kijelölésre: törlés, másolás, csere, behúzás, kis-nagybetű</td></tr>
+<tr><td><code>Ctrl-V</code> … <code>I</code></td><td>blokk: ugyanaz a szöveg több sor elejére (pl. megjegyzésjel)</td></tr>
+</table>
+
+<h2>6. Keresés és csere</h2>
+<table>
+<tr><td><code>/szó</code> <code>?szó</code></td><td>keresés előre / hátra; <code>n</code> következő, <code>N</code> előző</td></tr>
+<tr><td><code>*</code> <code>#</code></td><td>a kurzor alatti szó keresése előre / hátra</td></tr>
+<tr><td><code>:s/régi/új/</code></td><td>csere a mostani sorban (az első találat)</td></tr>
+<tr><td><code>:%s/régi/új/g</code></td><td>csere az egész fájlban, minden találat</td></tr>
+<tr><td><code>:g/minta/d</code></td><td>minden olyan sor törlése, amelyben a minta szerepel</td></tr>
+</table>
+<p>A minták részletei a külön <b>regex puskában</b> vannak.</p>
+
+<h2>7. Regiszterek és makrók</h2>
+<table>
+<tr><td><code>"ayy</code> &nbsp; <code>"ap</code></td><td>sor másolása az <code>a</code> regiszterbe / beillesztése onnan</td></tr>
+<tr><td><code>"0p</code> &nbsp; <code>"1p</code></td><td>az utolsó másolás / az utolsó nagy törlés (<code>"2</code>…<code>"9</code> a régebbiek)</td></tr>
+<tr><td><code>qa</code> … <code>q</code> &nbsp; <code>@a</code> &nbsp; <code>@@</code></td><td>makró felvétele az <code>a</code>-ba / lejátszása / ismét (<code>10@a</code>)</td></tr>
+<tr><td><code>ma</code> &nbsp; <code>'a</code></td><td>jel elhelyezése / visszaugrás a jel sorára</td></tr>
+</table>
+
+<h2>8. Több fájl, ablakok</h2>
+<table>
+<tr><td><code>:ls</code> <code>:b 2</code> <code>:bn</code> <code>:b#</code></td><td>pufferek listája / a 2. puffer / következő / az előző</td></tr>
+<tr><td><code>:sp név</code> &nbsp; <code>:vs név</code></td><td>ablak kettéosztása vízszintesen / függőlegesen</td></tr>
+<tr><td><code>Ctrl-W w</code> &nbsp; <code>Ctrl-W o</code></td><td>váltás az ablakok között / csak ez az ablak maradjon</td></tr>
+<tr><td><code>:diffsplit név</code></td><td>két fájl összevetése egymás mellett (<code>]c</code> <code>[c</code> a következő / előző eltérés)</td></tr>
+</table>
+
+<div class="note"><b>Tanulási tipp:</b> egyszerre csak pár új parancsot vegyél fel. Az első héten elég az <code>i</code>, ESC, <code>:w</code>, <code>:q</code>, <code>hjkl</code>, <code>dd</code>, <code>p</code>, <code>u</code> és a <code>/</code>. Utána jön a <code>w</code>/<code>b</code>, a <code>ciw</code> és a <code>.</code>, ezekkel válik igazán gyorssá. A neovim ugyanezeket a billentyűket használja. EPVI-ben a <code>#</code> helyén <code>£</code> látszik, de ugyanúgy működik.</div>
+</body></html>

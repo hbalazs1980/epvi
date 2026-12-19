@@ -863,54 +863,45 @@ subst_again:
         call nz,move_right_n
         jp .idone
 .rp2:
-        ; replace: remember the matched text (for &), delete it
-        ld bc,(m_len)
-        push bc
-        ld a,b
-        or a
-        jr nz,.big
-        ld a,c
-        cp 128
-        jr c,.cp
-.big:   ld bc,127
-.cp:    ld a,c
-        ld (sub_ml),a
-        ld hl,(ge)
-        ld de,sub_m
-        or a
-        jr z,.cp0
-        ldir
-.cp0:   pop bc
-        ld a,b
-        or c
-        call nz,del_n
+        ; replace: the new text first (& and \1 read the match, which is
+        ; just after it), then the match goes
         ld hl,sub_rep
         ld a,(rep_len)
         ld b,a
 .ins:   ld a,b
         or a
-        jr z,.idone
+        jr z,.del
         ld a,(hl)
         cp 0x5C
         jr nz,.amp
         dec b
-        jr z,.idone
+        jr z,.del
         inc hl
+        ld a,(hl)
+        sub '0'
+        cp 10
+        jr c,.grp               ; \0-\9: a group of the match
         ld a,(hl)
         jr .one
 .amp:   cp '&'
         jr nz,.one
-        push hl
+        xor a
+.grp:   push hl
         push bc
-        ld hl,sub_m
-        ld a,(sub_ml)
-        or a
+        ld ix,rx_gget           ; HL = offset in the match, BC = length
+        call far3
+.am:    ld a,b
+        or c
         jr z,.am0
-        ld b,a
-.am:    ld a,(hl)
+        push hl
+        ld de,(ge)
+        add hl,de
+        ld a,(hl)
+        pop hl
         call ins_char
         inc hl
-        djnz .am
+        dec bc
+        jr .am
 .am0:   pop bc
         pop hl
         jr .nx
@@ -918,6 +909,10 @@ subst_again:
 .nx:    inc hl
         dec b
         jr .ins
+.del:   ld bc,(m_len)
+        ld a,b
+        or c
+        call nz,del_n
 .idone: ld hl,(sub_n)
         inc hl
         ld (sub_n),hl
@@ -1356,7 +1351,7 @@ hp_dc:  or a
         ret z
         cp 0x20
         jr c,.pr
-        cp 0xE5
+        cp 0xB9
         jr nc,.pe
         cp 0x80
         jr c,.c
@@ -1367,7 +1362,7 @@ hp_dc:  or a
 .c:     ld (de),a
         inc de
         ret
-.pe:    sub 0xE5-32             ; 0xE5.. -> 32..
+.pe:    sub 0xB9-32             ; 0xB9.. -> 32..
 .pr:    push hl                 ; a pair of bytes
         dec a
         add a,a

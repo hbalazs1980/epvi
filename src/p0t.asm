@@ -85,12 +85,32 @@ rc_ex:  xor a
         jp x_ex_go
 rc_nm:  db 7,'EPVI.RC'
 
-; the : line is done: the disk name list file goes (help segment)
-dk_end: ld a,(dk_open)
-        or a
+; regex helpers (called from the help segment): C = char, Z = it is one
+is_sp:  ld a,c
+        cp ' '
         ret z
-        ld ix,dk_close
-        jp far3
+        cp 9
+        ret
+is_alpha:
+        ld a,c
+        or 0x20
+        cp 'a'
+        jr c,.n
+        cp 'z'+1
+        jr nc,.n
+        cp a
+        ret
+.n:     or 1
+        ret
+is_word:
+        call is_alpha
+        ret z
+        call is_dig
+        ret z
+        ld a,c
+        cp '_'
+        ret
+
 
 ; Ctrl-A / Ctrl-X helpers (x_more3.asm)
 ; HL += count (or -= with Ctrl-X)

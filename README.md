@@ -1,4 +1,4 @@
-# EPVI 1.9 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.10 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -21,6 +21,22 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás és tesztek
 
 ---
+
+### Újdonságok az 1.10-ben
+
+* **Csoportok a reguláris kifejezésben:** `\( \)` csoport, `\|` vagy, `\1`–`\9`
+  a csoport szövege még egyszer (a mintában és a `:s` új szövegében is,
+  `\0` = az egész találat). Ismétlés a csoport után is: `\(ab\)*`, `\(ab\)\+`,
+  `\(ab\)\=`. Például `:%s/\(\w\+\) \(\w\+\)/\2 \1/` (két szó cseréje),
+  `/alma\|körte`, `:%s/\(al\|ep\)\(\w\)/\2\1/g`. A vimmel összevetett 20
+  próbán ugyanazt adja.
+* A `:s` új szövegében a `&` (és a csoportok) hosszú találatnál is a teljes
+  szöveget adják (eddig legfeljebb 127 karaktert).
+* Gyorsabb keresés és kiemelés olyan mintánál, amely nem sima betűvel kezdődik
+  (például `[oe][ni]`, `\w\+`, `\(a\|b\)`): a program előre kiszámolja, mely
+  karakterrel kezdődhet a találat. Egy 12 KB-os fájlon a `:%s/[oe][ni]/X/g`
+  az 1.9-ben kb. 17 s volt, most kb. 13 s.
+* Az ára: 128 KB-on a regiszterekre kb. 5,4 KB jut (eddig 5,7 KB).
 
 ### Újdonságok az 1.9-ben
 
@@ -425,6 +441,9 @@ mintája is:
 | `\w` `\W` | szókarakter (betű, szám, `_`) / más |
 | `\a` `\A` `\l` `\u` | betű / nem betű / kisbetű / nagybetű |
 | `\t` | tabulátor |
+| `\(` … `\)` | csoport; utána is állhat `*` `\+` `\=` |
+| `\|` | vagy: `alma\|körte`, `\(a\|e\)t` |
+| `\1` … `\9` | az 1.–9. csoport szövege még egyszer (`\(\w\)\1` = dupla betű) |
 | `\.` `\*` `\[` `\\` ... | maga a karakter |
 
 Például: `/^\s*#`, `:%s/\<foo\>/bar/g`, `:g/^$/d`, `/x\d\+`. Egy találat
@@ -473,7 +492,7 @@ mintát. Soronként egy találat látszik, legfeljebb 36.
 
 Használat: `"ayy`, `"a3dd`, `"ap`, `"Ayw`, beszúrásnál `Ctrl-R a`, ex
 parancsban `:d a`, `:y a`, `:pu a`. A `:reg` (`:di`) listázza a regisztereket.
-A regiszterek együtt 15 KB-on osztoznak (128 KB-os gépen kb. 5,7 KB-on).
+A regiszterek együtt 15 KB-on osztoznak (128 KB-os gépen kb. 5,4 KB-on).
 
 ### Makrók
 
@@ -535,7 +554,7 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | `:t $` / `:co 3` | a sorok másolása a megadott sor alá |
 | `:pu` | a regiszter beillesztése a sor alá |
 | `:k a` / `:mark a` | jel letétele a sorra |
-| `:s/régi/új/[g][i][I][n]` | csere a soron vagy a tartományon. `g` = mind, `i` / `I` = a kis- és nagybetű nem számít / számít, `n` = nem cserél, csak megszámolja a találatokat. Az új szövegben `&` a megtalált szöveg, a `\/` perjel. |
+| `:s/régi/új/[g][i][I][n]` | csere a soron vagy a tartományon. `g` = mind, `i` / `I` = a kis- és nagybetű nem számít / számít, `n` = nem cserél, csak megszámolja a találatokat. Az új szövegben `&` (vagy `\0`) a megtalált szöveg, `\1`–`\9` a minta csoportjai, a `\/` perjel. |
 | `:%s/a/b/g` | csere az egész fájlban |
 | `:&` / `:&&` | az utolsó csere ismétlése (`&&`: ugyanazokkal a jelzőkkel) |
 | `&` / `g&` | normál módban: az utolsó csere a mostani soron / az egész fájlon |
@@ -715,12 +734,17 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
   vonhatók vissza. Egy ennél nagyobb parancs (128 KB-on például `dG` egy 12
   KB-os fájlon, vagy egy több ezer cserét végző `:s`) egészében nem vonható
   vissza; ilyenkor az `u` ezt írja: `Older changes lost: undo log full`.
-* A regiszterek együtt 15 KB-ot tárolnak (128 KB-on kb. 5,7 KB-ot). Ennél nagyobb másolásnál
+* A regiszterek együtt 15 KB-ot tárolnak (128 KB-on kb. 5,4 KB-ot). Ennél nagyobb másolásnál
   üzenetet kapsz.
 * Egy makró legfeljebb 254 billentyű, és a `.` is legfeljebb 254 billentyűs
   változtatást ismétel meg.
-* A reguláris kifejezésből hiányzik a csoportosítás (`\( \)`), a vagy (`\|`)
-  és az ismétlésszám (`\{n,m}`). Egy találat nem nyúlhat át a következő sorba.
+* A reguláris kifejezésből hiányzik az ismétlésszám (`\{n,m}`), a `\%(`
+  és a `\n`. Egy találat nem nyúlhat át a következő sorba. Legfeljebb 8
+  csoport lehet egymásba ágyazva (egymás után akármennyi, de csak az első 9
+  kap számot). Egy sokszor ismétlődő csoporthoz (`\(\w\+ \)*` egy hosszú
+  soron) a program a szöveg szabad helyét használja veremnek: ha ez kevés
+  (majdnem tele puffer, vagy egy 30 KB-nál nagyobb fájl kis hézaggal), a
+  csoport csak kb. ötször ismétlődhet, utána a minta ott nem talál.
 * A kiemelés (hlsearch) és a sortördelés lassítja a képernyő frissítését:
   sok találatnál a gépelés kb. kétszer annyi ideig rajzol. Ha zavar,
   `:noh` vagy `:set nohls`.
@@ -780,9 +804,13 @@ napló vagy egy harmadik saját szegmensben van (ezt a 3. lapra kapcsolja be a
 program, amikor írja vagy olvassa), vagy 128 KB-on a szöveg szegmenseinek
 végén.
 
-Az 1.8 újdonságai közül az ugráslista, a `:set ts sw et` értelmezése és a
-lemezes TAB-kiegészítés a súgó szegmensében fut (`src/x_more3.asm`, minden
-gépen), a `:sort` a diff mellett (`src/x_sort.asm`, 256 KB-tól), a behúzás és
+Az ugráslista, a `:set` értelmezése, a hexa Ctrl-A és a `:g` + `:normal`
+a bővített kódban van (`src/x_more4.asm`), a lemezes TAB-kiegészítés a súgó
+szegmensében fut (`src/x_more3.asm`, minden gépen). A regex motor
+(`src/x_rx.asm`, csoportokkal) szintén a súgó szegmenséből fut; a mély
+rekurzióhoz (ismételt csoport) a szöveg gapjét használja veremnek, ha az
+legalább 1,5 KB, és az első karakterekből bittérképet számol, hogy a
+keresés gyorsan átugorja a reménytelen helyeket. A `:sort` a diff mellett (`src/x_sort.asm`, 256 KB-tól), a behúzás és
 az `EPVI.RC` beolvasása a 0. lapon (`src/p0t.asm`). Az emulátoros tesztek
 EXDOS-szal és lemezképpel is futtathatók: az `EP_DISK=lemez.img` környezeti
 változó betölti az EXDOS ROM-ot és a képet, az `EP_NOFIO=1` elhagyja a `FILE:`
@@ -800,6 +828,12 @@ rajzolja, de a másik ablak felét a képernyő másolatából veszi át
 A `test/` mappában vannak az emulátoros tesztek (`t*.src`, az elvárt
 kimenetek a `test/expect` mappában). A futtatásukhoz a `tools/run.sh` és a
 `tools/check.sh` kell.
+
+A két PDF segédlet (regex puska, EPVI gyorstalpaló) forrása a `docs/`
+mappában van (HTML). A `./docs.sh` legyártja őket a `build/docs/` mappába:
+`EPVI_regex_puska.pdf` és `epvi_gyorstalpalo.pdf`. Ehhez Chrome vagy Chromium
+kell (más böngészőt a `BROWSER=...` változóval adhatsz meg), és a DejaVu
+betűk.
 
 Összevetés a valódi vimmel: `python3 tools/vdiff.py test/vdiff/c2.txt [nevek]`
 ugyanazokat a billentyűket lefuttatja az EPVI-ben (emulátorban) és a vimben,

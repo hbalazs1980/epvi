@@ -1,6 +1,5 @@
 ; aux variables: big buffers (part of the aux image)
 g_cbuf:     ds COLS+2
-sub_m:      ds 128
 last_ex:    ds COLS+2
 pool_n:     db 0            ; free segments we own
 pool:       ds POOLMAX

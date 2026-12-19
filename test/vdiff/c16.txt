@@ -1,0 +1,20 @@
+g1|words.txt|:%s/\(\w\+\) \(\w\+\)/\2 \1/{ENTER}
+g2|words.txt|:%s/\(a\|e\)t/<\1>/g{ENTER}
+g3|words.txt|:%s/beta\|mu\|xi/X/g{ENTER}
+g4|words.txt|/eta\|iota{ENTER}x
+g5|words.txt|:%s/\(ta\)\+/[&]/g{ENTER}
+g6|words.txt|:%s/^\(\w\)\(\w*\)/\2\1ay/{ENTER}
+g7|words.txt|:%s/\(\w\)\1/<&>/g{ENTER}
+g8|words.txt|:%s/\(\w\+ \)*/<&>/{ENTER}
+g9|words.txt|:%s/\(al\|ep\|om\)\(\w\)/\2\1/g{ENTER}
+g10|words.txt|:%s/^kappa\|pi$/#/g{ENTER}
+g11|words.txt|:%s/\(\(a\)\(l\)\)/\3\2\1/g{ENTER}
+g12|words.txt|:%s/\(x\)\=i/[\1]/g{ENTER}
+g13|words.txt|:%s/a\(mm\|mbd\)a/A/g{ENTER}
+g14|words.txt|:%s/\<\(\w\)\(\w\+\)\>/\2/g{ENTER}
+g15|words.txt|:%s/\(\d\)/X/g{ENTER}:%s/\(e\)\(t\)\(a\)/\3\2\1\0/g{ENTER}
+g16|hello.c|:%s/\(printf\|return\)\s*(\?\(.*\));/\1 \2;/{ENTER}
+g17|words.txt|:g/\(et\|mb\)a/d{ENTER}
+g18|words.txt|/\(ga\)\=mma{ENTER}D
+g19|words.txt|:%s/\(\w\+ \)\+\(\w\+\)$/[\2]/{ENTER}
+g20|words.txt|:%s/\(\(\(\(a\)l\)p\)h\)/[\4\3\2\1]/g{ENTER}

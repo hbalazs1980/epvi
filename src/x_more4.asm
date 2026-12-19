@@ -405,3 +405,137 @@ gn_find:
         jr .lp
 
 
+
+; disk names (see x_more3.asm): open the list file again
+dk_rew: call dk_cl0
+        xor a
+        ld (dk_n),a
+        ld a,CH_DIR
+        ld de,dk_fn
+        call sys_in
+        EXOS 1
+        call sys_out
+        or a
+        ret nz
+        inc a
+        ld (dk_open),a
+        ret
+; the : line is done: close and delete the list file
+dk_close:
+        ld a,(dk_open)
+        or a
+        ret z
+        call dk_cl0
+        ld hl,'D'+256*'E'       ; "DEL " + the file name
+        ld (iobuf+1),hl
+        ld hl,'L'+256*' '
+        ld (iobuf+3),hl
+        ld hl,dk_fn
+        ld a,(hl)
+        ld c,a
+        ld b,0
+        inc hl
+        ld de,iobuf+5
+        ldir
+        add a,4
+        ld (iobuf),a
+        ld de,iobuf
+        call sys_in
+        EXOS 26
+        jp sys_out
+
+; the next entry of the list -> iobuf, dk_n + 1.  CF = the end
+dk_ent: call dk_line
+        ret c
+        ld a,b
+        cp 13
+        jr c,dk_ent
+        ld a,(LB)               ; "NAME     EXT ..." lines only
+        cp '.'                  ; (not . and ..)
+        jr z,dk_ent
+        cp ' '+1
+        jr c,dk_ent
+        ld a,(LB+8)
+        cp ' '
+        jr nz,dk_ent
+        ld hl,LB                ; not our own file
+        ld de,dk_tn
+        ld b,8
+.tf:    ld a,(de)
+        cp (hl)
+        jr nz,.ok
+        inc hl
+        inc de
+        djnz .tf
+        jr dk_ent
+.ok:    ld de,iobuf             ; the dir part
+        ld hl,dk_fn+1
+        ld a,(dk_dl)
+        ld c,a
+        ld b,0
+        or a
+        jr z,.n0
+        ldir
+.n0:    ld hl,LB
+        ld b,8
+        call .cpw
+        ld a,(LB+9)
+        cp ' '
+        jr z,.ne
+        ld a,'.'
+        ld (de),a
+        inc de
+        ld hl,LB+9
+        ld b,3
+        call .cpw
+.ne:    ld a,(LB+15)            ; <dir>
+        cp '<'
+        jr nz,.z
+        ld a,0x5C
+        ld (de),a
+        inc de
+.z:     xor a
+        ld (de),a
+        ld hl,dk_n
+        inc (hl)
+        or a
+        ret
+.cpw:   ld a,(hl)
+        inc hl
+        cp ' '
+        jr z,.cs
+        ld (de),a
+        inc de
+.cs:    djnz .cpw
+        ret
+; a line of the list -> LB (B = length).  CF = the end
+dk_line:
+        ld hl,LB
+        ld b,0
+.c:     push hl
+        push bc
+        call dk_rd
+        pop bc
+        pop hl
+        jr c,.eof
+        cp LF
+        jr z,.e
+        cp 13
+        jr z,.c
+        ld e,a
+        ld a,b
+        cp 100
+        jr nc,.c
+        ld (hl),e
+        inc hl
+        inc b
+        jr .c
+.eof:   ld a,b
+        or a
+        scf
+        ret z
+.e:     ld (hl),0
+        or a
+        ret
+
+dk_tn:  db 'EPVI$DIR'               ; (dk_tmp in the help segment)

@@ -246,7 +246,6 @@ yk_src:     dw 0
 rl_i:       db 0
 rl_key:     db 0
 m_len:      dw 0            ; length of the last match
-sub_ml:     db 0
 rx_pe:      dw 0
 rx_end:     dw 0
 rx_max:     dw 0

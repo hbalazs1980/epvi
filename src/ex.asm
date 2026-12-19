@@ -48,7 +48,7 @@ read_cmdline:
         dec a
         ld (cmd_len),a
         jr .lp
-.done:  call dk_end
+.done:  call dk_close
         xor a
         ld (cmd_active),a
         ld a,(cmd_len)
@@ -60,7 +60,7 @@ read_cmdline:
         or a
         ret
 .cancel:
-        call dk_end
+        call dk_close
         xor a
         ld (cmd_active),a
         scf

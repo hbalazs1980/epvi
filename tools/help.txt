@@ -1,4 +1,4 @@
- EPVI 1.9 - vim-like editor for the Enterprise 128      (key: next page, ESC)
+ EPVI 1.10 - vim-like editor for the Enterprise 128     (key: next page, ESC)
 
  MOVE   h j k l / arrows   w b e W B E ge  words   0 ^ $ g_ |  in the line
         gg G  5G or :5   H M L   f F t T <ch> ; ,   { } paragraph  % bracket
@@ -14,17 +14,17 @@
         dd cc yy >> << guu gUU  whole lines (3dd)   p P put   Y = yy
         text objects: iw aw iW aW  i" a" i' a'  i( a( ib  i{ a{ iB  i[ i<  ip ap
         Ctrl-A / Ctrl-X  add to / subtract from the number, 0x hex too  ga code
-
  VISUAL v  V  gv   move, o other end, then d x y c > < ~ u U J r p :
         Ctrl-V block: d x y c s I A r on the block, p puts a block
  MACRO  qa ... q  record into register a   @a  run   @@  again   3@a
  SEARCH /pat ?pat n N  * # word   regex: . * [a-z] [^x] \+ \= ^ $ \< \> \d \s \w
+        \( \) group  \| or  \1-\9 the group again (in :s new text too)
         matches highlighted (:noh hides, :set nohls)   \g or :grep  LIVE GREP:
         type a pattern, all buffers are searched, up/down, ENTER jumps, ESC
 
  :help  page 1/2                                                        EPVI
 ----
- EPVI 1.9 - command line                                (key: next page, ESC)
+ EPVI 1.10 - command line                                (key: next page, ESC)
 
  RANGES  :5  :1,10  :.,$  :%  :'a,'b  :.,+3  :$-2   (visual mode: selection)
  LINES   :d  :y  :>  :<  :j  :pu    :m 0  move   :t $  copy   :k a  mark

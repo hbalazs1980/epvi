@@ -24,7 +24,7 @@ TB          equ 0x4000      ; text buffer start (pages 1-2)
 HLB         equ COLS/8      ; hlsearch bitmap bytes per row
 SHW         equ COLS+5+HLB  ; shadow row: chars, mask, cursor, selection, matches, mask2
 WIN         equ 0xC000      ; page 3 window (video / aux segment)
-AUX3        equ 0xE600      ; the diff code (help segment; >= YANK_B)
+AUX3        equ 0xE700      ; the diff code (help segment; >= YANK_B)
 ; the 2nd segment (help, yank): after the help text come
 ; the screen data (read in page 3 while drawing; the video is in page 2)
 font        equ (aux2_end+0xFF) & 0xFF00    ; 9 planes of 256 glyphs
@@ -106,13 +106,13 @@ aux3_end:
 A3N         equ aux3_end-aux3_start
 com_end     equ a3_load+A3N
 dtx         equ aux3_end                ; NP x (startA, endA, startB, endB)
-d_lb        equ dtx+NP*4                ; a B line (256)
-d_h         equ d_lb+256                ; hunks: a0, an, b0, bn, pair index
+d_lb        equ iobuf                   ; a B line (256)
+d_h         equ dtx+NP*4                ; hunks: a0, an, b0, bn, pair index
 NH          equ (0x10000-d_h)/10
         ASSERT NH >= 60
         ASSERT YANK_B <= AUX3
         ASSERT com_end <= 0xBF00
-        ASSERT YANK_E-YANK_B >= 0x1600
+        ASSERT YANK_E-YANK_B >= 0x1500
         ASSERT bufv_end-bufv_start <= 0x100
         SAVEBIN "../build/epvi.com",0x00F0,com_end-0x00F0
         ORG prog_end

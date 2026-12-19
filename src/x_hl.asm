@@ -83,6 +83,13 @@ hl_prep2:                       ; (s_ic already set)
         ld a,1
         ld (hl_lit),a
 .nl:
+        ld hl,search_pat        ; a | in it (\|): any first character
+        ld a,(pat_len)
+        ld c,a
+        ld b,0
+        ld a,'|'
+        cpir
+        jp z,.any
         ld hl,search_pat
         ld a,(pat_len)
         ld b,a

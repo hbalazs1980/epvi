@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><title>EPVI regex puska</title>
+<style>
+@page{size:A4;margin:14mm 14mm}
+body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:9.6pt;color:#111;line-height:1.32}
+h1{font-size:17pt;margin:0 0 2mm;color:#0a3d91}
+.sub{color:#555;margin-bottom:4mm}
+h2{font-size:11.5pt;color:#0a3d91;border-bottom:1.5px solid #0a3d91;margin:4.5mm 0 1.5mm;padding-bottom:0.5mm}
+table{border-collapse:collapse;width:100%;margin:1mm 0}
+td,th{border:1px solid #c8d0dc;padding:1.1mm 2mm;vertical-align:top;text-align:left}
+th{background:#e8eef8}
+td:first-child{white-space:nowrap;width:30%}
+code{font-family:"DejaVu Sans Mono",monospace;font-size:9pt;background:#f1f3f6;padding:0 1mm;border-radius:1mm}
+.new{color:#b03000;font-weight:bold;font-size:8pt}
+.cols{display:flex;gap:5mm}.cols>div{flex:1}
+ul{margin:1mm 0 1mm 5mm;padding:0}li{margin:0.6mm 0}
+.note{background:#fff7e0;border-left:3px solid #e0a000;padding:1.5mm 3mm;margin:2mm 0}
+</style></head><body>
+<h1>EPVI – reguláris kifejezések röviden</h1>
+<div class="sub">A vim „magic” alakja. Ugyanez a minta működik a <code>/</code> <code>?</code> keresésben, a <code>:s</code>, a <code>:g</code> és a live grep (<code>\g</code>) mintájában. <span class="new">ÚJ 1.10</span> = az 1.10-es változattól.</div>
+
+<h2>1. Karakterek</h2>
+<table>
+<tr><td><code>.</code></td><td>bármely karakter (a sorvég kivételével)</td></tr>
+<tr><td><code>[abc]</code> <code>[a-z0-9]</code></td><td>a felsoroltak egyike / tartomány</td></tr>
+<tr><td><code>[^x]</code></td><td>bármi, csak <code>x</code> nem</td></tr>
+<tr><td><code>\d</code> <code>\D</code></td><td>számjegy / nem számjegy</td></tr>
+<tr><td><code>\w</code> <code>\W</code></td><td>szókarakter (betű, szám, <code>_</code>) / más</td></tr>
+<tr><td><code>\s</code> <code>\S</code></td><td>szóköz vagy tabulátor / más</td></tr>
+<tr><td><code>\a</code> <code>\A</code> <code>\l</code> <code>\u</code> <code>\t</code></td><td>betű / nem betű / kisbetű / nagybetű / tabulátor</td></tr>
+<tr><td><code>\.</code> <code>\*</code> <code>\[</code> <code>\\</code> <code>\/</code></td><td>maga a karakter (a különleges jelentés nélkül)</td></tr>
+</table>
+
+<h2>2. Ismétlés (az előző elemre, vagy csoportra)</h2>
+<table>
+<tr><td><code>*</code></td><td>0 vagy több: <code>a*</code>, <code>.*</code> (a lehető leghosszabb)</td></tr>
+<tr><td><code>\+</code></td><td>1 vagy több: <code>\d\+</code> = egy szám</td></tr>
+<tr><td><code>\=</code> vagy <code>\?</code></td><td>0 vagy 1 (elhagyható): <code>colou\=r</code></td></tr>
+</table>
+
+<h2>3. Helyek (nem nyelnek el karaktert)</h2>
+<table>
+<tr><td><code>^</code> <code>$</code></td><td>a sor eleje / vége: <code>^#</code>, <code>;$</code>, <code>^$</code> = üres sor</td></tr>
+<tr><td><code>\&lt;</code> <code>\&gt;</code></td><td>a szó eleje / vége: <code>\&lt;if\&gt;</code> csak az önálló <code>if</code> szó</td></tr>
+</table>
+
+<h2>4. Csoportok és „vagy” <span class="new">ÚJ 1.10</span></h2>
+<table>
+<tr><td><code>\(</code> … <code>\)</code></td><td>csoport; utána is lehet ismétlés: <code>\(ab\)\+</code>, <code>\(\w\+ \)*</code></td></tr>
+<tr><td><code>a\|b</code></td><td>vagy: <code>alma\|körte</code>, <code>\(a\|e\)t</code> = <code>at</code> vagy <code>et</code></td></tr>
+<tr><td><code>\1</code> … <code>\9</code></td><td>az 1.–9. csoport szövege még egyszer: <code>\(\w\)\1</code> = dupla betű</td></tr>
+</table>
+
+<h2>5. Keresés</h2>
+<div class="cols"><div><ul>
+<li><code>/minta</code> ENTER előre, <code>?minta</code> visszafelé</li>
+<li><code>n</code> a következő, <code>N</code> az ellenkező irányú találat</li>
+<li><code>*</code> / <code>#</code> (a képernyőn <code>£</code>) a kurzor alatti szó előre / hátra</li>
+</ul></div><div><ul>
+<li>A találatok kiemelve látszanak: <code>:noh</code> elrejti, <code>:set nohls</code> kikapcsolja</li>
+<li><code>:set ic</code> kis- és nagybetű nem számít; <code>:set scs</code> mellett mégis számít, ha a mintában van nagybetű</li>
+</ul></div></div>
+
+<h2>6. Csere: <code>:[tartomány]s/minta/új/[jelzők]</code></h2>
+<table>
+<tr><th>Tartomány</th><th>Jelentés</th></tr>
+<tr><td>(nincs)</td><td>csak a mostani sor</td></tr>
+<tr><td><code>%</code></td><td>az egész fájl (= <code>1,$</code>)</td></tr>
+<tr><td><code>5,20</code> &nbsp; <code>.,$</code> &nbsp; <code>'&lt;,'&gt;</code></td><td>5.–20. sor / innen a végéig / a vizuális kijelölés</td></tr>
+<tr><th>Jelző</th><th></th></tr>
+<tr><td><code>g</code></td><td>a sor minden találata (nélküle soronként csak az első)</td></tr>
+<tr><td><code>i</code> / <code>I</code></td><td>kis- és nagybetű nem számít / számít</td></tr>
+<tr><td><code>n</code></td><td>nem cserél, csak megszámolja a találatokat</td></tr>
+<tr><th>Az új szövegben</th><th></th></tr>
+<tr><td><code>&amp;</code> vagy <code>\0</code></td><td>a teljes talált szöveg: <code>:%s/\d\+/[&amp;]/g</code></td></tr>
+<tr><td><code>\1</code> … <code>\9</code> <span class="new">ÚJ 1.10</span></td><td>a minta csoportjai</td></tr>
+<tr><td><code>\&amp;</code> <code>\/</code> <code>\\</code></td><td>maga a karakter</td></tr>
+</table>
+<p>Ismétlés: <code>&amp;</code> (normál módban) a mostani soron, <code>g&amp;</code> az egész fájlon, <code>:&amp;&amp;</code> ugyanazokkal a jelzőkkel.</p>
+
+<h2>7. Hasznos példák</h2>
+<table>
+<tr><td><code>:%s/\s\+$//</code></td><td>sorvégi szóközök törlése</td></tr>
+<tr><td><code>:%s/\(\w\+\) \(\w\+\)/\2 \1/</code></td><td>minden sor első két szavának cseréje</td></tr>
+<tr><td><code>:%s/\&lt;foo\&gt;/bar/g</code></td><td>csak az önálló <code>foo</code> szó cseréje</td></tr>
+<tr><td><code>:g/^$/d</code></td><td>üres sorok törlése</td></tr>
+<tr><td><code>:v/TODO/d</code></td><td>minden sor törlése, amelyben nincs <code>TODO</code></td></tr>
+<tr><td><code>:g/^\s*#/normal A;</code></td><td>a <code>#</code>-sal kezdődő sorok végére <code>;</code></td></tr>
+<tr><td><code>:%s/^\(.\)/\1\1/</code></td><td>minden sor első karakterének megduplázása</td></tr>
+</table>
+
+<div class="note"><b>Korlátok:</b> nincs <code>\{n,m}</code>, <code>\%(</code>, <code>\c</code>, <code>\n</code>, és a <code>:s</code> <code>c</code> (megerősítés) jelzője sem. Egy találat nem nyúlhat át a következő sorba. Legfeljebb 8 csoport lehet egymásba ágyazva, és csak az első 9 kap számot. Egy sokszor ismétlődő csoport egy nagyon nagy vagy majdnem tele fájlban csak kb. ötször ismétlődhet.</div>
+</body></html>
