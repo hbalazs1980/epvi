@@ -121,3 +121,8 @@ bk_sh:      db 0
 bk_pad:     db 0
 bk_n:       db 0
 ev_n:       db 0
+tc_end:     db 0xFF
+tc_ws:      db 0
+tc_pl:      db 0
+tc_i:       db 0
+tc_wrap:    db 0

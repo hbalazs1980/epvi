@@ -5,6 +5,8 @@
 ; A = prompt.  Read a line into cmd_buf (zero-terminated).  CF = cancelled
 read_cmdline:
         ld (cmd_prompt),a
+        ld a,0xFF
+        ld (tc_end),a           ; (no TAB completion going on)
         xor a
         ld (cmd_len),a
         inc a
@@ -18,7 +20,11 @@ read_cmdline:
         jr z,.bs
         cp 8
         jr z,.bs
-        cp ' '
+        cp K_TAB
+        jr nz,.nt
+        call x_tabc             ; completion (aux)
+        jr .lp
+.nt:    cp ' '
         jr c,.lp
         cp 0xA0
         jr c,.add

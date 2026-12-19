@@ -1,0 +1,17 @@
+B
+T :e file:b12.txt{ENTER}
+wait 40
+T :e file:hello.c{ENTER}
+wait 40
+T :e fi{TAB}
+wait 20
+S tc1
+T {TAB}
+wait 20
+S tc2
+T {ESC}:nohl{TAB}
+wait 20
+S tc3
+T {ESC}:set hl{TAB}
+wait 20
+S tc4
