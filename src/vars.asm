@@ -33,6 +33,8 @@ last_ent:   dw 0
 last_ok:    db 0
 no_undo:    db 0
 marks:      ds NMARK*2
+jl_n:       db 0            ; (after marks) jump list entries,
+jl_i:       db 0            ;   the current one
 fname:      ds 64
 bufv_end:
         INCLUDE "x_vars.asm"

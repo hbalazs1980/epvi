@@ -3,7 +3,8 @@
 ;  (runs in page 3; page 3 is the aux segment outside blit_row)
 ; =====================================================================
 RPD     equ 4                   ; replay stack depth
-NMARK   equ 34
+NMARK   equ 44
+MK_J    equ 34                  ; the jump list (JN entries)
 MK_Q    equ 26                  ; '' (previous context)
 MK_LT   equ 27                  ; '<
 MK_GT   equ 28                  ; '>
@@ -256,6 +257,8 @@ x_cmd_end:
         jr z,.f
         ld hl,(jm_pos)
         ld (marks+MK_Q*2),hl
+        ld ix,jl_add            ; Ctrl-O / Ctrl-I
+        call far3
 .f:     xor a
         ld (cmd_key),a
         ld a,(mfail)            ; a failed motion stops macros
@@ -449,6 +452,9 @@ x_marks_reset:
 .lp:    ld (hl),0xFF
         inc hl
         djnz .lp
+        ld (hl),b               ; jl_n, jl_i
+        inc hl
+        ld (hl),b
         ret
 
 ; ' and ` motions (A = the key)

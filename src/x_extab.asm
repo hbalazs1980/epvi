@@ -100,4 +100,6 @@ ex_tab:
         db 'undo',0 : dw c_u
         db 'red',0 : dw c_redo
         db 'redo',0 : dw c_redo
+        db 'sor',0 : dw x_sort
+        db 'sort',0 : dw x_sort
         db 0

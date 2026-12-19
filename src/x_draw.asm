@@ -126,8 +126,8 @@ ev_h:   push bc
         cp K_TAB
         jr nz,.c
         dec bc
-        ld a,c
-        or 7
+        ld a,(ts_m)
+        or c
         ld c,a
         inc bc
         jr .c

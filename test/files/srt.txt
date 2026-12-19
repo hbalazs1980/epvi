@@ -1,0 +1,8 @@
+zeta 10
+Alpha 3
+beta -2
+alpha 3
+beta
+zeta 10
+Gamma 7
+alpha 3

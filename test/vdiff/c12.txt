@@ -1,0 +1,14 @@
+s1|srt.txt|:sort{ENTER}
+s2|srt.txt|:sort!{ENTER}
+s3|srt.txt|:sort i{ENTER}
+s4|srt.txt|:sort u{ENTER}
+s5|srt.txt|:sort n{ENTER}
+s6|srt.txt|:sort iu{ENTER}
+s7|srt.txt|:2,6sort{ENTER}
+s8|b12.txt|:sort!{ENTER}||||||
+s9|words.txt|:sort! n{ENTER}|||
+s10|b12.txt|:sort|||u
+s11|hello.c|:3,$sort u{ENTER}
+s12|b60m.txt|:1,300sort!{ENTER}||||||||||||
+s13|b12.txt|:1,120sort! i u{ENTER}||||||u||||||
+s14|srt.txt|:sort{ENTER}|||u

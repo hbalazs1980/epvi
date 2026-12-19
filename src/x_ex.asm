@@ -1219,7 +1219,10 @@ ex_set: ld hl,(ex_arg)
         ld (hl),b
         ex de,hl
         jr .nx
-.bad:   ld hl,m_badopt
+.bad:   ld ix,set_x             ; ts= sw= et (help segment)
+        call far3
+        jr nc,.nx
+        ld hl,m_badopt
         jp set_msg
 ; HL = text, DE = table word: Z = the word matches (HL after it)
 set_cmp:

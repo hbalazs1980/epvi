@@ -478,15 +478,15 @@ op_ind2:
         jr nz,.un
         call at_eol             ; empty lines stay empty
         jr z,.nx
-        ld a,K_TAB
-        call ins_char
+        call ind_one
         jr .nx
 .un:    call cur_char
         cp K_TAB
         jr nz,.sp
         call del_fwd
         jr .nx
-.sp:    ld b,8
+.sp:    ld a,(sw_v)
+        ld b,a
 .spl:   call cur_char
         cp ' '
         jr nz,.nx
@@ -951,7 +951,7 @@ insert_mode2:
         cp K_DOWN
         jr z,.down
         cp K_TAB
-        jr z,.ins
+        jr z,.tab
         cp ' '
         jr c,.ctl
         cp 0xA0
@@ -975,6 +975,12 @@ insert_mode2:
         call auto_ind
         jr .lp
 .ctl:   call x_ins_ctrl
+        jr .lp
+.tab:   ld a,(et_v)             ; expandtab: spaces
+        or a
+        ld a,K_TAB
+        jr z,.ins
+        call ins_sp
         jr .lp
 .bs:    call del_back
         jr .lp

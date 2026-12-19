@@ -26,6 +26,8 @@ more_tab:
         db 0x16 : dw x_ctlv
         db ']' : dw x_rbr
         db '[' : dw x_lbr
+        db 0x0F : dw x_cto
+        db K_TAB : dw x_cti
         db 0
 
 ; motions that do_motion does not know (A = key).  CF = none
@@ -608,10 +610,10 @@ x_ins_mark:
 i_ct:   call cur_pos            ; Ctrl-T / Ctrl-D: indent / unindent
         push hl
         call line_start
-        ld a,K_TAB
-        call ins_char
+        call ind_one
         pop hl
-        inc hl
+        ld b,0
+        add hl,bc
         jp goto_pos
 i_cd:   call cur_pos
         push hl

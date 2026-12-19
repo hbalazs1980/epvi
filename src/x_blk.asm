@@ -40,8 +40,8 @@ vcol_at:
         cp K_TAB
         jr nz,.lp
         dec bc
-        ld a,c
-        or 7
+        ld a,(ts_m)
+        or c
         ld c,a
         inc bc
         jr .lp

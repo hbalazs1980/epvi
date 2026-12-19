@@ -660,10 +660,12 @@ goto_vcol:
         ld e,1
         cp K_TAB
         jr nz,.w
-        ld a,l
-        and 7
+        ld a,(ts_m)
+        ld e,a
+        and l
         neg
-        add a,8
+        add a,e
+        inc a
         ld e,a
 .w:     ld d,0
         add hl,de               ; HL = vcol after this character

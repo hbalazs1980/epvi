@@ -38,6 +38,7 @@ start:
         call force_redraw
         ld hl,m_welcome
         call set_msg
+        call rc_load            ; EPVI.RC
         jp normal_loop
 
 ; the segment with the aux magic, searched from C down (it wraps)

@@ -84,7 +84,12 @@ int main(int argc, char **argv) {
   std::string exos = romdir + "/exos24uk.rom";
   for (int i=0;i<4;i++) vm.loadROMSegment(i, exos.c_str(), i*16384);
   std::string basic = romdir + "/basic21.rom"; vm.loadROMSegment(4, basic.c_str(), 0);
-  std::string fio = romdir + "/epfileio.rom"; vm.loadROMSegment(0x10, fio.c_str(), 0);
+  std::string fio = romdir + "/epfileio.rom"; if (!std::getenv("EP_NOFIO")) vm.loadROMSegment(0x10, fio.c_str(), 0);
+  if (const char *dk = std::getenv("EP_DISK")) {   // EXDOS + a 720K disk image
+    std::string ex = romdir + "/exdos14isdos10uk.rom";
+    vm.loadROMSegment(0x20, ex.c_str(), 0); vm.loadROMSegment(0x21, ex.c_str(), 16384);
+    vm.setDiskImageFile(0, dk, 80, 2, 9);
+  }
   vm.setEnableFileIO(true);
   vm.setWorkingDirectory(workdir);
   vm.setEnableDisplay(true);

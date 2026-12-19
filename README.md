@@ -1,4 +1,4 @@
-# EPVI 1.7 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.8 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -21,6 +21,23 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás és tesztek
 
 ---
+
+### Újdonságok az 1.8-ban
+
+* **Ugráslista:** `Ctrl-O` visszalép az előző nagy ugrás (`G`, `gg`,
+  keresés, `%`, `:5` ...) előtti helyre, többször is, `Ctrl-I` (vagy TAB)
+  előre. Pufferenként az utolsó 10 helyet jegyzi meg.
+* **Tabulátor-beállítások:** `:set ts=4` (tabulátorszélesség: 1, 2, 4, 8
+  vagy 16), `:set sw=4` (a `>>`, `<<`, `Ctrl-T` behúzása, 1–16), `:set et`
+  (szóközök a TAB helyett).
+* **Indítófájl:** az `EPVI.RC` sorai induláskor `:` parancsként lefutnak,
+  például `set nu ts=4 sw=4 et`.
+* **`:sort`** a vim jelzőivel: `!` fordítva, `i` kis- és nagybetű nélkül,
+  `u` az ismétlődő sorok nélkül, `n` szám szerint (256 KB-tól).
+* **Lemezes fájlnevek a TAB-kiegészítésben:** `:e he` TAB → `:e HELLO.C`,
+  könyvtárral is (`:e A:\SUB\` TAB). Az EXDOS `DIR` parancsát használja.
+* A diff rövidebb listákkal dolgozik (több hely jutott az új parancsoknak):
+  legfeljebb 96 eltérő blokkot és 160 módosított sort jelöl külön.
 
 ### Újdonságok az 1.7-ben
 
@@ -119,6 +136,18 @@ Másold az `EPVI.COM` fájlt a kártyára, majd BASIC-ből add ki ezt:
 Fájlnevet indításkor nem lehet megadni, ezért a fájlt a programon belül nyisd meg:
 
     :e LEVEL.TXT
+
+A név elejét elég beírni, a TAB kiegészíti a lemez fájljaiból (`:e LE` TAB).
+
+**Indítófájl.** Ha az alapértelmezett lemezen (ahonnan a programot töltötted)
+van `EPVI.RC` nevű szövegfájl, a sorai induláskor `:` parancsként lefutnak
+(a kettőspont nem kell; a `"`-vel kezdődő sor megjegyzés). Például:
+
+    " az én beállításaim
+    set nu ts=4 sw=4 et
+    set ic scs
+
+Ha az alapértelmezett eszköz a kazetta, az indítófájlt nem keresi.
 
 Új fájlnál kezdj el írni, majd mentsd el: `:w LEVEL.TXT`. Kilépés: `:q`, vagy
 mentéssel együtt `:wq` vagy `ZZ`. Kilépéskor visszakerülsz a BASIC-be.
@@ -226,6 +255,7 @@ vagy `10G`.
 | `%` | a zárójel párja: `( ) [ ] { }` |
 | `` `a `` / `'a` | ugrás az `a` jelre / a sorára |
 | ` `` ` / `''` | vissza oda, ahonnan az utolsó nagy ugrás indult |
+| `Ctrl-O` / `Ctrl-I` (TAB) | vissza / előre az ugráslistában (az utolsó 10 nagy ugrás, pufferenként) |
 
 ### Görgetés
 
@@ -455,6 +485,13 @@ A makró megáll, ha egy mozgás nem sikerül, például a fájl végén. Így a
 
 A jelek szerkesztés közben a szöveggel együtt mozognak.
 
+**Ugráslista.** Minden nagy ugrás (`G`, `gg`, `/` `?` `n` `N` `*` `#`, `%`,
+`{` `}`, `H` `M` `L`, `'a`, `:5` ...), amely másik sorra visz, felírja a
+kiinduló helyet. `Ctrl-O` visszafelé lépked ezeken (az első `Ctrl-O` a
+mostani helyet is felírja, így `Ctrl-I` ide is visszahoz), `Ctrl-I` vagy a
+TAB előre. Pufferenként az utolsó 10 hely marad meg; a helyek a szöveggel
+együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
+
 ### Ex parancsok (parancssor)
 
 ![Súgó 2. oldal](kepek/help2.png)
@@ -488,6 +525,7 @@ A jelek szerkesztés közben a szöveggel együtt mozognak.
 | `&` / `g&` | normál módban: az utolsó csere a mostani soron / az egész fájlon |
 | `:g/minta/parancs` | a parancs végrehajtása minden sorban, amelyben a minta szerepel, például `:g/TODO/d`, `:g/x/s/a/b/` |
 | `:g!/minta/parancs`, `:v/minta/parancs` | ugyanez azokban a sorokban, amelyekben nem szerepel |
+| `:sort` `:sor` | a sorok rendezése (alapból az egész fájl, tartománnyal csak azoké). `:sort!` fordított sorrend, `i` = a kis- és nagybetű nem számít, `u` = az egyforma sorokból csak az első marad, `n` = az első szám szerint (a szám nélküli sorok elöl). Több is megadható: `:sort! iu`. Az egyforma kulcsú sorok sorrendje megmarad. Legfeljebb 16 KB-nyi sor, 256 KB memóriától; 8 KB fölött nem vonható vissza. |
 | `:norm billentyűk` `:normal` | a billentyűk végrehajtása normál módban a tartomány minden során (alapból a mostani sor), a kurzor a sor elején kezd. Például `:%norm A;`, `:5,9norm I// `, `:%norm 0x`. A végén egy ESC lezárja a félbemaradt beszúrást. A `:g`-vel együtt nem működik. |
 | `:u` / `:red` | visszavonás / újra |
 
@@ -518,9 +556,18 @@ A jelek szerkesztés közben a szöveggel együtt mozognak.
 
 **TAB-kiegészítés.** A parancssorban a TAB kiegészíti a kurzor előtti szót:
 az első szónál a parancs nevét (`:wr` TAB → `:write`), a `:set` után az
-opciót, egyébként a nyitott pufferek nevét (`:e fi` TAB → `:e file:b12.txt`).
-Újabb TAB: a következő jelölt. A lemez könyvtárából nem tud kiegészíteni,
-mert az EXDOS-hoz nem találtam erre használható, kipróbálható hívást.
+opciót, egyébként előbb a nyitott pufferek nevét (`:e fi` TAB → `:e
+file:b12.txt`), utána a lemez fájljait. Újabb TAB: a következő jelölt. A kis-
+és nagybetű nem számít (`:e he` TAB → `:e HELLO.C`).
+
+A lemezes nevekhez a program lefuttatja az EXDOS `DIR` parancsát, a
+kimenetét egy ideiglenes `EPVI$DIR.TMP` fájlba írja abban a könyvtárban, és
+abból olvassa a neveket; a fájlt a parancssor befejezésekor (ENTER vagy ESC)
+törli. A szó könyvtárrésze számít: `:e B:` TAB a B: lemezt, `:e A:\SUB\` TAB
+a SUB könyvtárat listázza. A könyvtárak neve után `\` áll, így tovább lehet
+lépni befelé. A legelső TAB ezért egy pillanatig tart (lemezművelet). Csak
+lemezes alapértelmezett eszközzel működik (az emulátor `FILE:` eszközén
+nincs `DIR`).
 
 Hosszabb nevek is működnek: `:write`, `:quit`, `:edit`, `:read`, `:delete`,
 `:yank`, `:join`, `:move`, `:copy`, `:global`, `:vglobal`, `:substitute`,
@@ -627,8 +674,16 @@ KB-on üzenetet kapsz).
 | `:set ai` / `:set noai` | automatikus behúzás új sornál (`autoindent`) |
 | `:set hls` / `:set nohls` | a keresési találatok kiemelése be / ki (`hlsearch`, alapból be) |
 | `:set wrap` / `:set nowrap` | sortördelés be / ki (alapból ki) |
+| `:set ts=4` | tabulátorszélesség (`tabstop`): 1, 2, 4, 8 vagy 16 (alapból 8) |
+| `:set sw=4` | a `>>` `<<` `>` `<` és a beszúrásbeli `Ctrl-T` behúzása (`shiftwidth`), 1–16 (alapból 8) |
+| `:set et` / `:set noet` | beszúráskor a TAB szóközöket ír a következő tabulátorig; a behúzás is szóközökből áll (`expandtab`, alapból ki) |
 
-Egyszerre több is megadható: `:set nu ic scs`.
+Egyszerre több is megadható: `:set nu ic scs`. Az állandó beállítások az
+`EPVI.RC` indítófájlba írhatók (lásd 1. Indítás).
+
+A behúzás (`>>`) `noet` mellett akkor ír TAB-ot, ha `sw` = `ts`; különben
+`sw` darab szóközt (a vim ilyenkor TAB-okat és szóközöket kever). A `<<` egy
+TAB-ot vagy legfeljebb `sw` szóközt vesz el.
 
 ![Súgó 1. oldal](kepek/help1.png)
 
@@ -661,16 +716,16 @@ Egyszerre több is megadható: `:set nu ic scs`.
 * A diff a két fájl soraiból 16 bites lenyomatot képez: két különböző sor
   nagyon ritkán egyformának számíthat. Együtt legfeljebb 8192 sort vet össze.
   Ha a két fájl nagyon eltér (több mint kb. 120 eltérő sor egy szakaszon),
-  az eredmény helyes, de nem mindig a legrövidebb. Legfeljebb 236 eltérő
-  blokkot és 255 módosított sort jelöl külön; a többi egybe kerül, illetve
-  egészen kék lesz. Egy `do` / `dp` blokk legfeljebb 16 KB lehet, és a sor
-  eltérő részét a program a sor első 250 karakteréig keresi.
+  az eredmény helyes, de nem mindig a legrövidebb. Legfeljebb 96 eltérő
+  blokkot és 160 módosított sort jelöl külön; a többi egybe kerül, illetve
+  egészen kék lesz. Egy `do` / `dp` blokk legfeljebb 16 KB lehet (8 KB fölött
+  nem vonható vissza), és a sor eltérő részét a program a sor első 250
+  karakteréig keresi.
 * Az Enterprise karakterkészletében a `#` helyén `£` áll: a képernyőn ez
   látszik, de a billentyű ugyanúgy működik (`:b#`, `:e #`, `#` keresés). A
   `Ctrl-^` nem minden billentyűzetkiosztáson ad kódot, ilyenkor `:b#`.
-* Még nincs benne: 63 KB-nál nagyobb fájlok, TAB-kiegészítés a lemez
-  könyvtárából (jön), `Ctrl-O` / `Ctrl-I` ugráslista (jön), tab-beállítások
-  (jön), indítófájl (jön), `:sort` (jön).
+* Még nincs benne: 63 KB-nál nagyobb fájlok. A `ts` csak 2 hatványa lehet
+  (1, 2, 4, 8, 16), és a beállítások minden pufferre egyszerre érvényesek.
 * Nagy fájlon a nagyon nagy változtatások visszavonásához a 16 KB-os napló
   kevés lehet (például `dG` egy 60 KB-os fájlon nem vonható vissza), és egy
   regiszterbe legfeljebb 15 KB másolható.
@@ -709,6 +764,14 @@ mindkét oldalán). A távoli szöveget a program darabonként olvassa az 1. lap
 napló vagy egy harmadik saját szegmensben van (ezt a 3. lapra kapcsolja be a
 program, amikor írja vagy olvassa), vagy 128 KB-on a szöveg szegmenseinek
 végén.
+
+Az 1.8 újdonságai közül az ugráslista, a `:set ts sw et` értelmezése és a
+lemezes TAB-kiegészítés a súgó szegmensében fut (`src/x_more3.asm`, minden
+gépen), a `:sort` a diff mellett (`src/x_sort.asm`, 256 KB-tól), a behúzás és
+az `EPVI.RC` beolvasása a 0. lapon (`src/p0t.asm`). Az emulátoros tesztek
+EXDOS-szal és lemezképpel is futtathatók: az `EP_DISK=lemez.img` környezeti
+változó betölti az EXDOS ROM-ot és a képet, az `EP_NOFIO=1` elhagyja a `FILE:`
+eszközt (így a valódi géphez hasonlóan a lemez az alapértelmezett eszköz).
 
 A diff kódja (`src/x_diff.asm`) a súgó szegmensének végén van, és onnan, a
 3. lapról fut (a `src/p0d.asm` váltja a 3. lapot a bővített kód és e között).

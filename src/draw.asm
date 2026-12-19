@@ -57,8 +57,8 @@ cursor_vcol:
         jr z,.tab
         inc hl
         jr .lp
-.tab:   ld a,l
-        or 7
+.tab:   ld a,(ts_m)
+        or l
         ld l,a
         inc hl
         jr .lp
@@ -195,8 +195,8 @@ render_row:
         jr .ch
 .tab:   ld a,' '
         call cell
-        ld a,ixh
-        and 7
+        ld a,(ts_m)
+        and ixh
         jr nz,.tab
         jr .ch
 .ff:    ld a,(set_wrap)

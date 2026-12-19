@@ -1,0 +1,10 @@
+jo1|b12.txt|5G10G{C-o}x{C-o}x{TAB}x
+jo2|words.txt|/beta{ENTER}nn{C-o}{C-o}D
+jo3|b12.txt|3Gw5Gw8G{C-o}{C-o}{C-o}x{TAB}{TAB}x
+ts4|hello.c|:set ts=4{ENTER}5G10|x
+ts2|hello.c|:set ts=2{ENTER}6G9|x
+et1|b12.txt|:set et sw=4{ENTER}>>j>>j3>>
+et2|b12.txt|:set et ts=4{ENTER}Aab{TAB}x{ESC}jI{TAB}y{ESC}
+sw4|hello.c|:set sw=4 ts=4{ENTER}>>j>>
+sw3|b12.txt|:set sw=3{ENTER}>>j>>k<<
+ctt|b12.txt|:set et sw=2{ENTER}Ax{C-t}y{ESC}

@@ -8,6 +8,15 @@ seg_yk:     db 0
 seg_hp:     db 0            ; registers, . and macro keys (seg_yk or its own)
 ib_seg:     db 0
 cur_p3:     db 0xFC
+ts_m:       db 7            ; tabstop-1 (1 2 4 8 16)
+sw_v:       db 8            ; shiftwidth
+et_v:       db 0            ; expandtab
+dk_open:    db 0            ; TAB disk names: the list file is open,
+dk_n:       db 0            ;   names read from it,
+dk_dl:      dw 0            ;   length of the word's dir part,
+dk_w:       dw 0            ;   the word,
+dk_dc:      db 0            ;   DEF_CHAN saved
+dk_fn:      ds 64           ;   the list file's name (length first)
 
 m_insert:   db '-- INSERT --',0
 m_replace:  db '-- REPLACE --',0

@@ -60,8 +60,17 @@ tabc2:  ld a,(cmd_prompt)
         or a
         jr z,.ok
 .cmp:   ld a,(hl)
-        cp (ix+0)
+        xor (ix+0)
+        jr z,.cm1
+        cp 0x20                 ; only the case differs?
         jr nz,.no
+        ld a,(hl)
+        or 0x20
+        cp 'a'
+        jr c,.no
+        cp 'z'+1
+        jr nc,.no
+.cm1:
         inc hl
         inc ix
         djnz .cmp
@@ -131,8 +140,7 @@ tc_tab: ld a,(hl)
 tc_buf: ld b,0
 .lp:    ld a,b
         cp NBUF
-        ccf
-        ret c
+        jr nc,tc_dsk
         push bc
         call bt_used
         pop bc
@@ -168,3 +176,13 @@ tc_buf: ld b,0
         ld hl,g_cbuf
         or a
         ret
+; C = index: disk names (help segment)
+tc_dsk: ld a,(tc_ws)
+        ld e,a
+        ld d,0
+        ld hl,cmd_buf
+        add hl,de
+        ld a,(tc_pl)
+        ld b,a
+        ld ix,dk_get
+        jp far3

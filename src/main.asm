@@ -13,6 +13,7 @@
 CH_VID      equ 1
 CH_KBD      equ 2
 CH_FILE     equ 3
+CH_RC       equ 4           ; EPVI.RC at start
 SROWS       equ 25          ; rows on the video page
 TROWS       equ 24          ; text rows (the last row is the status line)
 COLS        equ 80
@@ -22,7 +23,7 @@ TB          equ 0x4000      ; text buffer start (pages 1-2)
 HLB         equ COLS/8      ; hlsearch bitmap bytes per row
 SHW         equ COLS+5+HLB  ; shadow row: chars, mask, cursor, selection, matches, mask2
 WIN         equ 0xC000      ; page 3 window (video / aux segment)
-AUX3        equ 0xE100      ; the diff code (help segment; >= YANK_B)
+AUX3        equ 0xE400      ; the diff code (help segment; >= YANK_B)
 ; the 2nd segment (help, yank): after the help text come
 ; the screen data (read in page 3 while drawing; the video is in page 2)
 font        equ (aux2_end+0xFF) & 0xFF00    ; 9 planes of 256 glyphs
@@ -68,6 +69,7 @@ LF          equ 10
         INCLUDE "p0x.asm"
         INCLUDE "vbuf.asm"
         INCLUDE "p0d.asm"
+        INCLUDE "p0t.asm"
         INCLUDE "data.asm"
 prog_end:
         ; the aux segment image: loaded by EXOS into page 1, then the
@@ -86,6 +88,7 @@ aux_img_end:
 aux2_start:
         INCLUDE "help.asm"
         INCLUDE "x_extab.asm"
+        INCLUDE "x_more3.asm"
 aux2_end:
         ENT
         ; the diff code: after the help segment's data in the file, moved
@@ -95,6 +98,7 @@ a3_load     equ 0x8000+aux2_end-0xC000
         DISP AUX3
 aux3_start:
         INCLUDE "x_diff.asm"
+        INCLUDE "x_sort.asm"
 aux3_end:
         ENT
 A3N         equ aux3_end-aux3_start

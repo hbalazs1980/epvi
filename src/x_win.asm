@@ -389,3 +389,10 @@ win_fixbuf:
 .n:     inc hl
         djnz .lp
         ret
+; Ctrl-O / Ctrl-I (TAB): back / forward in the jump list
+x_cto:  ld ix,jl_back
+        jp far3
+x_cti:  ld ix,jl_fwd
+        jp far3
+x_sort: ld ix,s_sort
+        jp far3
