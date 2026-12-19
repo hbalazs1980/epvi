@@ -1,8 +1,8 @@
-# EPVI 1.6.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.7 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
-EXOS 5-ös típusú .COM program (kb. 35 KB). A felülete angol, ahogy a vimé is.
+EXOS 5-ös típusú .COM program (kb. 40 KB). A felülete angol, ahogy a vimé is.
 Akinek a vim a kezében van, azonnal tudja használni.
 
 ![Indulás](kepek/welcome.png)
@@ -15,11 +15,25 @@ Akinek a vim a kezében van, azonnal tudja használni.
 4. Teljes funkciólista: mozgás, görgetés, beszúrás, szerkesztés, operátorok,
    szövegobjektumok, vizuális mód (blokkos is), keresés és reguláris
    kifejezések, live grep, regiszterek, makrók, jelek, ex parancsok,
-   pufferek, ablakok, beállítások
+   pufferek, ablakok (egymás alatt és egymás mellett), két fájl összevetése
+   (diff), beállítások
 5. Tudnivalók és korlátok
 6. Forrás, fordítás és tesztek
 
 ---
+
+### Újdonságok az 1.7-ben
+
+* **Függőleges osztás:** `:vs név` (`:vsplit`), `:vnew`, `Ctrl-W v`. A két
+  ablak egymás mellett van (39 és 40 oszlop), köztük egy `|` vonal. Az
+  ablakok között `Ctrl-W h` / `Ctrl-W l` (vagy bal / jobb nyíl) vált.
+* **Két fájl összevetése (diff), a vimdiff mintájára:** `:diffsplit név`
+  megnyitja a fájlt a bal oldalon, és összeveti a jobb oldalival. Két nyitott
+  ablaknál `:diffthis` ugyanezt teszi. A különbségek jelölve vannak, a két
+  ablak együtt görög, `]c` / `[c` a következő / előző eltérésre ugrik, `do`
+  átveszi a másik oldal változatát, `dp` átadja a magáét. Részletek lent, a
+  „Két fájl összevetése (diff)” részben. 256 KB memóriától működik.
+* A `:` parancsok neve most 10 betűig lehet hosszú (`:diffupdate`).
 
 ### Javítás az 1.6.1-ben
 
@@ -536,9 +550,11 @@ másolni: `yy`, `:b2`, `p`.
 
 ### Ablakok (osztott képernyő)
 
-A képernyő két ablakra osztható. Fent 11, lent 11 sor szöveg látszik, mindkét
-ablaknak saját státuszsora van (a fájl neve és a kurzor helye). Az aktív
-ablak státuszsora kék. A legalsó sorban az üzenetek és a parancssor vannak.
+A képernyő két ablakra osztható, egymás alá (`:sp`) vagy egymás mellé
+(`:vs`). Egymás alatt fent 11, lent 11 sor szöveg látszik; egymás mellett
+mindkét ablakban 23 sor, a bal ablak 39, a jobb 40 oszlopos, köztük egy `|`
+vonal. Mindkét ablaknak saját státuszsora van (a fájl neve és a kurzor
+helye). Az aktív ablak státuszsora kék. A legalsó sorban az üzenetek és a parancssor vannak.
 A két ablak mutathat két különböző puffert, vagy ugyanazt két helyen: ilyenkor
 a másik ablak is követi a változásokat.
 
@@ -546,13 +562,60 @@ a másik ablak is követi a változásokat.
 |---|---|
 | `:sp` / `:sp név` / `Ctrl-W s` | a képernyő kettéosztása (ugyanaz a puffer / a megadott fájl a felső ablakban) |
 | `:new` / `Ctrl-W n` | kettéosztás, a felső ablakban új, üres puffer |
+| `:vs` / `:vs név` / `Ctrl-W v` | függőleges osztás: két ablak egymás mellett (a megadott fájl a bal ablakban) |
+| `:vnew` | függőleges osztás, a bal ablakban új, üres puffer |
 | `Ctrl-W w` `Ctrl-W W` `Ctrl-W p` | átlépés a másik ablakba |
 | `Ctrl-W j` / `Ctrl-W k` (vagy le / fel nyíl) | az alsó / a felső ablakba |
+| `Ctrl-W h` / `Ctrl-W l` (vagy bal / jobb nyíl) | a bal / a jobb ablakba |
 | `:close` / `Ctrl-W c` | az aktív ablak bezárása |
 | `:only` / `Ctrl-W o` | csak az aktív ablak marad |
 | `:q` `Ctrl-W q` | két ablaknál az aktív ablak bezárása |
 
 ![Két ablak](kepek/split.png)
+
+![Két ablak egymás mellett](kepek/vsplit.png)
+
+### Két fájl összevetése (diff)
+
+A vimdiff mintájára két fájl különbségei egymás mellett látszanak.
+Indítás: nyisd meg az egyik fájlt, aztán `:diffsplit másik` (a másik fájl a
+bal ablakba kerül). Ha már két ablak van nyitva két különböző fájllal,
+`:diffthis` kapcsolja be (egymás alatti ablakokat egymás mellé tesz).
+
+![Diff](kepek/diff.png)
+
+Jelölések:
+
+* **Sötétkék szöveg (a „~” színe):** ez a sor csak ebben a fájlban van meg.
+* **`-----` sor:** kitöltő sor. A másik fájlban ott sorok vannak, amelyek
+  ebből hiányoznak; a kitöltés miatt a két oldal egymással szemben marad.
+* **Kék háttér a soron belül:** módosított sor. Csak az eltérő rész kék (a
+  sor közös eleje és vége nem). Ha egy oldalon semmi sem tér el (a másikba
+  csak beszúrtak), ott egyetlen kék karakter mutatja a helyet.
+* A többi sor mindkét fájlban egyforma.
+
+A két ablak együtt görög (függőlegesen és vízszintesen is), a kurzor sorához
+a másik ablak a megfelelő sort mutatja. Szerkesztés után a program magától
+újra összeveti a fájlokat, amikor normál módba lépsz (beszúrás közben nem).
+
+| Parancs | Hatás |
+|---|---|
+| `:diffsplit név` (`:diffs`) | a fájl megnyitása a bal ablakban és összevetése a jobb oldalival |
+| `:diffthis` (`:difft`) | a két nyitott ablak összevetése |
+| `:diffoff` (`:diffo`) | a jelölés kikapcsolása (a két ablak marad) |
+| `:diffupdate` (`:diffu`) | újra összevetés most |
+| `]c` / `[c` | a következő / az előző eltérés elejére |
+| `do` | az eltérő rész (amelyben a kurzor áll) átvétele a másik ablakból |
+| `dp` | az eltérő rész átadása a másik ablakba |
+
+A `do` és a `dp` egy lépésként visszavonható abban a pufferben, amelyik
+változott. Ha egy blokk egyik oldalon üres (kitöltő sorok), a kurzor a
+kitöltés alatti soron álljon. Ha egy ablak bezárul (`:q`, `:only`) vagy másik
+puffert mutat, a diff kikapcsol.
+
+Sebesség: kis fájloknál azonnali, két 60 KB-os fájlnál kb. 2 másodperc (ez
+minden változtatás után újra lefut). A diff 256 KB memóriától működik (128
+KB-on üzenetet kapsz).
 
 ### Beállítások
 
@@ -594,12 +657,20 @@ Egyszerre több is megadható: `:set nu ic scs`.
   250 karakterében). Pontosabb minta kevesebb találatot ad.
 * Blokkos módban a `$` csak az `A`-nál számít (minden sor végéhez fűz). A
   kiemelés és a többi blokkművelet oszlopai a két sarokból jönnek.
-* Legfeljebb 2 ablak lehet, csak vízszintes osztással (`:vsplit` nincs).
+* Legfeljebb 2 ablak lehet (egymás alatt vagy egymás mellett).
+* A diff a két fájl soraiból 16 bites lenyomatot képez: két különböző sor
+  nagyon ritkán egyformának számíthat. Együtt legfeljebb 8192 sort vet össze.
+  Ha a két fájl nagyon eltér (több mint kb. 120 eltérő sor egy szakaszon),
+  az eredmény helyes, de nem mindig a legrövidebb. Legfeljebb 236 eltérő
+  blokkot és 255 módosított sort jelöl külön; a többi egybe kerül, illetve
+  egészen kék lesz. Egy `do` / `dp` blokk legfeljebb 16 KB lehet, és a sor
+  eltérő részét a program a sor első 250 karakteréig keresi.
 * Az Enterprise karakterkészletében a `#` helyén `£` áll: a képernyőn ez
   látszik, de a billentyű ugyanúgy működik (`:b#`, `:e #`, `#` keresés). A
   `Ctrl-^` nem minden billentyűzetkiosztáson ad kódot, ilyenkor `:b#`.
-* Még nincs benne: 63 KB-nál nagyobb fájlok, függőleges osztás (jön), két
-  fájl összevetése (diff, jön), TAB-kiegészítés a lemez könyvtárából.
+* Még nincs benne: 63 KB-nál nagyobb fájlok, TAB-kiegészítés a lemez
+  könyvtárából (jön), `Ctrl-O` / `Ctrl-I` ugráslista (jön), tab-beállítások
+  (jön), indítófájl (jön), `:sort` (jön).
 * Nagy fájlon a nagyon nagy változtatások visszavonásához a 16 KB-os napló
   kevés lehet (például `dG` egy 60 KB-os fájlon nem vonható vissza), és egy
   regiszterbe legfeljebb 15 KB másolható.
@@ -638,6 +709,15 @@ mindkét oldalán). A távoli szöveget a program darabonként olvassa az 1. lap
 napló vagy egy harmadik saját szegmensben van (ezt a 3. lapra kapcsolja be a
 program, amikor írja vagy olvassa), vagy 128 KB-on a szöveg szegmenseinek
 végén.
+
+A diff kódja (`src/x_diff.asm`) a súgó szegmensének végén van, és onnan, a
+3. lapról fut (a `src/p0d.asm` váltja a 3. lapot a bővített kód és e között).
+Ez a rész nagy gépen szabad, mert ott a regiszterek saját szegmenst kapnak.
+A sorok lenyomatai és a Myers-algoritmus nyomkövetése két ideiglenes
+szegmensben vannak (2. és 1. lap), az eredmény (a blokkok listája) a súgó
+szegmensében marad. A függőleges osztásnál mindkét ablak a teljes sort
+rajzolja, de a másik ablak felét a képernyő másolatából veszi át
+(`vs_merge` a `src/draw.asm`-ban).
 
 A `test/` mappában vannak az emulátoros tesztek (`t*.src`, az elvárt
 kimenetek a `test/expect` mappában). A futtatásukhoz a `tools/run.sh` és a

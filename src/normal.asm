@@ -175,6 +175,8 @@ do_operator:
         jr nc,.k2
         cp K_ESC
         ret z
+        call dop_chk            ; (diff: do dp)
+        ret c
         ld b,a
         ld a,(op_key)
         cp b

@@ -20,6 +20,18 @@ ex_tab:
         db 'x',0 : dw x_x
         db 'xit',0 : dw x_x
         db 'exit',0 : dw x_x
+        db 'vs',0 : dw x_vsplit
+        db 'diffs',0 : dw x_dsplit
+        db 'diffsplit',0 : dw x_dsplit
+        db 'difft',0 : dw x_dthis
+        db 'diffthis',0 : dw x_dthis
+        db 'diffo',0 : dw x_doff
+        db 'diffoff',0 : dw x_doff
+        db 'diffu',0 : dw x_dupd
+        db 'diffupdate',0 : dw x_dupd
+        db 'vsplit',0 : dw x_vsplit
+        db 'vne',0 : dw x_vnew
+        db 'vnew',0 : dw x_vnew
         db 'e',0 : dw x_edit
         db 'edit',0 : dw x_edit
         db 'r',0 : dw ex_r

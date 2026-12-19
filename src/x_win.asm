@@ -14,25 +14,35 @@ win_geom:
         dec a
         jr z,.set
         ld hl,geo2a
-        ld a,b
+        ld a,(win_vert)
+        or a
+        jr z,.h
+        ld hl,geova
+.h:     ld a,b
         or a
         jr z,.set
-        ld hl,geo2b
+        ld de,6
+        add hl,de
 .set:   ld de,wy
         ld bc,3
         ldir
+        ld de,wx
+        ld c,3
+        ldir
         ret
-geo1:   db 0,TROWS,TROWS
-geo2a:  db 0,11,11
-geo2b:  db 12,11,23
+;          wy wrows wsr  wx ww vs_side
+geo1:   db 0,TROWS,TROWS,0,COLS,0
+geo2a:  db 0,11,11,0,COLS,0
+geo2b:  db 12,11,23,0,COLS,0
+geova:  db 0,TROWS-1,TROWS-1,0,COLS/2-1,1
+geovb:  db 0,TROWS-1,TROWS-1,COLS/2,COLS/2,2
 
 x_redraw:
         push af
         push bc
         push de
         push hl
-        ld a,(win_cur)
-        call win_geom
+        call wg_act
         call ensure_visible
         call x_vis_prep
         call render_text        ; (a key: it returns from x_redraw)
@@ -151,7 +161,8 @@ other_render:
         xor 1
         ld (o_win),a
         ld a,(o_force)
-        or a
+        ld hl,dg_on             ; (diff: it scrolls along)
+        or (hl)
         jr nz,.go
         ld a,(o_win)            ; same buffer, changed?
         call w_ptrs
@@ -174,7 +185,7 @@ other_render:
         ld (o_vis),a
         xor a
         ld (vis_on),a
-        call win_save           ; the active window
+        call dg_wsave           ; the active window
         ld a,(o_win)
         call win_take
         ld a,(o_win)
@@ -182,6 +193,7 @@ other_render:
         ld a,1
         ld (r_nocur),a
         ld (no_abort),a
+        call dg_osync
         call ensure_visible
         call render_text
         ld a,(wsr)
@@ -191,6 +203,7 @@ other_render:
         xor a
         ld (r_nocur),a
         ld (no_abort),a
+        ld (ev_lock),a
         ld a,(win_cur)          ; save it, back to the active window
         push af
         ld a,(o_win)
@@ -209,13 +222,20 @@ other_render:
         jp win_geom
 
 ; :sp [file]  :split  Ctrl-W s
+x_vsplit:
+        ld a,1
+        jr x_sp1
 x_split:
+        xor a
+x_sp1:  ld c,a
         ld a,(win_n)
         dec a
         jr z,.ok
         ld hl,m_e36
         jp set_msg
-.ok:    xor a
+.ok:    ld a,c
+        ld (win_vert),a
+        xor a
         ld (win_cur),a
         call win_save           ; both windows show this view
         ld a,1
@@ -232,11 +252,36 @@ x_split:
         ret z
         jp x_edit
 ; :new  Ctrl-W n
+x_vnew: call x_vsplit
+        jr x_wn1
 x_wnew: call x_split
-        ld a,(win_n)
+x_wn1:  ld a,(win_n)
         cp 2
         ret nz
         jp x_enew
+
+; :diffsplit name  :diffthis  :diffoff  :diffupdate
+x_dsplit:
+        call x_vsplit
+x_dthis:
+        ld ix,d_this
+        jp far3
+x_doff: ld ix,d_off
+        jp far3
+x_dupd: ld ix,d_upd
+        jp far3
+; ]c  [c : the next / previous change
+x_rbr:  xor a
+        jr x_brk
+x_lbr:  ld a,1
+x_brk:  push af
+        call get_key
+        cp 'c'
+        pop bc
+        ret nz
+        ld a,b
+        ld ix,d_jump
+        jp far3
 
 ; Ctrl-W w / W / p / j / k: the other window
 win_other:
@@ -293,6 +338,12 @@ cw_tab: db 'w' : dw win_other
         db 'p' : dw win_other
         db 'j' : dw win_down
         db 'k' : dw win_up
+        db 'l' : dw win_down
+        db 'h' : dw win_up
+        db K_RIGHT : dw win_down
+        db K_LEFT : dw win_up
+        db 'v' : dw x_vsplit0
+        db 0x16 : dw x_vsplit0
         db K_DOWN : dw win_down
         db K_UP : dw win_up
         db 's' : dw x_split0
@@ -309,6 +360,9 @@ cw_tab: db 'w' : dw win_other
 x_split0:
         call no_arg
         jp x_split
+x_vsplit0:
+        call no_arg
+        jp x_vsplit
 x_wnew0:
         call no_arg
         jp x_wnew

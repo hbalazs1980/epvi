@@ -8,6 +8,11 @@ start:
         dec a
         ld c,a                  ; the aux image: usually the one before
         call find_aux
+        call map_scr            ; the diff code to its place
+        ld hl,aux2_end+A3N-1
+        ld de,AUX3+A3N-1
+        ld bc,A3N
+        lddr
         call map_aux            ; the aux image runs in page 3
         ld hl,vars_start
         ld de,vars_start+1

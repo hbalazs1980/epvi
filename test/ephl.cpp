@@ -116,6 +116,7 @@ int main(int argc, char **argv) {
     else if (cmd == "pokep") { int a; is >> std::hex >> a; int v; while (is >> std::hex >> v) { vm.writeMemory(a++, uint8_t(v), false); } }
     else if (cmd == "poke") { int a; is >> std::hex >> a; int v; while (is >> std::hex >> v) { vm.writeMemory(a++, uint8_t(v), true); } }
     else if (cmd == "io") { std::string b; vm.listIORegisters(b); std::printf("%s\n", b.c_str()); }
+    else if (cmd == "speek") { int sg,a,n; is >> std::hex >> sg >> a >> n; for (int i=0;i<n;i++) { if(i%16==0) std::printf("\n%04X: ",a+i); std::printf("%02X ", vm.readMemory(sg*0x4000+((a+i)&0x3FFF),false)); } std::printf("\n"); }
     else if (cmd == "vpeek") { int a,n; is >> std::hex >> a >> n; for (int i=0;i<n;i++) { if(i%16==0) std::printf("\n%04X: ",a+i); std::printf("%02X ", vm.readMemory(0x3F0000+((a+i)&0xFFFF),false)); } std::printf("\n"); }
     else if (cmd == "dump") { int a,n; std::string fn; is >> std::hex >> a >> n >> fn; std::FILE *f=std::fopen(fn.c_str(),"wb"); for(int i=0;i<n;i++){uint8_t v=vm.readMemory(a+i,false); std::fwrite(&v,1,1,f);} std::fclose(f); }
     else if (cmd == "clearaudio") audio.data.clear();

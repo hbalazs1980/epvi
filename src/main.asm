@@ -20,8 +20,9 @@ ROWB        equ 9*COLS      ; bytes of one character row in the bitmap
 
 TB          equ 0x4000      ; text buffer start (pages 1-2)
 HLB         equ COLS/8      ; hlsearch bitmap bytes per row
-SHW         equ COLS+4+HLB  ; shadow row: chars, mask, cursor, selection, matches
+SHW         equ COLS+5+HLB  ; shadow row: chars, mask, cursor, selection, matches, mask2
 WIN         equ 0xC000      ; page 3 window (video / aux segment)
+AUX3        equ 0xE100      ; the diff code (help segment; >= YANK_B)
 ; the 2nd segment (help, yank): after the help text come
 ; the screen data (read in page 3 while drawing; the video is in page 2)
 font        equ (aux2_end+0xFF) & 0xFF00    ; 9 planes of 256 glyphs
@@ -66,6 +67,7 @@ LF          equ 10
         INCLUDE "file.asm"
         INCLUDE "p0x.asm"
         INCLUDE "vbuf.asm"
+        INCLUDE "p0d.asm"
         INCLUDE "data.asm"
 prog_end:
         ; the aux segment image: loaded by EXOS into page 1, then the
@@ -86,7 +88,24 @@ aux2_start:
         INCLUDE "x_extab.asm"
 aux2_end:
         ENT
-com_end     equ 0x8000+aux2_end-0xC000
+        ; the diff code: after the help segment's data in the file, moved
+        ; at start to AUX3 (the end of the help segment, free on big machines)
+a3_load     equ 0x8000+aux2_end-0xC000
+        ORG a3_load
+        DISP AUX3
+aux3_start:
+        INCLUDE "x_diff.asm"
+aux3_end:
+        ENT
+A3N         equ aux3_end-aux3_start
+com_end     equ a3_load+A3N
+dtx         equ aux3_end                ; NP x (startA, endA, startB, endB)
+d_lb        equ dtx+NP*4                ; a B line (256)
+d_h         equ d_lb+256                ; hunks: a0, an, b0, bn, pair index
+NH          equ (0x10000-d_h)/10
+        ASSERT NH >= 60
+        ASSERT YANK_B <= AUX3
+        ASSERT com_end <= 0xBF00
         ASSERT YANK_E-YANK_B >= 0x1800
         ASSERT bufv_end-bufv_start <= 0x100
         SAVEBIN "../build/epvi.com",0x00F0,com_end-0x00F0

@@ -24,6 +24,8 @@ more_tab:
         db 0x17 : dw x_ctlw
         db 0x5C : dw x_leader
         db 0x16 : dw x_ctlv
+        db ']' : dw x_rbr
+        db '[' : dw x_lbr
         db 0
 
 ; motions that do_motion does not know (A = key).  CF = none

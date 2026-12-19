@@ -63,9 +63,9 @@ x_ex_cmd:
         jr z,.ind
         cp '<'
         jr z,.ind
-        ; command word -> ex_word (up to 7 letters), bang flag, argument
+        ; command word -> ex_word (up to 10 letters), bang flag, argument
         ld de,ex_word
-        ld b,7
+        ld b,10
 .cw:    ld a,(hl)
         cp 'a'
         jr c,.cwe

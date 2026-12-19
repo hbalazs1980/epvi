@@ -10,6 +10,8 @@ CM_TILDE    equ 0x81
 
 redraw: jp x_redraw              ; (aux: the windows)
 redraw_abort:
+        xor a                   ; (no half-row merging outside redraw)
+        ld (vs_side),a
         pop hl
         pop de
         pop bc
@@ -64,6 +66,7 @@ cursor_vcol:
 ; ---------------------------------------------------------------------
 ; render the text rows into linebuf and blit the ones that changed
 render_text:
+        call dm_rows            ; (diff: which rows are what)
         ld hl,(top_phys)
         ld (rp),hl
         ld hl,(top_line)
@@ -71,11 +74,15 @@ render_text:
         xor a
         ld (rrow),a
         ld (r_eof),a
-.row:   call render_row
+.row:   call dm_fill            ; (a diff filler row: no line)
+        push af
+        call nc,render_row
         ld a,(rrow)
         ld hl,wy
         add a,(hl)              ; the window's first row
         call blit_row
+        pop af
+        jr c,.same
         ld a,(r_cont)           ; (a wrapped line goes on: same line)
         or a
         jr nz,.same
@@ -91,8 +98,10 @@ render_text:
         ret z
         ld a,(no_abort)
         or a
-        jr nz,.row
-        call key_ready          ; a key is waiting: draw the rest later
+        jr z,.ab
+        call pk                 ; (keys are kept meanwhile)
+        jr .row
+.ab:    call key_ready          ; a key is waiting: draw the rest later
         jr z,.row
         pop hl                  ; return from redraw at once
         jp redraw_abort
@@ -111,12 +120,15 @@ render_row:
         ld a,(r_eof)
         or a
         jr z,.text
-        ld a,'~'
-        ld (linebuf),a
+        ld a,(wx)
+        ld l,a
+        ld h,high linebuf
+        ld (hl),'~'
         ld a,CM_TILDE
         ld (row_mask),a
         ret
 .text:  call x_hl_line          ; search matches of this line
+        call dm_line            ; (diff: colour, the differing part)
         ld a,(r_cont)
         ld (r_cnt2),a
         xor a
@@ -129,7 +141,9 @@ render_row:
         jr z,.nonu
         ld hl,(rline)
         inc hl
-        ld de,linebuf
+        ld a,(wx)
+        ld e,a
+        ld d,high linebuf
         call fmt_num5
 .nonu:  ld hl,(leftcol)
         ld (rskip),hl
@@ -137,7 +151,10 @@ render_row:
         ld ixl,a                ; cells left in the window
         ld ixh,0                ; visual column (low byte, for tabs)
         neg
-        add a,low linebuf+COLS
+        ld hl,wx
+        add a,(hl)
+        inc hl
+        add a,(hl)              ; wx + ww - txt_w (linebuf is aligned)
         ld e,a
         ld d,high linebuf       ; DE = first text cell
         ; BC = bytes up to the gap (or to the end)
@@ -297,6 +314,11 @@ blit_row0:
         dec a
         jr .mu
 .mud:   ex de,hl                ; DE = shadow row
+        ld a,(row_mask)
+        ld (row_mask2),a
+        ld a,(vs_side)          ; vertical split: the other half stays
+        or a
+        call nz,vs_merge
         ld hl,linebuf
         ld b,SHW
         push de
@@ -394,17 +416,26 @@ blit_row0:
 .hb1:   dec c
         jr nz,.hb
         pop de
-        ld a,(row_mask)
-        or a
-        jp z,.next
-        ; coloured row: set the palette bits
-        ld b,COLS
+        ld a,(row_mask2)
         ld c,a
+        ld a,(row_mask)
+        or c
+        jp z,.next
+        ; coloured row: set the palette bits (right half, left half)
+        ld b,COLS/2
 .msl:   dec de
         ld a,(de)
         or c
         ld (de),a
         djnz .msl
+        ld a,(row_mask)
+        ld c,a
+        ld b,COLS/2
+.msl2:  dec de
+        ld a,(de)
+        or c
+        ld (de),a
+        djnz .msl2
         jr .next
 .slow:  ld ix,linebuf
         ld c,COLS
@@ -448,8 +479,12 @@ blit_row0:
         pop hl
         jr nc,.ns
         set 0,e
-.ns:    ld a,(row_mask)
-        or e
+.ns:    ld a,d
+        cp COLS/2
+        ld a,(row_mask)
+        jr c,.nl
+        ld a,(row_mask2)
+.nl:    or e
         ld (hl),a
         pop hl
         inc hl
@@ -631,6 +666,108 @@ shadow_bad:
         ld bc,COLS+1
         ldir
         jp map_aux
+
+; vertical split (blit_row0, page 3 = screen data): the half that is
+; not being drawn comes from the shadow row at DE (kept)
+vs_merge:
+        ld a,(brow)
+        cp TROWS
+        ret nc                  ; the command line row
+        push de
+        pop ix
+        push de
+        ld hl,0                 ; HL = shadow offset, DE = linebuf of
+        ld de,linebuf           ;   the other half
+        ld a,(vs_side)
+        dec a
+        jr z,.l
+        ld a,(row_mask)         ; drawing the right half
+        ld (row_mask2),a
+        ld a,(ix+COLS)
+        ld (row_mask),a
+        jr .cp
+.l:     ld l,COLS/2
+        ld e,l
+        ld a,(ix+SHW-1)
+        ld (row_mask2),a
+.cp:    ld a,(ix+COLS)
+        cp 0xFE                 ; the shadow row is not valid: blank
+        jr nz,.ok
+        ld hl,row_mask          ; (its colour too)
+        ld a,(vs_side)
+        dec a
+        jr nz,.z
+        ld hl,row_mask2
+.z:     ld (hl),0
+        jr .sep
+.ok:    push de
+        push ix
+        pop bc
+        add hl,bc
+        ld bc,COLS/2
+        ldir
+        pop de                  ; E = first column of the other half
+        ld a,(row_curs)         ; the cursor / selection over there
+        inc a
+        jr nz,.c1
+        ld a,(ix+COLS+1)
+        call .oth
+        jr nz,.c1
+        ld (row_curs),a
+.c1:    ld a,(sel_c1)
+        ld c,a
+        ld a,(sel_c0)
+        cp c
+        jr c,.s1
+        ld a,(ix+COLS+2)
+        call .oth
+        jr nz,.s1
+        ld (sel_c0),a
+        ld a,(ix+COLS+3)
+        ld (sel_c1),a
+.s1:    ld a,e                  ; the match bits of those 40 columns
+        rrca
+        rrca
+        rrca
+        ld c,a
+        ld b,0
+        push ix
+        pop hl
+        ld de,COLS+4
+        add hl,de
+        add hl,bc
+        ex de,hl
+        ld hl,hl_bits
+        add hl,bc
+        ex de,hl
+        ld bc,HLB/2
+        ldir
+.sep:   ld a,(brow)
+        cp TROWS-1
+        jr nc,.x
+        ld a,'|'
+        ld (linebuf+COLS/2-1),a
+.x:     pop de
+        ret
+; A = a column: Z = it is in the other half (E = its first column)
+.oth:   cp COLS
+        jr nc,.nz
+        push bc
+        ld c,a
+        ld a,e
+        or a
+        ld a,c
+        jr z,.lh
+        cp COLS/2               ; other = right half
+        ccf
+        jr .r
+.lh:    cp COLS/2               ; other = left half
+.r:     pop bc
+        jr nc,.nz
+        cp a
+        ret
+.nz:    or 1
+        ret
 
 ; A = 'U' or 'D': EXOS scroll of the text rows 1..TROWS
 exos_scroll:

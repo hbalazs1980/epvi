@@ -7,10 +7,13 @@
 ensure_visible:
         ld a,(set_nu)
         or a
-        ld a,COLS
+        ld a,(ww)
         jr z,.w
-        ld a,COLS-6
+        sub 6
 .w:     ld (txt_w),a
+        ld a,(ev_lock)          ; (the diff partner: its view is set)
+        or a
+        jr nz,.lk
         ld hl,(cur_line)
         ld de,(top_line)
         or a
@@ -33,8 +36,9 @@ ensure_visible:
 .vok:   ld a,(set_wrap)
         or a
         call nz,ev_wrap
+        call ev_dhook
         call scroll_page
-        ld hl,(cur_line)
+.lk:    ld hl,(cur_line)
         ld de,(top_line)
         or a
         sbc hl,de
@@ -46,8 +50,10 @@ ensure_visible:
         call cursor_vcol        ; HL = vcol
         ld (cur_vcol),hl
         ld a,(set_wrap)
-        or a
+        ld hl,ev_lock
+        or (hl)
         ret nz                  ; (wrap: leftcol stays 0)
+        ld hl,(cur_vcol)
         ld de,(leftcol)
         or a
         sbc hl,de
@@ -195,8 +201,14 @@ render_status:
 .ruler: ld a,(no_ruler)         ; 2 windows: they have their own
         or a
         jr nz,.blit
-.ruler2: ; file name, [+], line,col at column 46
-        ld de,linebuf+46
+.ruler2: ; file name, [+], line,col at column 46 (window: its columns)
+        ld a,(ww)
+        cp COLS
+        ld a,46
+        jr z,.r46
+        ld a,(wx)
+.r46:   ld e,a
+        ld d,high linebuf
         ld hl,fname+1
         ld a,(fname)
         or a
@@ -218,7 +230,13 @@ render_status:
         jr z,.nm
         ld hl,m_plus
         call copy_z
-.nm:    ld de,linebuf+68
+.nm:    ld a,(wx)
+        ld e,a
+        ld a,(ww)
+        add a,e
+        sub 12
+        ld e,a
+        ld d,high linebuf
         ld hl,(cur_line)
         inc hl
         call fmt_dec

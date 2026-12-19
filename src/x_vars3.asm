@@ -18,6 +18,7 @@ o_ub:       dw 0
 o_tend:     dw 0
 win_n:      db 1            ; windows on the screen
 win_cur:    db 0            ; the active one
+win_vert:   db 0            ; 1 = side by side (:vsplit)
 wy:         db 0            ; the window being drawn: first row,
 wrows:      db TROWS        ;   text rows,
 wsr:        db TROWS        ;   status row

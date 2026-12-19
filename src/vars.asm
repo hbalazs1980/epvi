@@ -44,6 +44,22 @@ top_phys:   dw 0
 cur_row:    dw 0
 cur_vcol:   dw 0
 txt_w:      db 0
+wx:         db 0            ; the window being drawn: first column,
+ww:         db COLS         ;   width,
+vs_side:    db 0            ;   1/2 = left/right half of a vertical split
+dg_on:      db 0            ; diff mode
+dg_buf:     ds 2            ; its buffers (left, right)
+dg_sig:     ds 8            ; their undo pointer and length at the last run
+dm_on:      db 0            ; the window being drawn is in diff mode
+dm_side:    db 0            ;   its side (window 0 / 1)
+dm_tf:      db 0            ;   filler rows above its top line
+ev_lock:    db 0            ; ensure_visible keeps top_line, leftcol
+dg_T:       dw 0            ; the active window: top line, left column,
+dg_lc:      dw 0            ;   cursor line
+dg_cl:      dw 0
+dm_t:       ds TROWS        ; rows: 0 line 1 added 2 changed 3 filler
+dm_p:       ds TROWS        ;   changed: the part to mark
+dm_e:       ds TROWS
 set_nu:     db 0
 buf_full:   db 0
 mode:       db 0
@@ -161,7 +177,7 @@ cmd_active: db 0
 cmd_prompt: db 0
 cmd_len:    db 0
 cmd_buf:    ds COLS+2
-ex_word:    ds 8
+ex_word:    ds 11
 ex_bang:    db 0
 ex_arg:     dw 0
 argname:    ds 64
@@ -197,4 +213,5 @@ row_curs:   db 0
 sel_c0:     db 0
 sel_c1:     db 0
 hl_bits:    ds HLB          ; search match cells (hlsearch)
+row_mask2:  db 0            ; colour of columns 40..79
 vars_end:

@@ -100,9 +100,14 @@ bk_scr: ld de,(leftcol)
         sbc hl,de
         ld a,0
         ret c
+        ld a,(wx)
+        ld e,a
+        ld a,(ww)
+        add a,e
+        ld e,a
         ld a,(txt_w)
         neg
-        add a,COLS
+        add a,e
         ld e,a
         ld d,0
         add hl,de

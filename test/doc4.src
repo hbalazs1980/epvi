@@ -1,0 +1,17 @@
+B
+T :e file:b12.txt{ENTER}
+wait 40
+T :vs file:hello.c{ENTER}
+wait 120
+T 5j3w
+wait 60
+S vsplit
+T :q{ENTER}
+wait 80
+T :e file:d1.txt{ENTER}
+wait 40
+T :diffsplit file:d2.txt{ENTER}
+wait 200
+T ]c
+wait 150
+S diff

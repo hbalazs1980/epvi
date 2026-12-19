@@ -1,4 +1,4 @@
- EPVI 1.3 - vim-like editor for the Enterprise 128      (key: next page, ESC)
+ EPVI 1.7 - vim-like editor for the Enterprise 128      (key: next page, ESC)
 
  MOVE   h j k l / arrows   w b e W B E ge  words   0 ^ $ g_ |  in the line
         gg G  5G or :5   H M L   f F t T <ch> ; ,   { } paragraph  % bracket
@@ -24,28 +24,28 @@
 
  :help  page 1/2                                                        EPVI
 ----
- EPVI 1.3 - command line                                (key: next page, ESC)
+ EPVI 1.7 - command line                                (key: next page, ESC)
 
  RANGES  :5  :1,10  :.,$  :%  :'a,'b  :.,+3  :$-2   (visual mode: selection)
-
  LINES   :d  :y  :>  :<  :j  :pu    :m 0  move   :t $  copy   :k a  mark
          :s/old/new/[g][i][I]   :%s/a/b/g   & in new = the match   \/ = /
          :&  :&&   &  repeat :s on this line   g&  on all lines
          :g/pat/cmd  :g!/pat/cmd  :v/pat/cmd   e.g. :g/TODO/d  :v/x/s/a/b/
          @:  repeat the last command line
-
  FILES   :w  :w name  :sav name  :up  :e name  :e!  :r name  :f name
          :wq  :x  ZZ  :q  :q!  ZQ   :wa  :qa  :wqa   Ctrl-G info  Ctrl-L redraw
  BUFFERS :e name opens a new buffer   :ls  list   :b N  :b name  :bn  :bp
          :b#  :e #  the other one   :enew  empty   :bd[!] [N]  delete
- WINDOWS :sp [name]  :new  split the screen   Ctrl-W w j k  go to the other
-         :close  Ctrl-W c    :only  Ctrl-W o    :q  closes the window
+ WINDOWS :sp [name] :new  above/below   :vs [name] :vnew  side by side
+         Ctrl-W s v  split   w h j k l  the other one   c :close   o :only
+ DIFF    :diffsplit name  :diffthis  :diffoff  :diffupdate   ]c [c  next/prev
+         change   do  get it from the other window   dp  put it there  (256 KB)
  SET     :set nu  ic (ignore case)  scs (smart case)  ai (autoindent)  hls  wrap
          no... switches off (:set nowrap); several at once: :set nu ic
- REGS    "a-"z  "A appends  "0 yank  "1 delete  "_ none   "ap  :reg  (12 KB)
+ REGS    "a-"z  "A appends  "0 yank  "1 delete  "_ none   "ap  :reg
  OTHER   :u  :red   count before commands: 3j 5x 2dd 4p 3.
          TAB on the : line completes commands, :set options, buffer names
- A buffer holds up to 25 KB (more memory = more buffers).  CR LF is kept.
+ A buffer holds up to 63 KB (25 KB on 128 KB machines).  CR LF is kept.
  Names without a device: default device; in the emulator write FILE:name.
 
  :help  page 2/2                                                        EPVI
