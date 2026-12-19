@@ -71,3 +71,17 @@ cp_cand:    ds 40
 cp_last:    ds 40
 rs_len:     dw 0
 rs_src:     dw 0
+set_hls:    db 1            ; :set hlsearch (on by default, like neovim)
+hl_off:     db 0            ; :noh
+hl_n:       db 0
+hl_any:     db 0
+hl_on:      db 0
+hl_cb:      dw 0
+hl_lit:     db 0
+hl_atg:     db 0
+hl_cap:     db 0
+hl_pp:      dw 0
+hl_k:       db 0
+hl_nx:      dw 0xFFFF
+hl_ip:      dw 0
+hl_r:       ds 4*HL_MAX

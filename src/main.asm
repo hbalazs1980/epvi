@@ -19,7 +19,8 @@ COLS        equ 80
 ROWB        equ 9*COLS      ; bytes of one character row in the bitmap
 
 TB          equ 0x4000      ; text buffer start (pages 1-2)
-SHW         equ COLS+4      ; shadow row: chars, mask, cursor, selection
+HLB         equ COLS/8      ; hlsearch bitmap bytes per row
+SHW         equ COLS+4+HLB  ; shadow row: chars, mask, cursor, selection, matches
 WIN         equ 0xC000      ; page 3 window (video / aux segment)
 ; the 2nd segment (help, yank): after the help text come
 YK_F        equ (aux2_end+0xFF) & 0xFF00

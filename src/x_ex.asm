@@ -173,8 +173,8 @@ ex_tab:
         db 'bdelete',0 : dw x_bd
         db 'bw',0 : dw x_bd
         db 'bwipeout',0 : dw x_bd
-        db 'noh',0 : dw ex_nop
-        db 'nohlsearch',0 : dw ex_nop
+        db 'noh',0 : dw ex_noh
+        db 'nohlsearch',0 : dw ex_noh
         db 's',0 : dw ex_s
         db 'substitute',0 : dw ex_s
         db 'd',0 : dw ex_d
@@ -1013,6 +1013,9 @@ copy_part:
 ; matching: ignorecase / smartcase and whole words (* #)
 ; search start: s_ic from the options and the pattern
 srch_flags:
+        xor a
+        ld (hl_off),a           ; a new search shows its matches again
+srch_fl2:
         ld a,(set_ic)
         ld (s_ic),a
         or a
@@ -1261,6 +1264,8 @@ set_tab:
         db 'ignorecase',0 : dw set_ic
         db 'scs',0 : dw set_scs
         db 'smartcase',0 : dw set_scs
+        db 'hls',0 : dw set_hls
+        db 'hlsearch',0 : dw set_hls
         db 'ai',0 : dw set_ai
         db 'autoindent',0 : dw set_ai
         db 0

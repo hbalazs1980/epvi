@@ -1,0 +1,409 @@
+; =====================================================================
+;  aux code: hlsearch - every match of the last search pattern is shown
+;  highlighted.  render_row calls x_hl_line before each text line, cell
+;  calls x_hlcell for each visible character while hl_n > 0; the cells
+;  are marked in hl_bits, which blit_row ORs into the row.
+; =====================================================================
+
+HL_MAX  equ 20                  ; matches kept per line
+HL_SCAN equ 250                 ; characters searched per line
+
+; :noh - hide the highlight until the next search
+ex_noh: ld a,1
+        ld (hl_off),a
+        ret
+
+; rp = gap buffer address of the line about to be drawn: collect its
+; matches as [first, last] address pairs in hl_r
+x_hl_line:
+        xor a
+        ld (hl_n),a
+        ld (hl_k),a
+        ld hl,hl_r
+        ld (hl_ip),hl
+        ld hl,0xFFFF
+        ld (hl_nx),hl
+        ld a,(r_eof)
+        or a
+        ret nz
+        ld a,(rrow)
+        or a
+        jr z,.setup             ; the first row: look at the pattern
+        ld a,(hl_on)
+        or a
+        ret z
+        ld bc,(hl_cb)
+        jp .cs
+.setup: ld (hl_on),a
+        ld a,(set_hls)
+        or a
+        ret z
+        ld a,(hl_off)
+        or a
+        ret nz
+        ld a,(pat_len)
+        or a
+        ret z
+        call srch_fl2
+        call buf_len
+        ld (s_len),hl
+        ; C, B = the possible first characters (hl_any: any character)
+        xor a
+        ld (hl_any),a
+        ld (hl_lit),a
+        ld a,(s_word)
+        or a
+        jr nz,.nl
+        ld hl,search_pat        ; no special character: plain text
+        ld a,(pat_len)
+        ld b,a
+.pl:    ld a,(hl)
+        inc hl
+        push hl
+        push bc
+        ld hl,hl_meta
+        ld bc,hl_meta_n
+        cpir
+        pop bc
+        pop hl
+        jr z,.nl
+        djnz .pl
+        ld a,1
+        ld (hl_lit),a
+.nl:
+        ld hl,search_pat
+        ld c,(hl)
+        ld a,(s_word)
+        or a
+        jr nz,.lit
+        ld a,c
+        push hl
+        ld hl,hl_meta
+        ld b,hl_meta_n
+.mt:    cp (hl)
+        jr z,.any0
+        inc hl
+        djnz .mt
+        pop hl
+        ld a,(pat_len)
+        cp 2
+        jr c,.lit
+        inc hl
+        ld a,(hl)
+        cp '*'
+        jr z,.any
+        cp 0x5C
+        jr nz,.lit
+        inc hl
+        ld a,(hl)
+        cp '='
+        jr z,.any
+        cp '?'
+        jr z,.any
+        cp '{'
+        jr nz,.lit
+        jr .any
+.any0:  pop hl
+.any:   ld a,1
+        ld (hl_any),a
+.lit:   ld b,c
+        ld a,(s_ic)
+        or a
+        jr z,.cs0
+        ld a,c
+        or 0x20
+        cp 'a'
+        jr c,.cs0
+        cp 'z'+1
+        jr nc,.cs0
+        xor 0x20
+        ld b,a                  ; upper case
+        or 0x20
+        ld c,a                  ; lower case
+.cs0:   ld (hl_cb),bc
+        ld a,1
+        ld (hl_on),a
+.cs:    ld ixl,HL_SCAN          ; characters left to look at
+        ld hl,(rp)
+        call hl_run
+.go:    ld a,(hl_any)
+        or a
+        jr nz,.scana
+.scan:  ld a,d
+        or e
+        jr z,.bnd
+        ld a,(hl)
+        cp LF
+        ret z
+        cp c
+        jr z,.cand
+        cp b
+        jr z,.cand
+        inc hl
+        dec de
+        dec ixl
+        jr nz,.scan
+        ret
+.scana: ld a,d
+        or e
+        jr z,.bnd
+        ld a,(hl)
+        cp LF
+        ret z
+        jr .cand
+.adv:   inc hl
+        dec de
+        dec ixl
+        jr nz,.go
+        ret
+.bnd:   ld a,(hl_atg)
+        or a
+        ret z                   ; end of the text
+        ld hl,(tend)
+        ld de,(ge)
+        or a
+        sbc hl,de
+        ex de,hl                ; DE = bytes after the gap
+        xor a
+        ld (hl_atg),a
+        ld hl,(ge)
+        jr .go
+.cand:  ld (hl_pp),hl
+        push ix
+        push bc
+        push de
+        ; logical position
+        ld a,(hl_atg)
+        or a
+        jr nz,.lg
+        ld de,(ge)
+        or a
+        sbc hl,de
+        ld de,(gs)
+        add hl,de
+.lg:    ld de,-TB
+        add hl,de
+        ld (s_p),hl
+        ld a,(hl_lit)
+        or a
+        jr z,.rx
+        call hl_litm            ; plain text: compare here
+        jr c,.rx                ; (it would cross the gap)
+        jr nz,.no
+        jr .hit
+.rx:    call match_at
+        jr nz,.no
+.hit:   ld hl,(m_len)
+        ld a,h
+        or l
+        jr z,.no                ; an empty match shows nothing
+        ld a,(hl_n)
+        cp HL_MAX
+        jr nc,.full
+        inc a
+        ld (hl_n),a
+        ld (hl_k),a
+        dec a
+        add a,a
+        add a,a
+        ld e,a
+        ld d,0
+        ld hl,hl_r
+        add hl,de
+        ld de,(hl_pp)
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld a,(hl_n)
+        dec a
+        jr nz,.nf
+        ld (hl_nx),de           ; the first match
+.nf:    push hl
+        ld hl,(s_p)
+        ld de,(m_len)
+        add hl,de
+        dec hl
+        call hl_phys
+        ex de,hl
+        pop hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        ; go on after the match
+        ld hl,(s_p)
+        ld de,(m_len)
+        add hl,de
+        call hl_phys
+        pop de
+        pop bc
+        pop ix
+        call hl_run
+        jp .go
+.full:  pop de
+        pop bc
+        pop ix
+        ret
+.no:    pop de
+        pop bc
+        pop ix
+        ld hl,(hl_pp)
+        jp .adv
+
+; Z = the plain text pattern is at hl_pp (m_len = its length);
+; CF = it would run past the gap or the end: ask match_at
+hl_litm:
+        ld hl,(hl_pp)
+        ld a,(pat_len)
+        ld e,a
+        ld d,0
+        ld (m_len),de
+        add hl,de
+        ex de,hl
+        ld hl,(tend)
+        ld a,(hl_atg)
+        or a
+        jr z,.t
+        ld hl,(gs)
+.t:     or a
+        sbc hl,de
+        ret c
+        ld hl,(hl_pp)
+        ld de,search_pat
+        ld a,(pat_len)
+        ld b,a
+.lp:    ld a,(de)
+        call ch_eq
+        jr nz,.nm
+        inc hl
+        inc de
+        djnz .lp
+        xor a
+        ret
+.nm:    or 1
+        ret
+
+hl_meta:    db ".[\\^*~$"
+hl_meta_n   equ $-hl_meta
+
+; HL = gap buffer address -> DE = bytes to the gap (hl_atg = 1) or to
+; the end of the text
+hl_run: push hl
+        ex de,hl
+        ld hl,(gs)
+        or a
+        sbc hl,de
+        jr c,.aft
+        ex de,hl
+        ld a,1
+        ld (hl_atg),a
+        pop hl
+        ret
+.aft:   ld hl,(tend)
+        or a
+        sbc hl,de
+        ex de,hl
+        xor a
+        ld (hl_atg),a
+        pop hl
+        ret
+
+; HL = logical position -> HL = its address in the gap buffer
+hl_phys:
+        push bc
+        ld de,TB
+        add hl,de
+        push hl
+        ld de,(gs)
+        or a
+        sbc hl,de
+        pop hl
+        jr c,.r
+        ex de,hl
+        ld hl,(ge)
+        ld bc,(gs)
+        or a
+        sbc hl,bc
+        add hl,de
+.r:     pop bc
+        ret
+
+; HL = address after the character, DE = its cell in linebuf: mark the
+; cell when the character is inside a match.  The cells come in text
+; order, so hl_ip only moves forward through the sorted matches.
+x_hlcell:
+        push hl
+        push de
+        push bc
+        dec hl
+        ex de,hl                ; DE = the character's address
+        ld hl,(hl_ip)
+.lp:    ld a,(hl_k)
+        or a
+        jr z,.none
+        push hl
+        inc hl
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a                  ; HL = last
+        or a
+        sbc hl,de
+        pop hl
+        jr nc,.in               ; not past this match
+        inc hl
+        inc hl
+        inc hl
+        inc hl
+        ld (hl_ip),hl
+        ld a,(hl_k)
+        dec a
+        ld (hl_k),a
+        jr z,.none
+        ld a,(hl)               ; the next match starts here
+        ld (hl_nx),a
+        inc hl
+        ld a,(hl)
+        ld (hl_nx+1),a
+        dec hl
+        jr .lp
+.none:  ld hl,0xFFFF
+        ld (hl_nx),hl
+        jr .out
+.in:    ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a                  ; HL = first
+        ex de,hl
+        or a
+        sbc hl,de
+        jr c,.out               ; before the match
+        pop bc
+        pop de
+        push de
+        push bc
+        ld a,e
+        and 7
+        ld b,a
+        ld a,e
+        rrca
+        rrca
+        rrca
+        and 0x1F
+        ld l,a
+        ld h,0
+        ld de,hl_bits
+        add hl,de
+        ld a,1
+        inc b
+.sh:    dec b
+        jr z,.sd
+        add a,a
+        jr .sh
+.sd:    or (hl)
+        ld (hl),a
+.out:   pop bc
+        pop de
+        pop hl
+        ret

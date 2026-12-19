@@ -112,7 +112,8 @@ render_row:
         ld a,CM_TILDE
         ld (row_mask),a
         ret
-.text:  ld a,(set_nu)
+.text:  call x_hl_line          ; search matches of this line
+        ld a,(set_nu)
         or a
         jr z,.nonu
         ld hl,(rline)
@@ -228,6 +229,18 @@ cell:
         ld a,(vis_on)
         or a
         call nz,x_selcell       ; visual selection
+        ld a,(hl_k)             ; search match (hlsearch) here?
+        or a
+        jr z,.nohl
+        push de
+        ld de,(hl_nx)
+        scf
+        sbc hl,de
+        add hl,de               ; CF = before the next match
+        inc hl
+        pop de
+        call nc,x_hlcell
+.nohl:
         inc de
         dec ixl
         ret
@@ -237,10 +250,13 @@ cell:
 ; blit the row if it changed
 blit_row:
         call blit_row0
-        ld a,0xFF               ; no selection on the next row
-        ld (sel_c0),a
-        xor a
-        ld (sel_c1),a
+        ld hl,sel_c0            ; no highlight on the next row
+        ld (hl),0xFF
+        inc hl
+        ld b,HLB+1
+.rs:    ld (hl),0
+        inc hl
+        djnz .rs
         jp map_aux              ; page 3 is the aux segment outside drawing
 blit_row0:
         ld (brow),a
@@ -323,7 +339,33 @@ blit_row0:
         inc hl
         djnz .sel
         pop de
-.nosel: ld a,(row_mask)
+.nosel: ; search matches (hlsearch): one bit per cell
+        push de
+        ld hl,-COLS
+        add hl,de
+        ld de,hl_bits
+        ld c,COLS/8
+.hb:    ld a,(de)
+        inc de
+        or a
+        jr z,.hb0
+        ld b,8
+.hbb:   rrca
+        jr nc,.hbn
+        set 0,(hl)
+.hbn:   inc hl
+        djnz .hbb
+        jr .hb1
+.hb0:   ld a,8
+        add a,l
+        ld l,a
+        adc a,h
+        sub l
+        ld h,a
+.hb1:   dec c
+        jr nz,.hb
+        pop de
+        ld a,(row_mask)
         or a
         jp z,.next
         ; coloured row: set the palette bits
@@ -350,11 +392,32 @@ blit_row0:
         ld a,(sel_c0)
         dec a
         cp d
-        jr nc,.ns
+        jr nc,.ns0
         ld a,(sel_c1)
         dec a
         cp d
-        jr c,.ns
+        jr c,.ns0
+        set 0,e
+.ns0:   push hl
+        ld a,d
+        rrca
+        rrca
+        rrca
+        and 0x1F
+        add a,low hl_bits
+        ld l,a
+        ld a,high hl_bits
+        adc a,0
+        ld h,a
+        ld a,d
+        and 7
+        ld b,a
+        inc b
+        ld a,(hl)
+.sb:    rrca
+        djnz .sb
+        pop hl
+        jr nc,.ns
         set 0,e
 .ns:    ld a,(row_mask)
         or e

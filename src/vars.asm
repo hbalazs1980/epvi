@@ -155,4 +155,5 @@ row_mask:   db 0
 row_curs:   db 0
 sel_c0:     db 0
 sel_c1:     db 0
+hl_bits:    ds HLB          ; search match cells (hlsearch)
 vars_end:
