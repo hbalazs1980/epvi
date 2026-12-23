@@ -194,9 +194,12 @@ vert_to:                        ; HL = target line
 
 m_down_nb:
         call m_down
-        jp first_nb
+        jr nb_chk
 m_up_nb:
         call m_up
+nb_chk: ld a,(mfail)            ; (- at the top: the cursor stays)
+        or a
+        ret nz
         jp first_nb
 
 m_bol:  jp line_start
@@ -376,8 +379,13 @@ m_w2:   ld (bigword),a
         or a
         sbc hl,de
         ret z
+        call cur_pos
+        push hl
         ld hl,(w_line)
         call goto_line
+        call at_eol             ; (an empty line: on to the next one)
+        pop hl
+        jp z,goto_pos
         jp line_end
 
 w_once:
