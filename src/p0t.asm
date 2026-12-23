@@ -234,3 +234,23 @@ rg_big: ld a,(yank_line)
 .y:     xor a
         ret
 big_mot: db '%()`/?nN{}',0
+
+; a search as the motion of an operator (aux mot2: A = / ? n N)
+s_mkeys: db '/?nN',0
+smot:
+        ld hl,.sk
+        push hl
+        cp 'n'
+        jp z,c_n
+        cp 'N'
+        jp z,c_N
+        cp '/'
+        jp z,c_search_f
+        jp c_search_b
+.sk:    call cur_pos            ; not found: the operator is not done
+        ld de,(op_start)
+        or a
+        sbc hl,de
+        call z,mfailed
+        or a
+        ret

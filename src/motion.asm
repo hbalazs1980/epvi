@@ -443,6 +443,8 @@ m_bb:   ld a,1
         jr m_b2
 m_b:    xor a
 m_b2:   ld (bigword),a
+        call cur_pos
+        push hl
         call count1
         ld b,h
         ld c,l
@@ -453,7 +455,12 @@ m_b2:   ld (bigword),a
         ld a,b
         or c
         jr nz,.cnt
-        ret
+        call cur_pos            ; at the start of the text: failed
+        pop de
+        or a
+        sbc hl,de
+        ret nz
+        jp mfailed
 b_once:
         call left1
         ret c
@@ -495,72 +502,24 @@ fchar:  ld (last_fcmd),a
         jp z,mfailed
         ld (last_fch),a
         ld a,(last_fcmd)
+        or a
         jr find_char
 m_semi:
         ld a,(last_fcmd)
         or a
         jp z,mfailed
+        scf
         jr find_char
 m_comma:
         ld a,(last_fcmd)
         or a
         jp z,mfailed
         xor 0x20                ; f <-> F, t <-> T
-; A = f/F/t/T, last_fch = character
+        scf
+; A = f/F/t/T, last_fch = character, CF = a repeat (; ,)
 find_char:
-        ld (fc_cmd),a
-        call cur_pos
-        ld (fc_start),hl
-        call count1
-        ld b,h
-        ld c,l
-        ld a,(fc_cmd)
-        cp 'f'
-        jr z,.fwd
-        cp 't'
-        jr z,.fwd
-        ; backwards
-.bk:    push bc
-.bl:    call at_bol
-        jr z,.fail
-        call left1
-        call cur_char
-        ld hl,last_fch
-        cp (hl)
-        jr nz,.bl
-        pop bc
-        dec bc
-        ld a,b
-        or c
-        jr nz,.bk
-        ld a,(fc_cmd)
-        cp 'T'
-        ret nz
-        jp right1
-.fwd:
-.fw:    push bc
-.fl:    call right1
-        jr c,.fail
-        call cur_char
-        jr z,.fail
-        ld hl,last_fch
-        cp (hl)
-        jr nz,.fl
-        pop bc
-        dec bc
-        ld a,b
-        or c
-        jr nz,.fw
-        ld a,MT_INCL
-        ld (mtype),a
-        ld a,(fc_cmd)
-        cp 't'
-        ret nz
-        jp left1
-.fail:  pop bc
-.fail0: ld hl,(fc_start)
-        call goto_pos
-        jp mfailed
+        ld ix,h_find
+        jp far3
 
 ; ---------------------------------------------------------------------
 ; } {: next / previous empty line
@@ -624,72 +583,5 @@ m_para_b:
 
 ; % : matching bracket
 m_percent:
-        ld a,MT_INCL
-        ld (mtype),a
-        call cur_pos
-        ld (fc_start),hl
-.find:  call cur_char           ; find a bracket on the line
-        jp z,.fail
-        ld hl,br_tab
-        ld b,6
-.tb:    cp (hl)
-        jr z,.got
-        inc hl
-        djnz .tb
-        call right1
-        jr .find
-.got:   ld c,a                  ; this bracket
-        ld a,b
-        dec a
-        xor 1                   ; partner index
-        ld e,a
-        ld d,0
-        push hl
-        ld hl,br_tab+5
-        or a
-        sbc hl,de
-        ld a,(hl)
-        pop hl
-        ld (pm_other),a
-        ld a,c
-        ld (pm_this),a
-        ld a,b                  ; 6,4,2 = opening (forward)
-        and 1
-        ld hl,1
-        ld (pm_depth),hl
-        jr nz,.back
-.fwd:   call right1
-        jr c,.fail
-        call cur_char
-        call pm_count
-        jr nz,.fwd
-        ret
-.back:  call left1
-        jr c,.fail
-        call cur_char
-        call pm_count
-        jr nz,.back
-        ret
-.fail:  ld hl,(fc_start)
-        call goto_pos
-        jp mfailed
-pm_count:                       ; A = char: depth +-; Z = depth 0
-        ld hl,pm_this
-        cp (hl)
-        jr nz,.o
-        ld hl,(pm_depth)
-        inc hl
-        ld (pm_depth),hl
-        ld a,1
-        or a
-        ret
-.o:     ld hl,pm_other
-        cp (hl)
-        ret nz
-        ld hl,(pm_depth)
-        dec hl
-        ld (pm_depth),hl
-        ld a,h
-        or l
-        ret
-br_tab: db '()[]{}'
+        ld ix,h_perc
+        jp far3

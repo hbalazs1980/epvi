@@ -5,6 +5,7 @@ esc_pos:    db 27,'=',0x21,0x21
 esc_scr:    db 27,'U',0x21,0x20+TROWS
 seg_aux:    db 0
 seg_yk:     db 0
+fseg:       db 0            ; the code segment in page 3 (map_aux)
 seg_hp:     db 0            ; registers, . and macro keys (seg_yk or its own)
 ib_seg:     db 0
 cur_p3:     db 0xFC

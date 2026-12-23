@@ -3,28 +3,63 @@
 ;  x_diff.asm), and the diff hooks of the drawing
 ; =====================================================================
 
-; IX = diff routine: run it with the help segment in page 3
-far3:   call map_scr
+; IX = a routine of the help segment (far3) or of the diff segment
+; (farD): run it with that segment in page 3 (nested calls keep fseg)
+farD:   push hl
+        ld hl,seg_dx
+        jr fx
+; IX = aux routine, called from the help or diff code
+far_a:  push hl
+        ld hl,seg_aux
+        jr fx
+far3:   push hl
+        ld hl,seg_yk
+fx:     push af
+        ld a,(fseg)
+        push af                 ; the caller's fseg
+        ld a,(hl)
+        ld (fseg),a
+        call map_aux
+        pop hl                  ; H = old fseg
+        pop af
+        ex (sp),hl              ; HL back; the old fseg on the stack
         call .j
+        ex (sp),hl
+        push af
+        ld a,h
+        ld (fseg),a
+        pop af
+        pop hl
         jp map_aux
 .j:     jp (ix)
-; IX = aux routine, called from the diff code
-far_a:  call map_aux
-        call far3.j
-        jp map_scr
-; A = byte at HL in the aux segment / byte A there (from the diff code)
-rd_aux: call map_aux
+; A = byte at HL in the aux segment / byte A there (from that code)
+rd_aux: call map_ax
         ld a,(hl)
-        jp map_scr
-wr_aux: call map_aux
+        jp map_aux
+wr_aux: call map_ax
         ld (hl),a
-        jp map_scr
+        jp map_aux
+map_ax: push af
+        ld a,(seg_aux)
+        out (0xB3),a
+        pop af
+        ret
+
+; IX = diff / sort routine (from the aux code): needs its segment
+x_dx:   ld c,a
+        ld a,(seg_dx)
+        or a
+        ld a,c
+        jp nz,farD
+        ld hl,m_256
+        jp set_msg
+m_256:  db 'E: needs 256 KB or more',0
 
 ; x_redraw: the active window (is the diff still right?)
 wg_act: ld a,(dg_on)
         or a
         ld ix,d_check
-        call nz,far3
+        call nz,farD
         ld a,(win_cur)
         call win_geom
         ld a,(win_cur)
@@ -52,7 +87,7 @@ dg_osync:
         ld a,1
         ld (ev_lock),a
         ld ix,d_osync
-        jp far3
+        jp farD
 ; ensure_visible: filler rows take room too
 ev_dhook:
         ld a,(dm_on)
@@ -62,14 +97,14 @@ ev_dhook:
         or a
         ret nz
         ld ix,d_evis
-        jp far3
+        jp farD
 ; render_text: the rows of the window
 dm_rows:
         ld a,(dm_on)
         or a
         ret z
         ld ix,d_rows
-        jp far3
+        jp farD
 ; A = dm_t of this row, HL = its entry
 dm_row: ld a,(rrow)
         ld e,a
@@ -184,7 +219,7 @@ dop_chk:
         cp 'p'
         jr nz,.n
 .y:     ld ix,d_dop
-        call far3
+        call farD
         scf
         ret
 .n:     ld a,b

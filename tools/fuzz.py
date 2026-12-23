@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+# random vim command sequences for vdiff.py:  fuzz.py SEED N > cases
+import random, sys
+seed=int(sys.argv[1]); n=int(sys.argv[2]); R=random.Random(seed)
+files=['words.txt','hello.c','pp.txt','lw.txt']
+mot=['h','j','k','l','w','b','e','W','B','E','0','^','$','gg','G','{','}','%','H','L','M','ge','_',
+     'f{c}','t{c}','F{c}','T{c}',';',',','+','-']
+obj=['iw','aw','iW','aW','i(','a(','ib','ab','i"','a"','i{','a{','ip','ap',"i'",'it'][:14]
+chars='aeiotnrs (){}";,.'
+txt=['x','ab','hello','  q','(z)','1','foo bar']
+def c(): return R.choice(chars).replace(' ','x') if False else R.choice('aeioutnrs(),;')
+def cnt(): return R.choice(['','','','2','3'])
+def m():
+    s=R.choice(mot).replace('{c}',c()); return cnt()+s
+def cmd():
+    k=R.random()
+    if k<0.25: return m()
+    if k<0.45:
+        o=R.choice(['d','c','y','d','>','<','gU','gu','g~'])
+        return cnt()+o+(R.choice(obj) if R.random()<0.35 else m())+('X{ESC}' if o=='c' else '')
+    if k<0.55:
+        o=R.choice(['x','X','D','J','~','p','P','dd','yy','cc','S','s','C','>>','<<','.','.','gJ'])
+        return cnt()+o+('Y{ESC}' if o in ('cc','S','s','C') else '')
+    if k<0.68: return R.choice(['i','a','o','O','A','I'])+R.choice(txt)+'{ESC}'
+    if k<0.74: return 'r'+c()
+    if k<0.82: return R.choice(['v','V'])+m()+R.choice(['d','y','cZ{ESC}','>','<','~','U','u','J','x','r'+c()])
+    if k<0.86: return R.choice(['*','#','n','N'])
+    if k<0.90: return '/'+R.choice(['a','e','t','in','()'])+'{ENTER}'
+    if k<0.94: return R.choice(['ma','mb'])+m()+R.choice(["d'a","y`a","c'b"])
+    if k<0.97: return 'R'+R.choice(txt)+R.choice(['','{ERASE}','{ERASE}{ERASE}'])+'{ESC}'
+    return R.choice([':s/a/X/{ENTER}',':%s/e/E/g{ENTER}',':2,3d{ENTER}',':g/a/d{ENTER}',':1t${ENTER}',':2m0{ENTER}'])
+for i in range(n):
+    seq=''.join(cmd() for _ in range(R.randint(3,7)))
+    print(f'z{seed}_{i}|{R.choice(files)}|{seq}')

@@ -265,11 +265,11 @@ x_dsplit:
         call x_vsplit
 x_dthis:
         ld ix,d_this
-        jp far3
+        jp x_dx
 x_doff: ld ix,d_off
-        jp far3
+        jp x_dx
 x_dupd: ld ix,d_upd
-        jp far3
+        jp x_dx
 ; ]c  [c : the next / previous change
 x_rbr:  xor a
         jr x_brk
@@ -281,7 +281,7 @@ x_brk:  push af
         ret nz
         ld a,b
         ld ix,d_jump
-        jp far3
+        jp x_dx
 
 ; Ctrl-W w / W / p / j / k: the other window
 win_other:
@@ -393,4 +393,4 @@ win_fixbuf:
 x_cto:  jp jl_back
 x_cti:  jp jl_fwd
 x_sort: ld ix,s_sort
-        jp far3
+        jp x_dx

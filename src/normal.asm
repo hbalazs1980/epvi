@@ -309,7 +309,9 @@ op_apply:
         add hl,de
         ex de,hl
 .incok: ld (rb),de
-.ni:    ld a,(mtype)
+.ni:    ld ix,h_dlr             ; d over lines: linewise? (vim rule)
+        call far3
+        ld a,(mtype)
         cp MT_LINE
         jr nz,.go
         ld hl,(ra)              ; whole lines
@@ -475,6 +477,7 @@ op_ind2:
         ld (ind_last),hl
         ld hl,(ra)
         call goto_pos
+        call line_start         ; (Visual v: ra can be inside the line)
 .ln:    ld a,(ind_dir)
         or a
         jr nz,.un
@@ -931,6 +934,8 @@ insert_mode:
         ld a,1
 insert_mode2:
         ld (mode),a
+        ld ix,rs_init           ; (Replace: no old characters kept yet)
+        call far3
 .mv:    call x_ins_mark         ; where the new text starts (Ctrl-U)
 .lp:    call get_key
         call clear_msg
@@ -943,15 +948,15 @@ insert_mode2:
         cp 8
         jr z,.bs
         cp K_DEL
-        jr z,.del
+        jp z,.del
         cp K_LEFT
-        jr z,.left
+        jp z,.left
         cp K_RIGHT
-        jr z,.right
+        jp z,.right
         cp K_UP
-        jr z,.up
+        jp z,.up
         cp K_DOWN
-        jr z,.down
+        jp z,.down
         cp K_TAB
         jr z,.tab
         cp ' '
@@ -964,15 +969,19 @@ insert_mode2:
         ld a,(mode)
         cp 2
         jr nz,.i
-        call at_eol             ; replace mode: overwrite
-        call nz,del_fwd
+        ld ix,rs_ovr            ; replace mode: overwrite (keeps the old
+        call far3               ; character for BS)
 .i:     ld a,b
         call ins_char
         jr nc,.lp
         ld hl,m_full
         call set_msg
         jr .lp
-.enter: ld a,LF
+.enter: ld a,(mode)
+        cp 2
+        ld ix,rs_nl
+        call z,far3
+        ld a,LF
         call ins_char
         call auto_ind
         jr .lp
@@ -983,11 +992,17 @@ insert_mode2:
         ld a,K_TAB
         jr z,.ins
         call ins_sp
-        jr .lp
-.bs:    call del_back
-        jr .lp
+        jp .lp
+.bs:    ld a,(mode)
+        cp 2
+        ld ix,rs_bs             ; Replace: the old character back
+        jr z,.bs3
+        call del_back
+        jp .lp
+.bs3:   call far3
+        jp .lp
 .del:   call del_fwd
-        jr .lp
+        jp .lp
 .left:  call at_bol
         call nz,left1
         jp .lp

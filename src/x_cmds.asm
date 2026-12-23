@@ -53,6 +53,10 @@ mot2:   cp "'"
         cp 'i'
         jr z,.obj
         cp 'a'
+        jr z,.obj
+        ld hl,s_mkeys           ; d/pat  y?pat  cn  dN ...
+        call in_list
+        jp z,smot
         scf
         ret nz
 .obj:   push af

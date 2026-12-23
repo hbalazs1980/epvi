@@ -674,8 +674,8 @@ to_brk: call cur_pos
         dec hl
         call pk
         jr .bl
-.no:    scf
-        ret
+.no:    ld ix,h_tbn             ; not in a block: the next one (vim 9.1)
+        jp far3
 .open:  ld (to_s),hl
         ; forward to the matching close bracket
         ld bc,0

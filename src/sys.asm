@@ -8,11 +8,6 @@ start:
         dec a
         ld c,a                  ; the aux image: usually the one before
         call find_aux
-        call map_scr            ; the diff code to its place
-        ld hl,aux2_end+A3N-1
-        ld de,AUX3+A3N-1
-        ld bc,A3N
-        lddr
         call map_aux            ; the aux image runs in page 3
         ld hl,vars_start
         ld de,vars_start+1
@@ -29,7 +24,8 @@ start:
         call sys_out
         jp nz,fatal_video
         call pool_alloc         ; then all free segments are ours
-        call heap_init        ; registers: a segment of their own?
+        ld ix,heap_init         ; registers, diff code: own segments?
+        call far3
         call x_buf_first        ; the first buffer
         jp c,no_memory
         call font_capture
@@ -61,6 +57,7 @@ find_aux:
         pop de
         ld a,c
         ld (seg_aux),a
+        ld (fseg),a
         jp sys_in
 .nx:    pop de
         dec c
@@ -70,7 +67,7 @@ find_aux:
 aux_magic: db "EPVI-AUX"
 ; at the exit: no stale magic in freed memory
 yk_wipe:
-        call map_aux
+        call map_ax
         xor a
         ld (aux_start),a
         jp sys_in
@@ -548,17 +545,3 @@ vid_init:   db 27,'o',27,'s'
             db 27,'C',0x00,0x92,0x92,0x00,0x24,0xFF,0x00,0x24
 vid_init_e:
 
-; at start: a big machine gives the registers a segment of their own
-; (15 KB), else they share the help segment
-heap_init:                      ; (page 3 = aux)
-        ld a,(seg_yk)
-        ld (seg_hp),a
-        ld hl,YANK_B
-        ld a,(pool_n)
-        cp 6
-        jr c,.sh
-        call pool_take
-        ld (seg_hp),a
-        ld hl,0xC000
-.sh:    ld (heap_end),hl
-        ret

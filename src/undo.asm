@@ -7,9 +7,11 @@ U_INS   equ 1
 U_DEL   equ 2
 U_MARK  equ 3
 
+; (page 3: the segment of the code that runs now: aux, or help / diff
+; code in a far3 / farD call)
 map_aux:
         push af
-        ld a,(seg_aux)
+        ld a,(fseg)
         ld (cur_p3),a
         out (0xB3),a
         pop af
