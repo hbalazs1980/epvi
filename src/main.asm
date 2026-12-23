@@ -105,7 +105,17 @@ aux3_start:
 aux3_end:
         ENT
 A3N         equ aux3_end-aux3_start
-com_end     equ a3_load+A3N
+        ; one-time start-up code: in the help segment after the diff code
+        ; image (that memory is the yank area later)
+        ORG a3_load+A3N
+        DISP aux2_end+A3N
+init_start:
+        INCLUDE "x_init.asm"
+init_end:
+        ENT
+        ASSERT init_start >= YANK_B
+        ASSERT init_end <= YANK_E
+com_end     equ a3_load+A3N+init_end-init_start
 dtx         equ aux3_end                ; NP x (startA, endA, startB, endB)
 d_lb        equ iobuf                   ; a B line (256)
 d_h         equ dtx+NP*4                ; hunks: a0, an, b0, bn, pair index

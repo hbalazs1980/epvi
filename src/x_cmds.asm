@@ -63,7 +63,8 @@ mot2:   cp "'"
         call get_key
         ld c,a
         pop af
-        call tobj
+        ld ix,h_tobjn           ; (a count: more of them)
+        call far3
         jr nc,.ok
         call mfailed
         or a
@@ -186,24 +187,62 @@ x_mg:   cp '_'
         or c
         jr nz,.n
         ret
-; back to the end of the previous word.  CF = at the start
-ge_once:
-        call left1
-        ret c
-.lp:    call cur_class
+; ---------------------------------------------------------------------
+; ge / gE once: back to the end of the previous word, over line breaks;
+; an empty line is a word, the start of the text stops.  CF = at it
+ge_once:   call cur_pos
+        ld a,h
+        or l
+        scf
+        ret z
+        call .cl
+        ld b,a                  ; the class here
         or a
-        jr z,.nx
+        jr z,.s
         cp 3
-        jr z,.nx
-        ld c,a
-        call cur_pos
+        jr z,.s
+.w:     ld a,h                  ; back to the start of this word
+        or l
+        jr z,.s
+        dec hl
+        call .cl
         inc hl
-        call cls_at
-        cp c
-        ret nz                  ; the last character of a word
-.nx:    call left1
-        jr nc,.lp
+        cp b
+        jr nz,.s
+        dec hl
+        jr .w
+.s:     ld a,h                  ; blanks and line breaks before it
+        or l
+        jr z,.at
+        dec hl
+        call .cl
         or a
+        jr z,.s
+        cp 3
+        jr nz,.at
+        ld a,h                  ; an empty line?
+        or l
+        jr z,.at
+        dec hl
+        call .cl
+        inc hl
+        cp 3
+        jr nz,.s
+.at:    call goto_pos
+        or a
+        ret
+.cl:    push hl                 ; HL -> A = class (3: a line break)
+        push bc
+        call char_at
+        jr nc,.c
+        ld a,LF
+.c:     call char_class
+        pop bc
+        pop hl
+        ret
+rs_bl:  cp ' '                  ; Z = A is a blank
+        ret z
+        cp K_TAB
         ret
 
 ; gJ: join without changing blanks
@@ -293,7 +332,8 @@ hex2:   push af
 ; gu gU g~ operators: change the case of ra..rb
 x_case: ld hl,(ra)
         call goto_pos
-.lp:    call cur_pos
+.lp:    call pk                 ; (keys typed meanwhile are kept)
+        call cur_pos
         ld de,(rb)
         or a
         sbc hl,de
@@ -328,8 +368,8 @@ x_case: ld hl,(ra)
         jr .lp
 .mv:    call right1
         jr .lp
-.e:     ld hl,(ra)
-        jp goto_pos
+.e:     ld ix,h_csend
+        jp far3
 
 ; ---------------------------------------------------------------------
 ; Ctrl-A / Ctrl-X: add / subtract count to the number at or after the

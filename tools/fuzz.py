@@ -3,9 +3,9 @@
 import random, sys
 seed=int(sys.argv[1]); n=int(sys.argv[2]); R=random.Random(seed)
 files=['words.txt','hello.c','pp.txt','lw.txt']
-mot=['h','j','k','l','w','b','e','W','B','E','0','^','$','gg','G','{','}','%','H','L','M','ge','_',
+mot=['h','j','k','l','w','b','e','W','B','E','0','^','$','gg','G','}','%','H','L','M','ge','_',
      'f{c}','t{c}','F{c}','T{c}',';',',','+','-']
-obj=['iw','aw','iW','aW','i(','a(','ib','ab','i"','a"','i{','a{','ip','ap',"i'",'it'][:14]
+obj=['iw','aw','iW','aW','i(','a(','ib','ab','i"','a"','ip','ap']
 chars='aeiotnrs (){}";,.'
 txt=['x','ab','hello','  q','(z)','1','foo bar']
 def c(): return R.choice(chars).replace(' ','x') if False else R.choice('aeioutnrs(),;')

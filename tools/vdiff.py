@@ -18,7 +18,8 @@ def run_vim(fn,keys,name):
     d=f'/tmp/vd/v_{name}'; shutil.rmtree(d,ignore_errors=True); os.makedirs(d)
     shutil.copy(f'{EP}/test/files/{fn}',d)
     open(f'{d}/keys','w').write(tovim(keys)+'\x1b\x1b:w! o.txt\r:qa!\r')
-    rc=open(f'{d}/vimrc','w'); rc.write('set nocp hidden bs=indent,eol,start ts=8 noai nohls noswapfile\n'); rc.close()
+    ek='' if re.search(r'\{(UP|DOWN|LEFT|RIGHT|DEL)\}',keys) else ' noek'   # (ESC O x = a keypad key)
+    rc=open(f'{d}/vimrc','w'); rc.write('set nocp hidden bs=indent,eol,start ts=8 noai nohls noswapfile'+ek+'\n'); rc.close()
     subprocess.run(['vim','-N','-u',f'{d}/vimrc','-i','NONE','-n','-X','-s','keys',fn],cwd=d,
         stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=30,env=dict(os.environ,TERM='xterm'))
     try: return open(f'{d}/o.txt','rb').read()

@@ -261,6 +261,8 @@ op_abort:
 
 ; dd cc yy >> << with a count
 op_lines:
+        ld a,2                  ; (op_mode 2: whole lines, for h_csend)
+        ld (op_mode),a
         ld hl,(op_count)
         dec hl
         ld a,h                  ; 3dd on the last line: nothing (as vim)

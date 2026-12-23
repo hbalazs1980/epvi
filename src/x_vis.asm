@@ -50,7 +50,7 @@ vis_loop:
 .nb:    ld a,(nkey)
         ld hl,vis_tab
         call tab_find
-        jr c,.mot
+        jp c,.mot
 .nb3:   call jp_hl
         jr vis_loop
 .cv:    ld a,(vis)
@@ -82,7 +82,8 @@ vis_loop:
         call get_key
         ld c,a
         pop af
-        call tobj
+        ld ix,h_tobjn           ; (a count: more of them)
+        call far3
         jp c,vis_loop
         ld hl,(to_s)
         ld (vstart),hl

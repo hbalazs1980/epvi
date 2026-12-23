@@ -1137,51 +1137,8 @@ wchar_at:
 c_star: xor a
         jr c_word
 c_hash: ld a,1
-c_word: ld (search_dir),a
-        xor a
-        ld (bigword),a
-        call cur_class
-        cp 1
-        jr nz,.no
-.bk:    call prev_char
-        jr c,.st
-        call char_class
-        cp 1
-        jr nz,.st
-        call left1
-        jr .bk
-.st:    ld hl,(ge)
-        ld de,search_pat
-        ld c,0
-.cp:    push hl
-        push de
-        ld de,(tend)
-        or a
-        sbc hl,de
-        pop de
-        pop hl
-        jr z,.e
-        ld a,(hl)
-        push bc
-        call char_class
-        pop bc
-        cp 1
-        jr nz,.e
-        ld a,(hl)
-        ld (de),a
-        inc hl
-        inc de
-        inc c
-        ld a,c
-        cp 60
-        jr c,.cp
-.e:     ld a,c
-        ld (pat_len),a
-        ld a,1
-        ld (s_word),a
-        jp do_search
-.no:    ld hl,m_noword
-        jp set_msg
+c_word: ld ix,h_word            ; (help segment)
+        jp far3
 
 ; / and ?: plain text (s_word off)
 x_srch_new:

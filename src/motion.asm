@@ -106,6 +106,13 @@ m_left:
 .dn:    ld a,d
         or a
         ret nz
+mfail_c:                        ; (ch cl that cannot move: c still
+        ld a,(op_mode)          ; changes nothing and inserts, as vim)
+        dec a
+        jr nz,mfailed
+        ld a,(op_key)
+        cp 'c'
+        ret z
 mfailed:
         ld a,1
         ld (mfail),a
@@ -136,7 +143,7 @@ m_right:
 .dn:    ld a,d
         or a
         ret nz
-        jr mfailed
+        jr mfail_c
 
 ; vertical moves keep want_col
 m_down:
@@ -523,7 +530,9 @@ find_char:
 
 ; ---------------------------------------------------------------------
 ; } {: next / previous empty line
-m_para_f:
+m_para_f:                       ; (a count past the end: fails, as vim)
+        call cur_pos
+        push hl
         call count1
         ld b,h
         ld c,l
@@ -531,21 +540,37 @@ m_para_f:
         call cur_pos
 .lp:    inc hl                  ; an LF after an LF, after the cursor
         call f_eol
-        jr c,.end               ; none: the end of the text
+        jr c,para_end           ; none: the end of the text
         push hl
         dec hl
         call char_at
         pop hl
         cp LF
         jr nz,.lp
-.end:   call goto_pos
+        call goto_pos
         pop bc
         dec bc
         ld a,b
         or c
         jr nz,.cnt
+        pop hl
         ret
+para_end:                       ; the end / start of the text reached
+        push hl
+        call win_map
+        pop hl
+        call goto_pos
+        pop bc
+        dec bc
+        ld a,b
+        or c
+        pop hl
+        ret z                   ; on the last count: fine
+        call goto_pos
+        jp mfailed
 m_para_b:
+        call cur_pos
+        push hl
         call count1
         ld b,h
         ld c,l
@@ -553,24 +578,24 @@ m_para_b:
         call cur_pos
 .lp:    ld a,h                  ; an LF at a line start, before the cursor
         or l
-        jr z,.end
+        jr z,para_end
         dec hl
         call lf_back
         inc hl
         ld a,h
         or l
-        jr z,.end               ; none: the start of the text
+        jr z,para_end           ; none: the start of the text
         dec hl
         ld a,h
         or l
-        jr z,.end
+        jr z,para_end
         push hl
         dec hl
         call char_at
         pop hl
         cp LF
         jr nz,.lp
-.end:   push hl
+        push hl
         call win_map
         pop hl
         call goto_pos
@@ -579,6 +604,7 @@ m_para_b:
         ld a,b
         or c
         jr nz,.cnt
+        pop hl
         ret
 
 ; % : matching bracket

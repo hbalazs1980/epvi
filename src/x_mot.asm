@@ -367,3 +367,255 @@ h_tbn:  ld a,(tb_fl)
         scf
         ret
 tb_fl:  db 0
+
+; ---------------------------------------------------------------------
+; the cursor after gu gU g~: the start of the range; with a linewise
+; motion (g~j) where the motion started or ended, as vim
+h_csend:
+        ld hl,(ra)
+        ld a,(mtype)
+        cp MT_LINE
+        jp nz,goto_pos
+        ld a,(op_mode)
+        or a
+        jp z,goto_pos           ; Visual: the start of the lines
+        dec a
+        jr z,.mo
+        ld hl,(op_end)          ; g~~ 3gUU: the end is the first
+        call goto_pos           ; non-blank of the last line
+        call first_nb
+        call cur_pos
+        ld (op_end),hl
+.mo:    ld hl,(op_start)        ; the earlier of the two
+        ld de,(op_end)
+        or a
+        sbc hl,de
+        add hl,de
+        jp c,goto_pos
+        ex de,hl
+        jp goto_pos
+
+; ---------------------------------------------------------------------
+; a text object with a count (A = i / a, C = its key): 3aw 2ip are the
+; next ones too, 2i( is the bracket pair around the first one.  CF = no
+h_tobjn:
+        ld (tn_a),a
+        ld a,c
+        ld (tn_c),a
+        call cur_pos
+        push hl
+        call .go
+        pop hl
+        ret nc
+        call goto_pos           ; none: the cursor back
+        scf
+        ret
+.go:    ld a,(tn_a)
+        ld ix,tobj
+        call far_a
+        ret c
+        ld hl,(count)
+        dec hl
+        ld a,h
+        or a
+        ret nz                  ; (no count)
+        or l
+        ret z
+        ld b,a                  ; B = how many more
+        ld a,(tn_c)
+        ld hl,tn_br
+        ld c,a
+.f:     ld a,(hl)
+        or a
+        jr z,.rep
+        inc hl
+        cp c
+        jr nz,.f
+        ; brackets: the pairs around, inside ones as a(
+        push bc
+        ld a,(tn_c)
+        ld c,a
+        ld a,'a'
+        ld ix,tobj
+        call far_a
+        pop bc
+        ret c
+        ld a,1
+        ld (tb_fl),a            ; (no next block)
+.bl:    ld a,b
+        dec a
+        ld a,'a'
+        jr nz,.b2
+        ld a,(tn_a)             ; the last one: i or a
+.b2:    ld (to_ia),a
+        ld hl,(to_s)
+        ld a,h
+        or l
+        scf
+        jr z,.bx
+        dec hl
+        push bc
+        ld bc,0
+        ld ix,to_brk.b1
+        call far_a
+        pop bc
+        jr c,.bx
+        djnz .bl
+.bx:    ld a,0
+        ld (tb_fl),a
+        ret
+.rep:   ld hl,(to_s)            ; words, paragraphs: the next ones too
+        ld (tn_s),hl
+.rl:    push bc
+        ld hl,(to_e)
+        call goto_pos
+        ld a,(to_type)
+        cp MT_LINE
+        jr nz,.r1
+        call line_end
+        call right1
+        jr c,.rx
+.r1:    ld a,(tn_a)
+        ld (tn_x),a
+        xor a                   ; line breaks passed
+        ld (tn_n),a
+.lf:    call cur_char           ; aw at the end of a line: on over the
+        jr c,.r2                ; line breaks; after an empty line
+        cp LF                   ; blank + word, or only the word (as
+        jr nz,.r2               ; vim counts)
+        call cur_pos
+        inc hl
+        call goto_pos
+        ld hl,tn_n
+        inc (hl)
+        ld a,(hl)
+        dec a
+        jr z,.lf
+        ld a,(tn_a)
+        cp 'a'
+        jr nz,.lf
+        call cur_char
+        call rs_bl
+        ld a,'a'
+        jr z,.l2
+        ld a,'i'
+.l2:    ld (tn_x),a
+        jr .lf
+.r2:    ld a,(tn_c)
+        ld c,a
+        ld a,(tn_x)
+        ld ix,tobj
+        call far_a
+.rx:    pop bc
+        ret c
+        djnz .rl
+        ld hl,(tn_s)
+        ld (to_s),hl
+        ret
+tn_br:  db '()bB{}[]<>',0
+tn_a:   db 0
+tn_x:   db 0
+tn_n:   db 0
+tn_c:   db 0
+tn_s:   dw 0
+
+; ---------------------------------------------------------------------
+; * #  (A = 0 forward, 1 backward): the keyword under or after the
+; cursor in its line as a whole word; without one the non-blank text
+; there (special characters escaped), as vim.  The search starts at its
+; first character.
+h_word: ld (search_dir),a
+        xor a
+        ld (bigword),a
+        call cur_pos
+.f:     call .ca                ; a keyword at or after the cursor?
+        cp 1
+        jr z,.kb
+        cp 3
+        jr z,.str
+        inc hl
+        jr .f
+.kb:    ld a,h                  ; back to its start
+        or l
+        jr z,.ks
+        dec hl
+        call .ca
+        cp 1
+        jr z,.kb
+        inc hl
+.ks:    ld a,1
+        jr .go
+.str:   call cur_pos            ; the other non-blank text there
+.sf:    call .ca
+        cp 3
+        jr z,.no
+        or a
+        jr nz,.sb
+        inc hl
+        jr .sf
+.sb:    ld a,h
+        or l
+        jr z,.ss
+        dec hl
+        call .ca
+        cp 2
+        jr z,.sb
+        inc hl
+.ss:    xor a
+.go:    ld (s_word),a
+        ld (hw_k),a
+        push hl
+        call goto_pos
+        pop hl
+        ld de,search_pat
+        ld b,0
+.cp:    call .ca
+        ld c,a
+        ld a,(hw_k)
+        or a
+        ld a,c
+        jr z,.c2
+        cp 1                    ; a keyword: its characters
+        jr nz,.e
+        jr .c3
+.c2:    cp 2                    ; text: up to a blank or a keyword
+        jr nz,.e
+        ld a,(ix_ch)
+        push hl
+        push bc
+        ld hl,rx_spc
+        ld bc,7
+        cpir
+        pop bc
+        pop hl
+        jr nz,.c3
+        ld a,0x5C
+        ld (de),a
+        inc de
+        inc b
+.c3:    ld a,(ix_ch)
+        ld (de),a
+        inc de
+        inc hl
+        inc b
+        ld a,b
+        cp 60
+        jr c,.cp
+.e:     ld a,b
+        ld (pat_len),a
+        ld ix,do_search
+        jp far_a
+.no:    ld hl,m_noword
+        jp set_msg
+.ca:    push hl                 ; HL -> A = class (3: a line break),
+        push bc                 ; ix_ch = the character
+        call char_at
+        jr nc,.c
+        ld a,LF
+.c:     ld (ix_ch),a
+        call char_class
+        pop bc
+        pop hl
+        ret
+hw_k:   db 0
+ix_ch:  db 0
