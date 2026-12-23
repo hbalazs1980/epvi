@@ -292,7 +292,8 @@ vo_r:   call get_key
         ld (op_end),hl
 .go:    ld hl,(op_start)
         call goto_pos
-.lp:    call cur_pos
+.lp:    call pk                 ; (keys typed meanwhile are kept)
+        call cur_pos
         ld de,(op_end)
         or a
         sbc hl,de
