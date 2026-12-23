@@ -262,3 +262,57 @@ h21_r9_a4|hello.c|3>aw3Rab{ESC}
 h21_r9_a6|lw.txt|Vrotn.
 h21_r9_a7|lw.txt|Vjrotn.
 h21_r9_a8|lw.txt|vlrotn.
+h22_r17_d1|hello.c|30ihello{ESC}ma$
+h22_r17_d2|hello.c|30ihello{ESC}|||ma$
+h22_r17_d3|hello.c|30ihello{ESC}$
+h22_r17_d4|hello.c|30ihello{ESC}ma
+h22_r17_d5|hello.c|30ihello{ESC}x
+h22_r18_e1|words.txt|y2$2PiX{ESC}
+h22_r18_e2|words.txt|y2$PiX{ESC}
+h22_r18_e3|words.txt|y2$2piX{ESC}
+h22_r18_e4|words.txt|wy2$2PiX{ESC}
+h22_r18_e5|words.txt|y2$r,2P;iX{ESC}
+h22_r18_e6|words.txt|y2$2P^iX{ESC}
+h22_r19_c14_r15|words.txt|"adw"1p"-p
+h22_r19_c14_r2|words.txt|dwdw"-p
+h22_r19_c14_r9|words.txt|cwNEW{ESC}j"-p
+h22_r19_c15_gn1|words.txt|:g/a/normal dw{ENTER}
+h22_r19_c15_gn6|b12.txt|:10,40g/exos/normal 0dwx{ENTER}|||
+h22_r19_c19_m4|words.txt|qawdwq@@j@a
+h22_r19_c19_r8|words.txt|dw3.
+h22_r19_c19_r9|words.txt|cwX{ESC}w.w.
+h22_r19_c19_u12|words.txt|3Gwcwxyz{ESC}ggux
+h22_r19_c26_w10|words.txt|w3yw$p
+h22_r19_c26_w1|words.txt|w3dw
+h22_r19_c26_w2|words.txt|wd3w
+h22_r19_c26_w3|words.txt|w2dw
+h22_r19_c26_w4|words.txt|wwdw
+h22_r19_c26_w5|words.txt|w3cwX{ESC}
+h22_r19_c26_w6|words.txt|wc3wX{ESC}
+h22_r19_c26_w7|words.txt|w4dw
+h22_r19_c26_w8|words.txt|ww2dw
+h22_r19_c26_w9|words.txt|3dw
+h22_r19_c28_d7|words.txt|2dw
+h22_r19_c7_cw_end|words.txt|ecwZ{ESC}
+h22_r19_c7_dw_eol|words.txt|$dw
+h22_r19_c7_g_norm|words.txt|:g/a/normal dw{ENTER}
+h22_r19_c7_incw|words.txt|A 9{ESC}{C-a}
+h22_r19_c9_norm2|words.txt|:2,4normal dw{ENTER}
+h22_r19_e1|words.txt|y2$2PiX{ESC}
+h22_r19_e2|words.txt|y2$PiX{ESC}
+h22_r19_e3|words.txt|y2$2piX{ESC}
+h22_r19_e4|words.txt|wy2$2PiX{ESC}
+h22_r19_e5|words.txt|y2$r,2P;iX{ESC}
+h22_r19_e6|words.txt|y2$2P^iX{ESC}
+h22_r19_z17_63|words.txt|y2$r,2P;^ohello{ESC}Ax{ESC}
+h22_r20_f1|lw.txt|Vjr)Gge:2,3d{ENTER}*
+h22_r20_f5|lw.txt|Vr):2,3d{ENTER}*
+h22_r20_g1|lw.txt|Vr)jdGox{ESC}k*
+h22_r20_g2|lw.txt|Vr)jdG/)){ENTER}
+h22_r20_g3|lw.txt|Vr)jdGfx
+h22_r20_g4|lw.txt|Vr)jdG:set nohls{ENTER}*
+h22_r20_g5|lw.txt|Vr)jdGd60l*
+h22_r21_f5|lw.txt|Vr):2,3d{ENTER}*
+h22_r21_g5|lw.txt|Vr)jdGd60l*
+h22_r21_g6|lw.txt|Vr)jdGd60l:set nohls{ENTER}*
+h22_r21_g7|lw.txt|Vr)jdGd60l*|||{ESC}

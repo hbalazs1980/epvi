@@ -217,7 +217,8 @@ hl_scan:
         ld (hl_atg),a
         ld hl,(ge)
         jr .go
-.cand:  ld (hl_pp),hl
+.cand:  call pk                 ; (keys typed meanwhile are kept)
+        ld (hl_pp),hl
         push ix
         push bc
         push de
@@ -306,29 +307,31 @@ hl_scan:
         ld hl,(hl_pp)
         jp .adv
 
-; Z = the plain text pattern is at hl_pp (m_len = its length);
-; CF = it would run past the gap or the end: ask match_at
+; Z = the plain text pattern is at hl_pp (m_len = its length), also
+; across the gap; CF = it would run past the end: ask match_at
 hl_litm:
-        ld hl,(hl_pp)
         ld a,(pat_len)
         ld e,a
         ld d,0
         ld (m_len),de
-        add hl,de
-        ex de,hl
-        ld hl,(tend)
-        ld a,(hl_atg)
-        or a
-        jr z,.t
-        ld hl,(gs)
-.t:     or a
-        sbc hl,de
-        ret c
+        ld b,a
         ld hl,(hl_pp)
         ld de,search_pat
-        ld a,(pat_len)
-        ld b,a
-.lp:    ld a,(de)
+.lp:    push de
+        ld de,(gs)              ; at the gap: on after it
+        or a
+        sbc hl,de
+        add hl,de
+        jr nz,.ng
+        ld hl,(ge)
+.ng:    ld de,(tend)
+        or a
+        sbc hl,de
+        add hl,de
+        pop de
+        scf
+        ret z
+        ld a,(de)
         call ch_eq
         jr nz,.nm
         inc hl

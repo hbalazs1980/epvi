@@ -642,3 +642,127 @@ h_word: ld (search_dir),a
         ret
 hw_k:   db 0
 ix_ch:  db 0
+
+; ---------------------------------------------------------------------
+; w W e E b B (moved from page 0; A = 1: WORDs)
+h_w:    ld (bigword),a
+        call count1
+        ld b,h
+        ld c,l
+.cnt:   push bc
+        ld hl,(cur_line)        ; (the line where the last word starts)
+        ld (w_line),hl
+        call at_eof
+        jr z,.stop
+        call w_once
+        pop bc
+        dec bc
+        ld a,b
+        or c
+        jr nz,.cnt
+        jr .fix
+.stop:  pop bc
+.fix:   ld a,(op_mode)
+        or a
+        ret z
+        ; with an operator: the last word moved over ends its line:
+        ; the end of that line (as vim)
+        ld hl,(cur_line)
+        ld de,(w_line)
+        or a
+        sbc hl,de
+        ret z
+        call cur_pos
+        push hl
+        ld hl,(w_line)
+        call goto_line
+        call at_eol             ; (an empty line: on to the next one)
+        pop hl
+        jp z,goto_pos
+        jp line_end
+
+w_once:
+        call cur_class
+        cp 3
+        jr z,.blank
+        or a
+        jr z,.blank
+        ld (w_cls),a
+.skip:  call right1
+        call cur_class
+        ld b,a
+        ld a,(w_cls)
+        cp b
+        jr z,.skip
+.blank: ; skip blanks and line ends; stop at an empty line
+        call at_eof
+        ret z
+        call cur_char
+        cp LF
+        jr z,.lf
+        cp ' '
+        jr z,.r
+        cp K_TAB
+        ret nz
+.r:     call right1
+        jr .blank
+.lf:    call right1
+        call at_eof
+        ret z
+        call cur_char
+        cp LF
+        ret z                   ; empty line
+        jr .blank
+
+h_e:    ld (bigword),a
+        ld a,MT_INCL
+        ld (mtype),a
+        call count1
+        ld b,h
+        ld c,l
+.cnt:   push bc
+        call e_once
+        pop bc
+        dec bc
+        ld a,b
+        or c
+        jr nz,.cnt
+        ret
+e_once:
+        call right1
+        ret c
+.bl:    call cur_class
+        cp 3
+        jr z,.nx
+        or a
+        jr nz,.word
+.nx:    call right1
+        ret c
+        jr .bl
+.word:  ld (w_cls),a
+.lp:    call right1
+        jr c,.back
+        call cur_class
+        ld b,a
+        ld a,(w_cls)
+        cp b
+        jr z,.lp
+.back:  jp left1
+
+; ---------------------------------------------------------------------
+; charwise p P: a text with line breaks leaves the cursor at its start,
+; else on its last character (as vim)
+h_putc: ld hl,(cur_line)
+        push hl
+        call cur_pos
+        push hl
+        ld ix,put_text
+        call far_a
+        pop de
+        pop bc
+        ld hl,(cur_line)
+        or a
+        sbc hl,bc
+        ex de,hl
+        jp nz,goto_pos
+        jp left1

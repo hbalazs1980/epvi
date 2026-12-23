@@ -349,116 +349,17 @@ cur_class:
         ld a,3
         ret
 
+; w W e E: in the help segment (x_mot.asm), A = 1 for WORDs
 m_bw:   ld a,1
-        jr m_w2
+        jr m_wf
 m_w:    xor a
-m_w2:   ld (bigword),a
-        call count1
-        ld b,h
-        ld c,l
-.cnt:   push bc
-        ld hl,(cur_line)        ; (the line where the last word starts)
-        ld (w_line),hl
-        call at_eof
-        jr z,.stop
-        call w_once
-        pop bc
-        dec bc
-        ld a,b
-        or c
-        jr nz,.cnt
-        jr .fix
-.stop:  pop bc
-.fix:   ld a,(op_mode)
-        or a
-        ret z
-        ; with an operator: the last word moved over ends its line:
-        ; the end of that line (as vim)
-        ld hl,(cur_line)
-        ld de,(w_line)
-        or a
-        sbc hl,de
-        ret z
-        call cur_pos
-        push hl
-        ld hl,(w_line)
-        call goto_line
-        call at_eol             ; (an empty line: on to the next one)
-        pop hl
-        jp z,goto_pos
-        jp line_end
-
-w_once:
-        call cur_class
-        cp 3
-        jr z,.blank
-        or a
-        jr z,.blank
-        ld (w_cls),a
-.skip:  call right1
-        call cur_class
-        ld b,a
-        ld a,(w_cls)
-        cp b
-        jr z,.skip
-.blank: ; skip blanks and line ends; stop at an empty line
-        call at_eof
-        ret z
-        call cur_char
-        cp LF
-        jr z,.lf
-        cp ' '
-        jr z,.r
-        cp K_TAB
-        ret nz
-.r:     call right1
-        jr .blank
-.lf:    call right1
-        call at_eof
-        ret z
-        call cur_char
-        cp LF
-        ret z                   ; empty line
-        jr .blank
-
+m_wf:   ld ix,h_w
+        jp far3
 m_be:   ld a,1
-        jr m_e2
+        jr m_ef
 m_e:    xor a
-m_e2:   ld (bigword),a
-        ld a,MT_INCL
-        ld (mtype),a
-        call count1
-        ld b,h
-        ld c,l
-.cnt:   push bc
-        call e_once
-        pop bc
-        dec bc
-        ld a,b
-        or c
-        jr nz,.cnt
-        ret
-e_once:
-        call right1
-        ret c
-.bl:    call cur_class
-        cp 3
-        jr z,.nx
-        or a
-        jr nz,.word
-.nx:    call right1
-        ret c
-        jr .bl
-.word:  ld (w_cls),a
-.lp:    call right1
-        jr c,.back
-        call cur_class
-        ld b,a
-        ld a,(w_cls)
-        cp b
-        jr z,.lp
-.back:  jp left1
-
+m_ef:   ld ix,h_e
+        jp far3
 m_bb:   ld a,1
         jr m_b2
 m_b:    xor a
@@ -506,6 +407,7 @@ b_once:
         ret nz
         call left1
         jr .lp
+
 
 ; ---------------------------------------------------------------------
 ; f F t T ; ,

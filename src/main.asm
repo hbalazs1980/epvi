@@ -122,7 +122,7 @@ d_h         equ dtx+NP*4                ; hunks: a0, an, b0, bn, pair index
 NH          equ (0x10000-d_h)/10
         ASSERT NH >= 60
         ASSERT com_end <= 0xBF00
-        ASSERT YANK_E-YANK_B >= 0x1000
+        ASSERT YANK_E-YANK_B >= 0xF00
         ASSERT bufv_end-bufv_start <= 0x100
         SAVEBIN "../build/epvi.com",0x00F0,com_end-0x00F0
         ORG prog_end

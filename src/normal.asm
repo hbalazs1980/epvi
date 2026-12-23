@@ -3,6 +3,9 @@
 ; =====================================================================
 normal_loop:
         ld sp,0x4000
+        ld a,(seg_aux)          ; (after an error in help code too)
+        ld (fseg),a
+        call map_aux
         call x_cmd_end
         xor a
         ld (op_mode),a
@@ -61,7 +64,7 @@ normal_loop:
         ld a,(keep_want)
         or a
         call z,set_want
-        jr normal_loop
+        jp normal_loop
 
 ; A = key: a digit of the count?  CF = it was a digit (consumed)
 count_digit:
@@ -778,8 +781,8 @@ put2:   ld (put_before),a
         jr nz,.pc
         call at_eol
         call nz,right1
-.pc:    call put_text
-        jp left1
+.pc:    ld ix,h_putc
+        jp far3
 
 ; insert the yank register put_n times at the cursor
 put_text:

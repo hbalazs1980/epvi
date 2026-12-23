@@ -1,0 +1,10 @@
+B
+T :e file:lw.txt{ENTER}
+wait 250
+T Vr):2,3d{ENTER}
+wait 150
+T *
+wait 300
+profs
+T :abcdefghijklmnop
+prof 30

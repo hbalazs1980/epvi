@@ -69,7 +69,8 @@ ins_rep:
         call auto_ind
 .t:     ld hl,g_cbuf
         ld b,c
-.in:    push hl
+.in:    call pk                 ; (keys typed meanwhile are kept)
+        push hl
         push bc
         ld a,(hl)
         cp LF
