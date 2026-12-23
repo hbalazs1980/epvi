@@ -1,4 +1,4 @@
-# EPVI 1.10.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.10.2 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -21,6 +21,14 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Javítás az 1.10.2-ben
+
+* Lemezen (EXDOS) új, még nem létező fájlt nem lehetett menteni: a `:e uj.txt`
+  után a `:w` / `:wq` (és a `:w uj.txt` név nélküli pufferből) az
+  `E: Channel exists` hibát adta. Az EXDOS a sikertelen megnyitás után nyitva
+  hagyja a csatornát; az EPVI most mindig lezárja (mentésnél és
+  betöltésnél is).
 
 ### Javítások az 1.10.1-ben
 

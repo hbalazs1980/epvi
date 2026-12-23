@@ -1,4 +1,4 @@
- EPVI 1.10.1 - vim-like editor for the Enterprise 128   (key: next page, ESC)
+ EPVI 1.10.2 - vim-like editor for the Enterprise 128   (key: next page, ESC)
 
  MOVE   h j k l / arrows   w b e W B E ge  words   0 ^ $ g_ |  in the line
         gg G  5G or :5   H M L   f F t T <ch> ; ,   { } paragraph  % bracket

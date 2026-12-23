@@ -204,8 +204,6 @@ sub_rep:    ds 64
 rep_len:    db 0
 fi_name:    dw 0
 fi_start:   dw 0
-fi_st:      db 0
-fi_opened:  db 0
 ld_bytes:   dw 0
 wr_bytes:   dw 0
 iobuf:      ds 256
@@ -223,6 +221,8 @@ row_mask2:  db 0            ; colour of columns 40..79
 msg_buf:    ds 100
 ; (moved from the aux variables)
 no_abort:   db 0
+fi_st:      db 0
+fi_opened:  db 0
 r_nocur:    db 0
 o_force:    db 0
 o_win:      db 0

@@ -21,7 +21,7 @@ file_insert:
         EXOS 1
         call sys_out
         or a
-        ret nz
+        jp nz,file_close        ; (no file: the channel must not stay)
         ld a,1
         ld (fi_opened),a
 .blk:   call pk
@@ -214,12 +214,12 @@ file_write:
         ld a,CH_FILE
         EXOS 1
         or a
-        jr nz,.cr
-        ld a,CH_FILE
+        jr nz,.cl               ; (EXDOS: a failed open can leave the
+        ld a,CH_FILE            ; channel behind: close it anyway)
         EXOS 4                  ; destroy = close + delete
         or a
         jr z,.cr
-        ld a,CH_FILE
+.cl:    ld a,CH_FILE
         EXOS 3
 .cr:    ld a,CH_FILE
         ld de,(fi_name)
