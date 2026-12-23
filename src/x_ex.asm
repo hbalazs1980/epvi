@@ -668,6 +668,8 @@ ex_g2:  ld (g_inv),a
         ldir
         ld hl,cmd_buf
         call x_ex_cmd
+        call cur_pos            ; (where the last command left the cursor)
+        ld (g_cur),hl
         ; lines removed or added
         ld hl,(g_tot)
         ld de,(tot_lf)
@@ -700,12 +702,14 @@ ex_g2:  ld (g_inv),a
         call skip_bl
         ld a,(hl)
         or a
-        ret nz
+        ld hl,(g_cur)
+        jp nz,goto_pos
         ld hl,(g_last)
         call goto_line
         jp first_nb
 
 gn_w:   db 'norm'
+g_cur:  dw 0
 
 ; HL = line: Z = the search pattern is in it
 line_has:

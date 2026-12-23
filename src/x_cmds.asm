@@ -176,17 +176,19 @@ x_mg:   cp '_'
         ld a,MT_INCL
         ld (mtype),a
         call count1
-        ld b,h
-        ld c,l
-.n:     push bc
-        call ge_once
+        push hl
+        call ge_once            ; the first one must move
         pop bc
         jp c,mfailed
-        dec bc
+.n:     dec bc                  ; (the start of the text ends the rest)
         ld a,b
         or c
-        jr nz,.n
-        ret
+        ret z
+        push bc
+        call ge_once
+        pop bc
+        ret c
+        jr .n
 ; ---------------------------------------------------------------------
 ; ge / gE once: back to the end of the previous word, over line breaks;
 ; an empty line is a word, the start of the text stops.  CF = at it

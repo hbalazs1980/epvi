@@ -254,3 +254,49 @@ smot:
         call z,mfailed
         or a
         ret
+
+; HL = position, BC = deleted length (marks follow; aux in page 3)
+adj_del:
+        ld (adj_p),hl
+        ld (adj_n),bc
+        ld a,1
+        ld (dot_chg),a
+        ld hl,marks
+        ld b,NMARK
+.lp:    ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ld a,d
+        and e
+        inc a
+        jr z,.nx
+        push hl
+        ld hl,(adj_p)
+        ex de,hl
+        or a
+        sbc hl,de               ; mark - pos
+        jr c,.k
+        ld de,(adj_n)
+        or a
+        sbc hl,de
+        jr nc,.s
+        ld de,0xFFFF            ; in deleted lines: no mark (as vim)
+        ld a,(ln_del)
+        or a
+        jr nz,.st
+        ld hl,0
+.s:     ld de,(adj_p)
+        add hl,de
+        ex de,hl
+.st:    pop hl
+        ld (hl),d
+        dec hl
+        ld (hl),e
+        inc hl
+        jr .nx
+.k:     pop hl
+.nx:    inc hl
+        djnz .lp
+        ld hl,(adj_p)
+        ld (marks+MK_DOT*2),hl
+        ret

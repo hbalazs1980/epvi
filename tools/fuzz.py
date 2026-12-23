@@ -31,4 +31,7 @@ def cmd():
     return R.choice([':s/a/X/{ENTER}',':%s/e/E/g{ENTER}',':2,3d{ENTER}',':g/a/d{ENTER}',':1t${ENTER}',':2m0{ENTER}'])
 for i in range(n):
     seq=''.join(cmd() for _ in range(R.randint(3,7)))
-    print(f'z{seed}_{i}|{R.choice(files)}|{seq}')
+    f=R.choice(files)
+    if f=='lw.txt':     # (long lines wrap in vim: H M L differ)
+        for k in 'HML': seq=seq.replace(k,'j')
+    print(f'z{seed}_{i}|{f}|{seq}')

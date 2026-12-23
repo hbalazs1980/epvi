@@ -35,3 +35,79 @@ heap_init:
         ret c
         ld ix,pool_take
         jp far_a
+
+; font_capture: read the cells back from the video page into the font
+fc_read:
+        ld c,32
+.cell:  ld a,c
+        sub 32
+        ld e,0                  ; row
+.div:   cp 80
+        jr c,.dv
+        sub 80
+        inc e
+        jr .div
+.dv:    ; HL = vbase + row*720 + col
+        push bc
+        ld l,a
+        ld h,0
+        ld a,e
+        ld de,ROWB
+.mul:   or a
+        jr z,.md
+        add hl,de
+        dec a
+        jr .mul
+.md:    ld de,(vbase)
+        add hl,de               ; Nick address of the cell's top line
+        pop bc
+        ld b,0                  ; plane
+        ld de,font
+        ld e,c
+.pl:    push hl
+        call vmap               ; HL -> CPU address in page 3
+        ld a,(hl)
+        and 0x7E
+        ld (de),a
+        pop hl
+        push bc
+        ld bc,COLS
+        add hl,bc
+        pop bc
+        inc d
+        inc b
+        ld a,b
+        cp 9
+        jr nz,.pl
+        inc c
+        jr nz,.cell
+        ; control characters: the glyph of c+64
+        ld c,0
+.ctl:   ld de,font
+        ld e,c
+        ld hl,font+64
+        ld l,c
+        ld a,l
+        add a,64
+        ld l,a
+        ld b,9
+.cl:    ld a,(hl)
+        ld (de),a
+        inc h
+        inc d
+        djnz .cl
+        inc c
+        ld a,c
+        cp 32
+        jr nz,.ctl
+        ; '~' as vim shows it (the EXOS font has another glyph there)
+        ld hl,font+'~'
+        ld de,tilde_gl
+        ld b,9
+.tl:    ld a,(de)
+        ld (hl),a
+        inc de
+        inc h
+        djnz .tl
+        jp scr_done
+tilde_gl:   db 0,0,0,0x32,0x4C,0,0,0,0

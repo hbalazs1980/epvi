@@ -364,14 +364,13 @@ op_apply:
         jr z,.yl
         ld hl,(ra)
         jp goto_pos
-.yl:    ld hl,(op_start)
-        call goto_pos
-        ld hl,(ra)
-        ld de,(op_start)
+.yl:    ld hl,(op_start)        ; the earlier end (yk: up, yj: here)
+        ld de,(op_end)
         or a
         sbc hl,de
-        ret c
-        ld hl,(ra)
+        add hl,de
+        jp c,goto_pos
+        ex de,hl
         jp goto_pos
 
 ; BC = rb - ra
@@ -397,20 +396,22 @@ del_lines:
         jr z,.last
         inc bc                  ; with the LF after them
         ld hl,(ra)
-        push bc
+.go:    push bc
         call goto_pos           ; (goto_pos changes BC)
         pop bc
-        jp del_n
+        ld a,1                  ; (marks in them go)
+        ld (ln_del),a
+        call del_n
+        xor a
+        ld (ln_del),a
+        ret
 .last:  ld hl,(ra)              ; the last lines: delete the LF before
         ld a,h
         or l
         jr z,.all
         dec hl
         inc bc
-.all:   push bc
-        call goto_pos
-        pop bc
-        call del_n
+.all:   call .go
         jp line_start
 
 ; HL*DE -> HL (16 bit)

@@ -263,7 +263,21 @@ rs_b:   ds RSN
 h_dlr:  ld a,(op_mode)
         dec a
         ret nz
-        ld a,(mtype)
+        ld a,(mtype)            ; an inclusive end on a line break (d$
+        cp MT_INCL              ; on an empty line): without it
+        jr nz,.x
+        ld hl,(rb)
+        ld de,(ra)
+        or a
+        sbc hl,de
+        jr z,.x
+        add hl,de
+        dec hl
+        call .ca
+        cp LF
+        jr nz,.x
+        ld (rb),hl
+.x:     ld a,(mtype)
         cp MT_EXCL
         jr nz,.d
         ld hl,(ra)
@@ -286,11 +300,6 @@ h_dlr:  ld a,(op_mode)
         cp MT_LINE
         ret z
         ld hl,(rb)              ; the rest of the end line
-        dec hl
-        call .ca                ; (an inclusive end on the line break:
-        cp LF                   ; that line break)
-        jr z,.e
-        inc hl
 .e:     call .ca
         jr c,.s0
         cp LF

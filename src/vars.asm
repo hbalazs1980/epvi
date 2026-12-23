@@ -251,5 +251,6 @@ rx_end:     dw 0
 rx_max:     dw 0
 rx_neg:     db 0
 cp_on:      db 0
+ln_del:     db 0            ; deleting whole lines (marks)
 seg_dx:     db 0            ; diff + sort code (0: none)
 vars_end:
