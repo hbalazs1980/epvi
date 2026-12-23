@@ -1,0 +1,15 @@
+B
+T :e file:fo.txt{ENTER}
+wait 250
+T jzfj
+wait 60
+S f1
+T j
+wait 40
+S f2
+T kzo
+wait 40
+S f3
+T zc
+wait 40
+S f4

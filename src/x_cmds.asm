@@ -486,6 +486,11 @@ neg_hl: xor a
 ; ---------------------------------------------------------------------
 ; zz zt zb  z. z<Enter> z-
 x_z:    call get_key
+        cp 'f'
+        jr z,.f
+        ld ix,fd_z              ; zo zc za zR zM zd zE (big machines)
+        call farDx
+        ret c
         ld b,0
         cp 't'
         jr z,.t
@@ -520,6 +525,8 @@ x_z:    call get_key
         ld hl,0
 .ok:    ld (top_line),hl
         ret
+.f:     ld a,'F'                ; zf: an operator
+        jp do_operator
 
 ; & : :s again on this line.  g& : on all lines with the same flags
 x_amp:  xor a

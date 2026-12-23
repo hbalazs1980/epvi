@@ -1,0 +1,18 @@
+B
+T :e file:hello.c{ENTER}
+wait 250
+T :set nu{ENTER}
+wait 30
+T 3Gzf%
+wait 60
+T :vs file:fo.txt{ENTER}
+wait 150
+T jzfjj
+wait 80
+S g1
+T {C-w}l
+wait 60
+S g2
+T :set nonu{ENTER}ggzfjzR
+wait 60
+S g3

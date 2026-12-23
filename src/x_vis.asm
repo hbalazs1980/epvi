@@ -141,6 +141,7 @@ vis_tab:
         db 'U' : dw vo_up
         db 'J' : dw vo_J
         db 'r' : dw vo_r
+        db 'z' : dw vo_z
         db ':' : dw vo_ex
         db 'p' : dw vo_p
         db 'P' : dw vo_p
@@ -310,6 +311,15 @@ vo_r:   call get_key
         jr .lp
 .dn:    ld hl,(op_start)
         jp goto_pos
+
+; zf in Visual mode: a fold of the lines (big machines)
+vo_z:   call get_key
+        pop hl                  ; leave the visual loop
+        cp 'f'
+        jp nz,vis_exit
+        call vis_exit
+        ld ix,fd_mkv
+        jp x_dx
 
 vo_ex:  call vis_exit
         pop hl

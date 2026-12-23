@@ -560,41 +560,4 @@ x_adj_on:
         pop af
         ret
 
-; HL = position, BC = inserted length
-adj_ins:
-        ld (adj_p),hl
-        ld (adj_n),bc
-        ld a,1
-        ld (dot_chg),a
-        ld hl,marks
-        ld b,NMARK
-.lp:    ld e,(hl)
-        inc hl
-        ld d,(hl)
-        ld a,d
-        and e
-        inc a
-        jr z,.nx
-        push hl
-        ld hl,(adj_p)
-        ex de,hl
-        or a
-        sbc hl,de
-        jr c,.k                 ; before the change
-        add hl,de
-        ld de,(adj_n)
-        add hl,de
-        ex de,hl
-        pop hl
-        ld (hl),d
-        dec hl
-        ld (hl),e
-        inc hl
-        jr .nx
-.k:     pop hl
-.nx:    inc hl
-        djnz .lp
-        ld hl,(adj_p)
-        ld (marks+MK_DOT*2),hl
-        ret
 

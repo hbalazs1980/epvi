@@ -133,13 +133,17 @@ ex_nop: ret
 
 ; no range given: the current line
 ex_dflt:
-        ld a,(ex_nr)
+        ld ix,fd_exr            ; (a closed fold: all its lines)
+ex_dfx: ld a,(ex_nr)
         or a
         ret nz
         push hl
         ld hl,(cur_line)
+        ld d,h
+        ld e,l
+        call fdx
         ld (ex_l1),hl
-        ld (ex_l2),hl
+        ld (ex_l2),de
         pop hl
         ret
 ; no range given: the whole text
@@ -1345,7 +1349,8 @@ hp_dc:  or a
 ex_norm:
         xor a
         ld (gn_on),a
-        call ex_dflt
+        ld ix,fd_rt             ; (only this line, also in a fold)
+        call ex_dfx
         ld hl,(ex_arg)
         ld de,NRM_B
         ld bc,0

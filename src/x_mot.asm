@@ -749,6 +749,53 @@ e_once:
         jr z,.lp
 .back:  jp left1
 
+h_b:    ld (bigword),a
+        call cur_pos
+        push hl
+        call count1
+        ld b,h
+        ld c,l
+.cnt:   push bc
+        call b_once
+        pop bc
+        dec bc
+        ld a,b
+        or c
+        jr nz,.cnt
+        call cur_pos            ; at the start of the text: failed
+        pop de
+        or a
+        sbc hl,de
+        ret nz
+        jp mfailed
+b_once:
+        call left1
+        ret c
+.bl:    ; skip blanks backwards; an empty line stops
+        call cur_class
+        cp 3
+        jr nz,.nl
+        call at_bol
+        ret z                   ; empty line
+        jr .mv
+.nl:    or a
+        jr nz,.word
+.mv:    call left1
+        ret c
+        jr .bl
+.word:  ld (w_cls),a
+.lp:    call prev_char
+        ret c
+        call char_class
+        ld b,a
+        ld a,(w_cls)
+        cp b
+        ret nz
+        call left1
+        jr .lp
+
+
+
 ; ---------------------------------------------------------------------
 ; charwise p P: a text with line breaks leaves the cursor at its start,
 ; else on its last character (as vim)

@@ -9,12 +9,20 @@ farD:   push hl
         ld hl,seg_dx
         jr fx
 ; IX = aux routine, called from the help or diff code
+; IX = fold routine (diff segment), only when there are folds (else NC)
+fdx:    push af
+        ld a,(nfold)
+        or a
+        jr nz,farDx.y
+        pop af
+        or a
+        ret
 ; IX = diff-segment routine if there is one (CF cleared when not)
 farDx:  push af
         ld a,(seg_dx)
         or a
         jr z,.no
-        pop af
+.y:     pop af
         jr farD
 .no:    pop af
         or a
@@ -125,6 +133,9 @@ dm_row: ld a,(rrow)
         ret
 ; render_text: CF = this row is a filler row (drawn into linebuf)
 dm_fill:
+        ld ix,fd_row            ; (a closed fold: one row)
+        call fdx
+        ret c
         ld a,(dm_on)
         or a
         ret z

@@ -25,6 +25,11 @@ heap_init:
         ld bc,2*HN*HW-1
         ld (hl),0
         ldir
+        ld hl,FT-0x4000         ; no folds
+        ld de,FT-0x4000+1
+        ld bc,FN*6-1
+        ld (hl),0xFF
+        ldir
         call sys_out
 .nd:    ld de,0xC000
 .sh:    ld hl,heap_end

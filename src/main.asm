@@ -103,6 +103,7 @@ aux3_start:
         INCLUDE "x_diff.asm"
         INCLUDE "x_sort.asm"
         INCLUDE "x_dx2.asm"
+        INCLUDE "x_fold.asm"
 aux3_end:
         ENT
 A3N         equ aux3_end-aux3_start
@@ -120,10 +121,10 @@ com_end     equ a3_load+A3N+init_end-init_start
 dtx         equ aux3_end                ; NP x (startA, endA, startB, endB)
 d_lb        equ iobuf                   ; a B line (256)
 d_h         equ dtx+NP*4                ; hunks: a0, an, b0, bn, pair index
-NH          equ (HIST-d_h)/10
+NH          equ (FT-d_h)/10
         ASSERT NH >= 60
         ASSERT com_end <= 0xBF00
-        ASSERT YANK_E-YANK_B >= 0xF00
+        ASSERT YANK_E-YANK_B >= 0xE00
         ASSERT bufv_end-bufv_start <= 0x100
         SAVEBIN "../build/epvi.com",0x00F0,com_end-0x00F0
         ORG prog_end

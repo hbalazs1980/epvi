@@ -253,5 +253,6 @@ cp_on:      db 0
 ind_n:      db 0            ; Visual > < count
 ind_k:      db 0
 ln_del:     db 0            ; deleting whole lines (marks)
-seg_dx:     db 0            ; diff + sort code (0: none)
+seg_dx:     db 0
+nfold:      db 0            ; folds (all buffers)            ; diff + sort code (0: none)
 vars_end:

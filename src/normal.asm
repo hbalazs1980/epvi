@@ -7,6 +7,8 @@ normal_loop:
         ld (fseg),a
         call map_aux
         call x_cmd_end
+        ld ix,fd_post           ; (in a closed fold: open it or its top)
+        call fdx
         xor a
         ld (op_mode),a
         ld (op_mkey),a
@@ -22,6 +24,8 @@ normal_loop:
         jr nc,.key
         ld (nkey),a
         call x_cmd_start
+        ld ix,fd_pre            ; (i a o on a closed fold)
+        call fdx
         ; operators
         cp 'd'
         jr z,.op
@@ -278,9 +282,12 @@ op_lines:
         sbc hl,de
         pop hl
         jp z,op_abort
-.c1:    ld de,(cur_line)
+.c1:    ld ix,fd_cnt            ; (closed folds count as one line)
+        call fdx
+        jr c,.c3
+        ld de,(cur_line)
         add hl,de
-        call clamp_bottom
+.c3:    call clamp_bottom
         call goto_line
         call cur_pos
         ld (op_end),hl
@@ -316,6 +323,8 @@ op_apply:
 .incok: ld (rb),de
 .ni:    ld ix,h_dlr             ; d over lines: linewise? (vim rule)
         call far3
+        ld ix,fd_ext            ; (a closed fold: all of it)
+        call fdx
         ld a,(mtype)
         cp MT_LINE
         jr nz,.go
@@ -338,8 +347,13 @@ op_apply:
         jr z,.dcy
         cp 'c'
         jr z,.dcy
+        cp 'F'
+        jr z,.fold
         cp 'y'
-        jp nz,x_case            ; gu gU g~
+        jr z,.dcy
+        jp x_case               ; gu gU g~
+.fold:  ld ix,fd_mk             ; zf
+        jp x_dx
 .dcy:   call yank_range
         ld a,(op_key)
         cp 'y'

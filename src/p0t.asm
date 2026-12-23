@@ -257,6 +257,10 @@ smot:
 
 ; HL = position, BC = deleted length (marks follow; aux in page 3)
 adj_del:
+        push ix
+        ld ix,fd_adel           ; (big machines: folds follow too)
+        call fdx
+        pop ix
         ld (adj_p),hl
         ld (adj_n),bc
         ld a,1
@@ -330,3 +334,45 @@ copy_part:                      ; (moved from aux)
         ld (de),a
         ret
 
+
+; HL = position, BC = inserted length
+adj_ins:                        ; (moved from aux)
+        push ix
+        ld ix,fd_ains           ; (big machines: folds follow too)
+        call fdx
+        pop ix
+        ld (adj_p),hl
+        ld (adj_n),bc
+        ld a,1
+        ld (dot_chg),a
+        ld hl,marks
+        ld b,NMARK
+.lp:    ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ld a,d
+        and e
+        inc a
+        jr z,.nx
+        push hl
+        ld hl,(adj_p)
+        ex de,hl
+        or a
+        sbc hl,de
+        jr c,.k                 ; before the change
+        add hl,de
+        ld de,(adj_n)
+        add hl,de
+        ex de,hl
+        pop hl
+        ld (hl),d
+        dec hl
+        ld (hl),e
+        inc hl
+        jr .nx
+.k:     pop hl
+.nx:    inc hl
+        djnz .lp
+        ld hl,(adj_p)
+        ld (marks+MK_DOT*2),hl
+        ret

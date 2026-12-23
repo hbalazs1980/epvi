@@ -1,0 +1,6 @@
+B
+T :e file:fo.txt{ENTER}
+wait 250
+T jzfjggj:d{ENTER}
+wait 80
+S d1

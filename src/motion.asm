@@ -163,6 +163,8 @@ m_up:
         jr nc,vert_to
         ld hl,0
 vert_to:                        ; HL = target line
+        ld ix,fd_vt             ; (closed folds count as one line)
+        call fdx
         ld a,MT_LINE
         ld (mtype),a
         ld a,1
@@ -349,7 +351,7 @@ cur_class:
         ld a,3
         ret
 
-; w W e E: in the help segment (x_mot.asm), A = 1 for WORDs
+; w W e E b B: in the help segment (x_mot.asm), A = 1 for WORDs
 m_bw:   ld a,1
         jr m_wf
 m_w:    xor a
@@ -361,53 +363,10 @@ m_e:    xor a
 m_ef:   ld ix,h_e
         jp far3
 m_bb:   ld a,1
-        jr m_b2
+        jr m_bf
 m_b:    xor a
-m_b2:   ld (bigword),a
-        call cur_pos
-        push hl
-        call count1
-        ld b,h
-        ld c,l
-.cnt:   push bc
-        call b_once
-        pop bc
-        dec bc
-        ld a,b
-        or c
-        jr nz,.cnt
-        call cur_pos            ; at the start of the text: failed
-        pop de
-        or a
-        sbc hl,de
-        ret nz
-        jp mfailed
-b_once:
-        call left1
-        ret c
-.bl:    ; skip blanks backwards; an empty line stops
-        call cur_class
-        cp 3
-        jr nz,.nl
-        call at_bol
-        ret z                   ; empty line
-        jr .mv
-.nl:    or a
-        jr nz,.word
-.mv:    call left1
-        ret c
-        jr .bl
-.word:  ld (w_cls),a
-.lp:    call prev_char
-        ret c
-        call char_class
-        ld b,a
-        ld a,(w_cls)
-        cp b
-        ret nz
-        call left1
-        jr .lp
-
+m_bf:   ld ix,h_b
+        jp far3
 
 ; ---------------------------------------------------------------------
 ; f F t T ; ,
