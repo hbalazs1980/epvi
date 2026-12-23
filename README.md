@@ -2,7 +2,7 @@
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
-EXOS 5-ös típusú .COM program (kb. 40 KB). A felülete angol, ahogy a vimé is.
+EXOS 5-ös típusú .COM program (kb. 47 KB). A felülete angol, ahogy a vimé is.
 Akinek a vim a kezében van, azonnal tudja használni.
 
 ![Indulás](kepek/welcome.png)
