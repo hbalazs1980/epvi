@@ -1,0 +1,13 @@
+B
+T :e file:words.txt{ENTER}
+wait 250
+T :s/a/X/{ENTER}
+wait 40
+T :s/a/X/{ENTER}
+wait 40
+T j:{UP}
+wait 40
+S a1
+T {UP}
+wait 40
+S a2

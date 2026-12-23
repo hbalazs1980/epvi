@@ -102,6 +102,7 @@ a3_load     equ 0x8000+aux2_end-0xC000
 aux3_start:
         INCLUDE "x_diff.asm"
         INCLUDE "x_sort.asm"
+        INCLUDE "x_dx2.asm"
 aux3_end:
         ENT
 A3N         equ aux3_end-aux3_start
@@ -119,7 +120,7 @@ com_end     equ a3_load+A3N+init_end-init_start
 dtx         equ aux3_end                ; NP x (startA, endA, startB, endB)
 d_lb        equ iobuf                   ; a B line (256)
 d_h         equ dtx+NP*4                ; hunks: a0, an, b0, bn, pair index
-NH          equ (0x10000-d_h)/10
+NH          equ (HIST-d_h)/10
         ASSERT NH >= 60
         ASSERT com_end <= 0xBF00
         ASSERT YANK_E-YANK_B >= 0xF00

@@ -11,7 +11,12 @@ read_cmdline:
         ld (cmd_len),a
         inc a
         ld (cmd_active),a
-.lp:    call get_key
+.lp:    ld ix,dx_pre            ; (big machines: incsearch,
+        call farDx
+        call get_key
+        ld ix,dx_key            ; the history)
+        call farDx
+        jr c,.lp
         cp K_ESC
         jr z,.cancel
         cp K_ENTER
@@ -48,7 +53,9 @@ read_cmdline:
         dec a
         ld (cmd_len),a
         jr .lp
-.done:  call dk_close
+.done:  ld ix,dx_done
+        call farDx
+        call dk_close
         xor a
         ld (cmd_active),a
         ld a,(cmd_len)
@@ -60,6 +67,8 @@ read_cmdline:
         or a
         ret
 .cancel:
+        ld ix,dx_cancel
+        call farDx
         call dk_close
         xor a
         ld (cmd_active),a

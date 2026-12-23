@@ -9,6 +9,16 @@ farD:   push hl
         ld hl,seg_dx
         jr fx
 ; IX = aux routine, called from the help or diff code
+; IX = diff-segment routine if there is one (CF cleared when not)
+farDx:  push af
+        ld a,(seg_dx)
+        or a
+        jr z,.no
+        pop af
+        jr farD
+.no:    pop af
+        or a
+        ret
 far_a:  push hl
         ld hl,seg_aux
         jr fx

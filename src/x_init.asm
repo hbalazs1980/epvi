@@ -20,6 +20,11 @@ heap_init:
         ld de,0x8000
         ld bc,A3N
         ldir
+        ld hl,HIST-0x4000       ; the command-line histories: empty
+        ld de,HIST-0x4000+1
+        ld bc,2*HN*HW-1
+        ld (hl),0
+        ldir
         call sys_out
 .nd:    ld de,0xC000
 .sh:    ld hl,heap_end

@@ -300,3 +300,33 @@ adj_del:
         ld hl,(adj_p)
         ld (marks+MK_DOT*2),hl
         ret
+
+; HL -> text up to '/' or the end -> DE (zero-terminated), C = length;
+; HL ends after the '/'.  \/ is a slash.
+copy_part:                      ; (moved from aux)
+        ld c,0
+.lp:    ld a,(hl)
+        or a
+        jr z,.e
+        inc hl
+        cp 0x5C
+        jr nz,.n
+        ld a,(hl)
+        cp '/'
+        jr nz,.bs
+        inc hl
+        jr .put
+.bs:    ld a,0x5C
+        jr .put
+.n:     cp '/'
+        jr z,.e
+.put:   ld (de),a
+        inc de
+        inc c
+        ld a,c
+        cp 62
+        jr c,.lp
+.e:     xor a
+        ld (de),a
+        ret
+

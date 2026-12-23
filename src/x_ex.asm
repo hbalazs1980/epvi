@@ -779,9 +779,17 @@ ex_s:   call ex_dflt
         jr z,.ci
         cp 'n'
         jr z,.n
+        cp 'c'
+        jr z,.c
         jr subst_again
+.c:     ld a,(seg_dx)           ; c: ask at each match (big machines)
+        or a
+        ld hl,m_256
+        jp z,set_msg
+        ld a,2
+        jr .cn
 .n:     ld a,1                  ; n: only count the matches
-        ld (sub_cn),a
+.cn:    ld (sub_cn),a
         jr .fl
 .g:     ld a,1
         ld (sub_g),a
@@ -868,7 +876,18 @@ subst_again:
 .rep:   ld a,(sub_cn)
         or a
         jr z,.rp2
-        ld bc,(m_len)           ; n: over the match
+        dec a
+        jr z,.cnt
+        ld ix,dx_conf           ; c: ask
+        call farD
+        or a
+        jr z,.rp2
+        ld bc,(m_len)           ; skipped: over it, not counted
+        ld a,b
+        or c
+        call nz,move_right_n
+        jr .sk
+.cnt:   ld bc,(m_len)           ; n: over the match
         ld a,b
         or c
         call nz,move_right_n
@@ -929,7 +948,7 @@ subst_again:
         ld (sub_n),hl
         ld hl,(cur_line)
         ld (sub_last),hl
-        ld a,(sub_g)
+.sk:    ld a,(sub_g)
         or a
         jr z,.nextl
         ld hl,(m_len)           ; an empty match: step over a character
@@ -962,14 +981,16 @@ subst_again:
         ld hl,(sub_last)
         call goto_line
         call first_nb
+        ld ix,dx_send           ; (:s///c stopped with q)
+        call farDx
         call set_want
         ld de,msg_buf
         ld hl,(sub_n)
         call fmt_dec
         ld hl,m_subst
         ld a,(sub_cn)
-        or a
-        jr z,.ms
+        dec a                   ; (only n counts)
+        jr nz,.ms
         ld hl,m_match
 .ms:    call copy_z
         xor a
@@ -978,35 +999,6 @@ subst_again:
 .none:  ld hl,(mark_pos)
         call goto_pos
         jp pat_not_found
-
-; HL -> text up to '/' or the end -> DE (zero-terminated), C = length;
-; HL ends after the '/'.  \/ is a slash.
-copy_part:
-        ld c,0
-.lp:    ld a,(hl)
-        or a
-        jr z,.e
-        inc hl
-        cp 0x5C
-        jr nz,.n
-        ld a,(hl)
-        cp '/'
-        jr nz,.bs
-        inc hl
-        jr .put
-.bs:    ld a,0x5C
-        jr .put
-.n:     cp '/'
-        jr z,.e
-.put:   ld (de),a
-        inc de
-        inc c
-        ld a,c
-        cp 62
-        jr c,.lp
-.e:     xor a
-        ld (de),a
-        ret
 
 ; ---------------------------------------------------------------------
 ; matching: ignorecase / smartcase and whole words (* #)
