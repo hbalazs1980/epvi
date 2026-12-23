@@ -4,6 +4,7 @@ set -e
 cd "$(dirname "$0")"
 mkdir -p build
 python3 tools/mkhelp.py tools/help.txt src/help.inc
+python3 tools/segcheck.py || { echo "segcheck: direct call into another page-3 segment"; exit 1; }
 # build id for the status line: version, commit count, commit (+ = changed)
 N=$(git rev-list --count HEAD 2>/dev/null || echo 0)
 H=$(git rev-parse --short=7 HEAD 2>/dev/null || echo none)

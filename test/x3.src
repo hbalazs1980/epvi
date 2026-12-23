@@ -1,5 +1,9 @@
 B
-T :e file:b12.txt{ENTER}
-wait 60
-T :g/gamma/d{ENTER}
-prof 200 prof.txt
+T :e file:hlf.c{ENTER}
+wait 250
+T 3daW
+wait 100
+S x3.png
+T {ESC}{ESC}:w! file:o.txt{ENTER}
+wait 400
+S x3b.png

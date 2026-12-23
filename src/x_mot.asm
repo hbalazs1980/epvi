@@ -484,6 +484,9 @@ h_tobjn:
         call line_end
         call right1
         jr c,.rx
+        ld a,(tn_a)             ; (paragraphs: the next line as it is)
+        ld (tn_x),a
+        jr .r2
 .r1:    ld a,(tn_a)
         ld (tn_x),a
         xor a                   ; line breaks passed
@@ -504,8 +507,10 @@ h_tobjn:
         cp 'a'
         jr nz,.lf
         call cur_char
-        call rs_bl
-        ld a,'a'
+        cp ' '                  ; (a blank: a, else i)
+        jr z,.l1
+        cp K_TAB
+.l1:    ld a,'a'
         jr z,.l2
         ld a,'i'
 .l2:    ld (tn_x),a
