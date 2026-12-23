@@ -591,6 +591,8 @@ ex_v:   ld a,1
         jr ex_g2
 ex_g:   ld a,(ex_bang)
 ex_g2:  ld (g_inv),a
+        call cur_pos
+        ld (g_cur),hl
         call ex_dall
         ld hl,(ex_raw)
         call skip_bl
@@ -697,7 +699,11 @@ ex_g2:  ld (g_inv),a
 .done:  ld hl,(g_n)
         ld a,h
         or l
-        jp z,pat_not_found
+        jr nz,.dn
+        ld hl,(g_cur)           ; none: the cursor stays
+        call goto_pos
+        jp pat_not_found
+.dn:
         ld hl,g_cbuf            ; no command: to the last match
         call skip_bl
         ld a,(hl)

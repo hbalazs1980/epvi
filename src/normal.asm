@@ -472,37 +472,52 @@ op_unindent:
         ld a,1
 op_ind2:
         ld (ind_dir),a
-        ld hl,(ra)
-        call goto_pos
-        ld hl,(rb)
-        call goto_pos
+        ld hl,(rb)              ; the last line: of rb (charwise: rb-1)
+        ld a,(mtype)
+        cp MT_LINE
+        jr z,.l1
+        ld de,(ra)
+        or a
+        sbc hl,de
+        add hl,de
+        jr z,.l1
+        dec hl
+.l1:    call goto_pos
         ld hl,(cur_line)
         ld (ind_last),hl
         ld hl,(ra)
         call goto_pos
-        call line_start         ; (Visual v: ra can be inside the line)
-.ln:    ld a,(ind_dir)
+.ln:    ld a,(ind_n)            ; Visual 3>: three times
+        or a
+        jr nz,.n1
+        inc a
+.n1:    ld (ind_k),a
+.rp:    call line_start         ; (Visual v: ra can be inside the line)
+        ld a,(ind_dir)
         or a
         jr nz,.un
         call at_eol             ; empty lines stay empty
-        jr z,.nx
+        jr z,.nk
         call ind_one
-        jr .nx
+        jr .nk
 .un:    call cur_char
         cp K_TAB
         jr nz,.sp
         call del_fwd
-        jr .nx
+        jr .nk
 .sp:    ld a,(sw_v)
         ld b,a
 .spl:   call cur_char
         cp ' '
-        jr nz,.nx
+        jr nz,.nk
         push bc
         call del_fwd
         pop bc
         djnz .spl
-.nx:    ld hl,(cur_line)
+.nk:    ld hl,ind_k
+        dec (hl)
+        jr nz,.rp
+        ld hl,(cur_line)
         ld de,(ind_last)
         or a
         sbc hl,de
@@ -510,7 +525,9 @@ op_ind2:
         call line_end
         call right1
         jr .ln
-.done:  ld hl,(ra)
+.done:  xor a
+        ld (ind_n),a
+        ld hl,(ra)
         call goto_pos
         jp first_nb
 

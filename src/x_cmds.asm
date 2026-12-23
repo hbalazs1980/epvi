@@ -332,7 +332,17 @@ hex2:   push af
 
 ; ---------------------------------------------------------------------
 ; gu gU g~ operators: change the case of ra..rb
-x_case: ld hl,(ra)
+x_case: ld hl,(ra)               ; an empty range (g~h at the line
+        ld de,(rb)              ; start): one character, as vim
+        or a
+        sbc hl,de
+        jr nz,.g
+        ld a,(op_mode)
+        dec a
+        jr nz,.g
+        inc de
+        ld (rb),de
+.g:     ld hl,(ra)
         call goto_pos
 .lp:    call pk                 ; (keys typed meanwhile are kept)
         call cur_pos

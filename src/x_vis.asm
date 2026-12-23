@@ -234,9 +234,13 @@ vo_c:   ld a,(vis)
         ld a,MT_EXCL
         ld (mtype),a
         jp op_apply
-vo_ind: ld a,'>'
-        jr vo_op
-vo_und: ld a,'<'
+vo_ind: ld b,'>'
+        jr vo_i2
+vo_und: ld b,'<'
+vo_i2:  call count1             ; 3> shifts three times
+        ld a,l
+        ld (ind_n),a
+        ld a,b
         jr vo_op
 vo_tg:  ld a,'~'
         jr vo_op

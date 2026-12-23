@@ -106,18 +106,20 @@ m_left:
 .dn:    ld a,d
         or a
         ret nz
-mfail_c:                        ; (ch cl that cannot move: c still
-        ld a,(op_mode)          ; changes nothing and inserts, as vim)
+mfail_c:                        ; (h l that cannot move do not stop
+        ld a,(op_mode)          ; c > < g~ gu gU, as vim)
         dec a
         jr nz,mfailed
         ld a,(op_key)
-        cp 'c'
+        ld hl,mf_ops
+        call in_list
         ret z
 mfailed:
         ld a,1
         ld (mfail),a
         ret
 
+mf_ops: db 'c<>~uU',0
 m_right:
         call count1
         ld b,h
@@ -216,6 +218,9 @@ m_eol:
         ld (keep_want),a
         ld a,MT_INCL
         ld (mtype),a
+        ld a,(vis)              ; Visual: on the line break (as vim)
+        or a
+        ret nz
         call at_bol
         ret z
         jp left1
