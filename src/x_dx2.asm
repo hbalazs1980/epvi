@@ -254,6 +254,12 @@ dx_pre: ld a,(cmd_prompt)
         ld hl,is_len
         cp (hl)
         ret z
+        ld a,(vbig)             ; (not in big buffers: too slow there)
+        or a
+        ret nz
+        call key_ready          ; (typed ahead: later)
+        ret nz
+        ld a,(cmd_len)
         ld (hl),a
         call is_back
         ld a,(cmd_len)

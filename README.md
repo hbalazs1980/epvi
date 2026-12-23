@@ -1,4 +1,4 @@
-# EPVI 1.10.2 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.11 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -16,11 +16,71 @@ Akinek a vim a kezében van, azonnal tudja használni.
    szövegobjektumok, vizuális mód (blokkos is), keresés és reguláris
    kifejezések, live grep, regiszterek, makrók, jelek, ex parancsok,
    pufferek, ablakok (egymás alatt és egymás mellett), két fájl összevetése
-   (diff), beállítások
+   (diff), behajtás (folding), parancssori előzmények, beállítások
 5. Tudnivalók és korlátok
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Újdonságok az 1.11-ben
+
+Négy új funkció (256 KB memóriától, mint a diff és a `:sort`):
+
+* **Parancssori előzmények:** a `:` és a `/` `?` sorban a fel / le nyíl az
+  előző / következő parancsot, illetve keresést hozza vissza. Ha már van
+  valami beírva, csak az ezzel kezdődőek jönnek (mint a vimben: `:s` + fel
+  = az utolsó `:s...` parancs). Az egyforma sorok közül csak a legutóbbi
+  marad meg; típusonként 16 sor.
+* **`:s///c`:** csere megerősítéssel. A program minden találatnál megáll
+  (`replace with ... (y/n/a/q/l)?`): `y` csere, `n` kihagyás, `a` ez és az
+  összes többi, `q` vagy ESC vége, `l` ez az utolsó. A `g`, `i`, `I`
+  jelzőkkel együtt is megy: `:%s/foo/bar/gc`.
+* **incsearch:** a `/` és `?` minta gépelése közben a kurzor már a
+  következő találatra ugrik, és a kiemelés mutatja a többit. ESC-re minden
+  visszaáll (kurzor, nézet, az előző minta). Kb. 32 KB-nál nagyobb
+  pufferben kikapcsol (ott túl lassú volna).
+* **Behajtás (folding):** `zf` + mozgás (`zfj`, `zf2j`, `zfG`)
+  vagy vizuális módban `zf` behajtja a sorokat; `zo` / `zc` / `za` kinyitja /
+  becsukja / átváltja, `zR` / `zM` mindet kinyitja / becsukja, `zd` / `zE`
+  törli. A becsukott rész egy sor: `+--  5 lines: szöveg-----`. Részletek a
+  4. fejezetben.
+
+Hely kellett hozzájuk, ezért átrendeztem a memóriát: a diff, a `:sort` és az
+új funkciók kódja saját szegmensben fut, az egyszer futó indító kód a
+regiszterek helyén, a szómozgások (`w b e W B E`) a súgó szegmensében.
+128 KB-on a regiszterek helye ezért kb. 5,4 KB helyett kb. 3,7 KB, nagy
+gépeken viszont a diff 69 helyett 426 eltérő blokkot és 100 helyett 400
+módosított sort jelöl.
+
+Mélyteszt: 318 új, a vim 9.1-gyel összevetett próba (`test/vdiff/c29.txt`)
+és egy véletlen tesztelő (`tools/fuzz.py`, véletlen vim-parancssorok az
+EPVI-ben és a vimben). A javított hibák:
+
+* A három régi eltérés a vimtől megszűnt: a `;` és `,` a `t` / `T` után
+  átlépi a szomszédos találatot; Replace módban (`R`) a visszatörlés
+  visszahozza az eredeti betűket (a beszúrás elé is, sor elején az előző
+  sorba lép); a `2D` és a `d` több soron át a vim szabálya szerint lesz
+  soros.
+* `3Rab` (számlálós Replace), a `.` a számlálóval együtt ismétel (`3x`, `3ia`,
+  `3Rab` után `.`).
+* Keresés operátorral: `d/minta`, `c?x`, `y/x`; `50%` (a fájl adott
+  százalékára); számlálós szövegobjektumok: `3aw`, `2ip`, `2i(`, `d2a"`; a
+  `daB` blokkon kívül a következő blokkot veszi (vim 9.1).
+* `*` és `#` szóválasztása (mint a vimben); `3ge`, `d$` és `dw` üres
+  soron, `}` számlálóval, `ch` a sor elején, `V3>` és `3>` a vizuális
+  módban, `v$` a sorvéget is kijelöli, `g~` / `gu` / `gU` utáni kurzor,
+  `V` + `U` felfelé kijelölve, `p` / `P` több soros szöveggel (a kurzor az
+  elejére áll), `-` és `+` a fájl szélén, `b` a fájl elején, jelek törölt
+  sorokban, `:g` találat nélkül a kurzort nem mozdítja.
+* Billentyűvesztés: hosszabb `gU`, vizuális `r`, számlálós beszúrás és
+  kiemelés közben sem vész el leütés. A kiemelés hosszú mintánál (például
+  `*` egy hosszú írásjelsoron) sokkal gyorsabb.
+* Egy `3daW` bizonyos sorrendben összeomlást okozott (a súgó szegmenséből
+  közvetlenül hívott kód). Ezt mostantól a fordítás ellenőrzi
+  (`tools/segcheck.py`).
+
+Ismert eltérés a vimtől: a vizuális műveletek `.` ismétlése a mozgást
+ismétli meg (például `V3e` után `ro` és `.`), nem ugyanannyi sort, mint a vim.
 
 ### Javítás az 1.10.2-ben
 
@@ -242,6 +302,10 @@ majd egy negyedik szegmenst is kap: így legfeljebb kb. 63 KB szöveget tárol.
 Különben a napló a szöveg szegmenseiben van (6 KB, illetve 3 KB), és a puffer
 kettővel kb. 25 KB, eggyel kb. 12 KB szöveget tárol.
 
+* **256 KB-tól** fut a diff, a `:sort`, a `:s///c`, a parancssori előzmények,
+  az incsearch és a behajtás (a kódjuk saját szegmenst kap). 128 KB-on ezek
+  ezt írják: `E: needs 256 KB or more` (az előzmények és az incsearch
+  egyszerűen nincsenek).
 * **128 KB:** az első fájl két szegmenst kap. Egy második fájlnak a program
   szükség esetén elvesz egy szegmenst egy kisebb (12 KB alatti) puffertől.
   Így két-három kisebb fájl lehet nyitva egyszerre.
@@ -457,6 +521,7 @@ szóközzel kipótolja, a fájl végén új sorokat kezd.
 | `/minta` / `?minta` | keresés előre / hátra (a fájl végén körbefordul) |
 | `n` / `N` | következő / előző találat |
 | `*` / `#` | a kurzor alatti szó keresése egész szóként, előre / hátra (a gépen a `#` a `£` billentyű) |
+| fel / le nyíl a `/` sorban | az előző / következő keresés (előzmények, 256 KB) |
 
 | `:noh` | a találatok kiemelésének elrejtése a következő keresésig |
 | `\g` / `:grep [minta]` | live grep, lásd lent |
@@ -484,6 +549,13 @@ mintája is:
 Például: `/^\s*#`, `:%s/\<foo\>/bar/g`, `:g/^$/d`, `/x\d\+`. Egy találat
 egy soron belül marad. `:set ic` esetén nem számít a kis- és nagybetű, `:set
 scs` mellett viszont mégis számít, ha a minta nagybetűt tartalmaz.
+
+**incsearch** (256 KB-tól): gépelés közben a kurzor a következő találatra
+ugrik, ENTER-re ott marad, ESC-re minden visszaáll. Kb. 32 KB-nál nagyobb
+pufferben és gyors gépelésnél (amíg leütés vár) kimarad.
+
+A keresés operátor mozgása is lehet: `d/vége`, `c?x`, `y/minta` (a
+találatig, a találat nélkül).
 
 **Kiemelés.** Az utolsó keresés összes találata kék alapon látszik (mint a
 neovimben, alapból be van kapcsolva). A `:noh` a következő keresésig elrejti,
@@ -527,7 +599,7 @@ mintát. Soronként egy találat látszik, legfeljebb 36.
 
 Használat: `"ayy`, `"a3dd`, `"ap`, `"Ayw`, beszúrásnál `Ctrl-R a`, ex
 parancsban `:d a`, `:y a`, `:pu a`. A `:reg` (`:di`) listázza a regisztereket.
-A regiszterek együtt 15 KB-on osztoznak (128 KB-os gépen kb. 5,4 KB-on).
+A regiszterek együtt 15 KB-on osztoznak (128 KB-os gépen kb. 3,7 KB-on).
 
 ### Makrók
 
@@ -589,7 +661,7 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | `:t $` / `:co 3` | a sorok másolása a megadott sor alá |
 | `:pu` | a regiszter beillesztése a sor alá |
 | `:k a` / `:mark a` | jel letétele a sorra |
-| `:s/régi/új/[g][i][I][n]` | csere a soron vagy a tartományon. `g` = mind, `i` / `I` = a kis- és nagybetű nem számít / számít, `n` = nem cserél, csak megszámolja a találatokat. Az új szövegben `&` (vagy `\0`) a megtalált szöveg, `\1`–`\9` a minta csoportjai, a `\/` perjel. |
+| `:s/régi/új/[g][i][I][n][c]` | csere a soron vagy a tartományon. `g` = mind, `i` / `I` = a kis- és nagybetű nem számít / számít, `n` = nem cserél, csak megszámolja a találatokat, `c` = minden találatnál kérdez (256 KB): `y` csere, `n` kihagyás, `a` ez és a többi mind, `q` / ESC vége, `l` ez az utolsó. Az új szövegben `&` (vagy `\0`) a megtalált szöveg, `\1`–`\9` a minta csoportjai, a `\/` perjel. |
 | `:%s/a/b/g` | csere az egész fájlban |
 | `:&` / `:&&` | az utolsó csere ismétlése (`&&`: ugyanazokkal a jelzőkkel) |
 | `&` / `g&` | normál módban: az utolsó csere a mostani soron / az egész fájlon |
@@ -623,6 +695,12 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | `:reg` `:di` | a regiszterek tartalma |
 | `:grep [minta]` `:gr` | live grep |
 | `:noh` | a keresési kiemelés elrejtése |
+
+**Előzmények** (256 KB-tól). A `:` sorban a fel / le nyíl a korábbi
+parancsokat hozza vissza, a `/` és `?` sorban a korábbi kereséseket
+(típusonként a legutóbbi 16, egyforma sor csak egyszer). Ha már van valami
+beírva, csak az ezzel kezdődőek jönnek: `:s` + fel = az utolsó `:s`
+parancs.
 
 **TAB-kiegészítés.** A parancssorban a TAB kiegészíti a kurzor előtti szót:
 az első szónál a parancs nevét (`:wr` TAB → `:write`), a `:set` után az
@@ -734,6 +812,37 @@ Sebesség: kis fájloknál azonnali, két 60 KB-os fájlnál kb. 2 másodperc (e
 minden változtatás után újra lefut). A diff 256 KB memóriától működik (128
 KB-on üzenetet kapsz).
 
+### Behajtás (folding)
+
+256 KB memóriától. Kézi behajtás, mint a vimben a `foldmethod=manual`:
+
+| Billentyű | Hatás |
+|---|---|
+| `zf` + mozgás | a sorok behajtása, mint egy operátor: `zfj`, `zf2j`, `zfG`, `zfgg` |
+| `zf` vizuális módban | a kijelölt sorok behajtása (`Vjjzf`) |
+| `zo` / `zc` / `za` | a kurzornál álló behajtás kinyitása / becsukása / átváltása |
+| `zR` / `zM` | az összes kinyitása / becsukása (az aktuális pufferben) |
+| `zd` / `zE` | a kurzornál álló / az összes behajtás törlése (a szöveg megmarad) |
+
+A becsukott rész egyetlen sorként látszik: `+--  12 lines: első sor---`.
+Ahogy a vimben:
+
+* `j` / `k` (és a nyilak) egy lépésben átlépik, a kurzor a behajtás első
+  sorára áll.
+* Az operátorok az egész behajtott részt veszik: `dd` vagy `yy` rajta az
+  összes sort törli / másolja, `3dd` a behajtást egy sornak számolja.
+* A becsukott részt kinyitja minden olyan parancs, amely bele lép: `h l 0 ^
+  $ w b e W B E | f F t T ; ,`, keresés (`/ ? n N * #`), `%`, jelek, `{ }
+  ( )`, `u`, `Ctrl-R`, és a beszúrás (`i a I A s S R C`). Az `o` alá, az
+  `O` fölé nyit új sort, a `J` kinyitja.
+* A `:` parancsok tartomány nélkül az egész behajtott részen futnak (`:s`,
+  `:d`, `:normal`).
+* A behajtás a szerkesztéssel együtt mozog. Egy új `zf` a vele átfedő régi behajtásokat törli (egymásba
+  ágyazás nincs).
+
+Legfeljebb 40 behajtás lehet (az összes pufferben együtt). Osztott
+képernyőn mindkét ablak ugyanazt mutatja, ha ugyanaz a puffer.
+
 ### Beállítások
 
 | Parancs | Hatás |
@@ -769,7 +878,7 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
   vonhatók vissza. Egy ennél nagyobb parancs (128 KB-on például `dG` egy 12
   KB-os fájlon, vagy egy több ezer cserét végző `:s`) egészében nem vonható
   vissza; ilyenkor az `u` ezt írja: `Older changes lost: undo log full`.
-* A regiszterek együtt 15 KB-ot tárolnak (128 KB-on kb. 5,4 KB-ot). Ennél nagyobb másolásnál
+* A regiszterek együtt 15 KB-ot tárolnak (128 KB-on kb. 3,7 KB-ot). Ennél nagyobb másolásnál
   üzenetet kapsz.
 * Egy makró legfeljebb 254 billentyű, és a `.` is legfeljebb 254 billentyűs
   változtatást ismétel meg.
@@ -788,11 +897,17 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
 * Blokkos módban a `$` csak az `A`-nál számít (minden sor végéhez fűz). A
   kiemelés és a többi blokkművelet oszlopai a két sarokból jönnek.
 * Legfeljebb 2 ablak lehet (egymás alatt vagy egymás mellett).
+* Behajtásból legfeljebb 40 lehet, nem ágyazhatók egymásba, és csak kézzel
+  (`zf`) készülnek. Egy kézzel írt tartomány (`:1,5d`) nem terjed ki a
+  behajtott részre. Ha a két ablak ugyanazt a puffert mutatja, a
+  behajtások mindkettőben ugyanúgy nyitva vagy csukva vannak.
+* Az incsearch a nagy (kb. 32 KB fölötti, háromszegmenses) pufferben nem
+  működik, mert ott túl lassú lenne.
 * A diff a két fájl soraiból 16 bites lenyomatot képez: két különböző sor
   nagyon ritkán egyformának számíthat. Együtt legfeljebb 8192 sort vet össze.
   Ha a két fájl nagyon eltér (több mint kb. 120 eltérő sor egy szakaszon),
-  az eredmény helyes, de nem mindig a legrövidebb. Legfeljebb 69 eltérő
-  blokkot és 100 módosított sort jelöl külön; a többi egybe kerül, illetve
+  az eredmény helyes, de nem mindig a legrövidebb. Legfeljebb 426 eltérő
+  blokkot és 400 módosított sort jelöl külön; a többi egybe kerül, illetve
   egészen kék lesz. Egy `do` / `dp` blokk legfeljebb 16 KB lehet (8 KB fölött
   nem vonható vissza), és a sor eltérő részét a program a sor első 250
   karakteréig keresi.

@@ -1,4 +1,4 @@
- EPVI 1.10.2 - vim-like editor for the Enterprise 128   (key: next page, ESC)
+ EPVI 1.11 - vim-like editor for the Enterprise 128   (key: next page, ESC)
 
  MOVE   h j k l / arrows   w b e W B E ge  words   0 ^ $ g_ |  in the line
         gg G  5G or :5   H M L   f F t T <ch> ; ,   { } paragraph  % bracket
@@ -17,8 +17,8 @@
  VISUAL v  V  gv   move, o other end, then d x y c > < ~ u U J r p :
         Ctrl-V block: d x y c s I A r on the block, p puts a block
  MACRO  qa ... q  record into register a   @a  run   @@  again   3@a
- SEARCH /pat ?pat n N  * # word   regex: . * [a-z] [^x] \+ \= ^ $ \< \> \d \s \w
-        \( \) group  \| or  \1-\9 the group again (in :s new text too)
+ SEARCH /pat ?pat (shown as typed)  n N  * # word   regex: . * [a-z] [^x] \+ \=
+        ^ $ \< \> \d \s \w  \( \) group  \| or  \1-\9 the group (in :s new too)
         matches lit (:noh, :set nohls)   \g or :grep  LIVE GREP:
         type a pattern, all buffers are searched, up/down, ENTER jumps, ESC
 
@@ -28,7 +28,7 @@
 
  RANGES  :5  :1,10  :.,$  :%  :'a,'b  :.,+3  :$-2   (visual mode: selection)
  LINES   :d  :y  :>  :<  :j  :pu    :m 0  move   :t $  copy   :k a  mark
-         :s/old/new/[g][i][I]   :%s/a/b/g   & in new = the match   \/ = /
+         :s/old/new/[g][i][I][c]  c: ask y n a q l   :%s/a/b/g   & = the match
          :&  :&&   &  repeat :s on this line   g&  on all lines
          :g/pat/cmd  :g!/pat/cmd  :v/pat/cmd   :g/TODO/d  :g/x/normal Ax
          @:  repeat the last command line   :sort[!] [i] [u] [n]  (256 KB)
@@ -43,8 +43,8 @@
  SET     :set nu  ic (ignore case)  scs (smart case)  ai (autoindent)  hls  wrap
          et  ts=4 sw=4  no... off: :set nowrap   start file EPVI.RC: : commands
  REGS    "a-"z  "A appends  "0 yank  "1-"9 deletes  "- small del  "_  :reg
- OTHER   :u  :red   count before commands: 3j 5x 2dd 4p 3.
-         TAB on the : line completes commands, options, buffers, disk names
+ FOLDS   zf+motion  V..zf  zo zc za  zR zM  zd zE  (256 KB)   :u :red  3j 3.
+         TAB on the : line completes commands, options, names   up/down: history
  A buffer holds up to 63 KB (25 KB on 128 KB machines).  CR LF is kept.
  No device in a name: the default one (emulator: FILE:name).
 
