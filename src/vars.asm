@@ -36,9 +36,9 @@ marks:      ds NMARK*2
 jl_n:       db 0            ; (after marks) jump list entries,
 jl_i:       db 0            ;   the current one
 fname:      ds 64
+dot_num:    ds 8            ; (page 0: replayed from here)
 bufv_end:
         INCLUDE "x_vars.asm"
-dot_num:    ds 8
 vbase:      dw 0
 fc_ch:      db 0
 
@@ -88,7 +88,6 @@ brow:       db 0
 baddr:      dw 0
 bplane:     db 0
 hrow:       db 0
-numtmp:     ds 8
 
 ; normal mode
 count:      dw 0

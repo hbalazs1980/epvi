@@ -69,9 +69,17 @@ ins_rep:
         call auto_ind
 .t:     ld hl,g_cbuf
         ld b,c
-.in:    ld a,(hl)
+.in:    push hl
+        push bc
+        ld a,(hl)
+        cp LF
+        ld ix,rs_ovm            ; (3Rab: overwrites as it goes)
+        call nz,far3
+        pop bc
+        pop hl
         push hl
         push bc
+        ld a,(hl)
         call ins_char
         pop bc
         pop hl
@@ -80,4 +88,4 @@ ins_rep:
         pop bc
         djnz .rp
         ret
-rep_keys:   db 'iaIAoO',0
+rep_keys:   db 'iaIAoOR',0

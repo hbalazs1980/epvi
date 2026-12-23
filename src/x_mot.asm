@@ -189,7 +189,7 @@ br_tab: db '()[]{}'
 ; ---------------------------------------------------------------------
 ; Replace mode (R): the overwritten characters are kept, so BS can put
 ; them back (0 = the character was added at the end of the line)
-RSN     equ 80
+RSN     equ 64
 rs_init:
         push af
         xor a
@@ -199,6 +199,9 @@ rs_init:
 rs_nl:  push bc                 ; ENTER: a line break added
         ld c,0
         jr rs_ovr.p
+rs_ovm: ld a,(mode)             ; (only in Replace mode)
+        cp 2
+        ret nz
 rs_ovr: push bc                 ; (B kept)
         ld c,0
         call at_eol
@@ -228,7 +231,7 @@ rs_ovr: push bc                 ; (B kept)
 rs_bs:  ld hl,rs_n
         ld a,(hl)
         or a
-        jr z,.l                 ; before the start: only to the left
+        jr z,.l                 ; before the start: only moves
         dec (hl)
         dec a
         call rs_at
@@ -242,9 +245,7 @@ rs_bs:  ld hl,rs_n
         ld ix,ins_char           ; (edits call aux code: run as aux)
         call far_a
         jp left1
-.l:     call at_bol
-        ret z
-        jp left1
+.l:     jp left1                ; (over a line break too, as vim)
 rs_at:  ld e,a
         ld d,0
         ld hl,rs_b
@@ -387,7 +388,7 @@ h_csend:
         jp nz,goto_pos
         ld a,(op_mode)
         or a
-        jp z,goto_pos           ; Visual: the start of the lines
+        jr z,.v
         dec a
         jr z,.mo
         ld hl,(op_end)          ; g~~ 3gUU: the end is the first
@@ -402,6 +403,14 @@ h_csend:
         add hl,de
         jp c,goto_pos
         ex de,hl
+        jp goto_pos
+.v:     ld hl,(op_start)        ; Visual: selected upwards: the cursor
+        ld de,(vstart)          ; stays, else the start of the lines
+        or a
+        sbc hl,de
+        ld hl,(ra)
+        jp z,goto_pos
+        ld hl,(op_start)
         jp goto_pos
 
 ; ---------------------------------------------------------------------
