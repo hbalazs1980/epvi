@@ -819,7 +819,7 @@ h_putc: ld hl,(cur_line)
 ; resident part answers the command string BASHR with B = segment,
 ; DE = address of its store; byte 0 <> 0 = it waits for our exit.  At +4
 ; go: 0, "RUNB", the file name, 0, the keys typed when EPVI comes back, 0.
-h_run:  ld hl,.rb               ; (CF: :debug, the shell starts Z80TAN)
+h_run:  ld hl,.rb               ; (CF: :debug, the shell starts EPZ80)
         jr nc,.r
         ld l,low .db
 .r:     ld (.p+1),hl

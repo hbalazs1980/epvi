@@ -27,7 +27,7 @@ Akinek a vim a kezében van, azonnal tudja használni.
 * **Assembler program fordítása, futtatása és léptetése az EPVI-ből:** a
   `:run` egy `.asm` (`.z80`, `.s`) fájlt az EPBASH `asm` parancsával
   lefordít és futtat, hibánál a hibás soron nyit vissza, a hibaüzenettel a
-  státuszsorban. Az új `:debug` (`:deb`) a forrást a Z80TAN oktató és
+  státuszsorban. Az új `:debug` (`:deb`) a forrást a EPZ80 oktató és
   debugger programba tölti léptetéshez, onnan kilépve vissza az EPVI-be.
   Mindkettőhöz az EPBASH 1.12 kell. Lásd a 4. fejezet `:run` részét.
 * Új `:echo szöveg` (`:ec`): a szöveget a státuszsorba írja.
@@ -741,7 +741,7 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | `:qa` / `:qa!` | kilépés (ha valami nincs mentve, nem lép ki) / kilépés mentés nélkül |
 | `:wqa` `:xa` | minden módosított puffer mentése és kilépés |
 | `:run` | program futtatása az EPBASH shell-lel: mentés (ha módosult), kilépés, a shell a kiterjesztés szerint dönt. `.bas`: elindítja az IS-BASIC-et és begépeli a `RUN "fájl"` parancsot; a BASIC-ben az `:epvi` hoz vissza az EPVI-be (ugyanaz a fájl, ugyanaz a sor), a `:bash` a shellbe. `.asm` `.z80` `.s`: a shell `asm` parancsa lefordítja és futtatja, utána vissza az EPVI-be; fordítási hibánál a hibás sorra, a hibaüzenet a státuszsorban. Lásd lent. |
-| `:deb` `:debug` | Z80 assembler forrás betöltése az oktató és debugger programba (Z80TAN) az EPBASH shell-lel, léptetve futtatáshoz; kilépéskor vissza az EPVI-be. Lásd lent. |
+| `:deb` `:debug` | Z80 assembler forrás betöltése az oktató és debugger programba (EPZ80) az EPBASH shell-lel, léptetve futtatáshoz; kilépéskor vissza az EPVI-be. Lásd lent. |
 | `:ec szöveg` `:echo szöveg` | a szöveg kiírása a státuszsorba (a következő billentyűig marad; a shell így adja át a fordítási hibát) |
 | `:h` `:help` | súgó, két oldal (bármely billentyű: következő oldal, ESC: vissza) |
 
@@ -781,13 +781,13 @@ EPBASH 1.12 vagy újabb kell, a fordítót (`asm`) a shell tartalmazza.
    és a következő billentyűig ott marad. Javítsd, és újra `:run`.
 
 **Léptetés az oktatóban és debuggerben (`:debug`, röviden `:deb`).** A
-`:debug` ugyanúgy elment és kilép, de a shell a Z80TAN oktató és debugger
+`:debug` ugyanúgy elment és kilép, de a shell a EPZ80 oktató és debugger
 programot indítja el a forrással, a kurzor sorára állva. Ott a programot
 utasításonként lehet léptetni, és látszanak a regiszterek, a jelzőbitek és
-a memória (a használatot a Z80TAN kézikönyve írja le). Kilépéskor a Z80TAN
+a memória (a használatot a EPZ80 kézikönyve írja le). Kilépéskor a EPZ80
 visszaadja a sort, ahol tartottál (fordítási hibánál a hibás sort), és a
 shell ott nyitja meg újra az EPVI-t. A teljes munkamenetet egy példán az
-EPBASH és a Z80TAN kézikönyve is bemutatja.
+EPBASH és a EPZ80 kézikönyve is bemutatja.
 
 Shell nélkül a `:run` és a `:debug` is ezt írja: `E: needs EPBASH`, és nem
 lép ki. A shell felé az EPVI ugyanazt az átadó helyet használja, mint a
