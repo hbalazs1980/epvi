@@ -1,0 +1,13 @@
+wait 2500
+T           
+wait 12000
+T epvi x.bas{ENTER}
+wait 1500
+T GoPRINT "KESZ!"{ESC}
+wait 20
+T 0i140 {ESC}
+wait 60
+S vi
+T :deb{ENTER}
+wait 2500
+S bas

@@ -1,4 +1,4 @@
- EPVI 1.12.1 - vim-like editor for the Enterprise 128   (key: next page, ESC)
+ EPVI 1.13 - vim-like editor for the Enterprise 128     (key: next page, ESC)
 
  MOVE   h j k l / arrows   w b e W B E ge  words   0 ^ $ g_ |  in the line
         gg G  5G or :5   H M L   f F t T <ch> ; ,   { } paragraph  % bracket
@@ -32,7 +32,7 @@
          :&  :&&   &  repeat :s on this line   g&  on all lines
          :g/pat/cmd  :g!/pat/cmd  :v/pat/cmd   :g/TODO/d  :g/x/normal Ax
          @:  repeat the last command line   :sort[!] [i] [u] [n]  (256 KB)
- FILES   :w  :w name  :sav name  :up  :e name  :e!  :r name  :f name  :run
+ FILES   :w  :w name  :sav name  :up  :e name  :e!  :r name  :f name  :run :deb
          :wq  :x  ZZ  :q  :q!  ZQ   :wa  :qa  :wqa   Ctrl-G info  Ctrl-L redraw
  BUFFERS :e name opens a new buffer   :ls  list   :b N  :b name  :bn  :bp
          :b#  :e #  the other one   :enew  empty   :bd[!] [N]  delete
@@ -45,7 +45,7 @@
  REGS    "a-"z  "A appends  "0 yank  "1-"9 deletes  "- small del  "_  :reg
  FOLDS   zf+motion  V..zf  zo zc za  zR zM  zd zE  (256 KB)   :u :red  3j 3.
          TAB on the : line completes commands, options, names   up/down: history
- A buffer holds up to 63 KB (25 KB on 128 KB machines).  CR LF is kept.
- No device in a name: the default one (emulator: FILE:name).
+ A buffer holds up to 63 KB (25 KB with 128 KB).  CR LF is kept.
+
 
  :help  page 2/2

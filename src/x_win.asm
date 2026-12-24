@@ -394,5 +394,10 @@ x_cto:  jp jl_back
 x_cti:  jp jl_fwd
 x_sort: ld ix,s_sort
         jp x_dx
-x_run:  ld ix,h_run
+x_echo: ld hl,(ex_arg)           ; :echo text (for the shell)
+        jp set_msg
+x_deb:  scf                     ; :debug
+        jr x_run.d
+x_run:  or a
+.d:     ld ix,h_run
         jp far3

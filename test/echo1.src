@@ -1,0 +1,12 @@
+B
+T :e file:kk.c{ENTER}
+wait 300
+T 25G:echo 25: ismeretlen utasitas{ENTER}
+wait 50
+S echo
+T :deb{ENTER}
+wait 50
+S deb
+T j
+wait 30
+S echo2

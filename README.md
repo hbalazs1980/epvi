@@ -1,4 +1,4 @@
-# EPVI 1.12.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.13 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -21,6 +21,17 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Újdonságok az 1.13-ban
+
+* **Assembler program fordítása, futtatása és léptetése az EPVI-ből:** a
+  `:run` egy `.asm` (`.z80`, `.s`) fájlt az EPBASH `asm` parancsával
+  lefordít és futtat, hibánál a hibás soron nyit vissza, a hibaüzenettel a
+  státuszsorban. Az új `:debug` (`:deb`) a forrást a Z80TAN oktató és
+  debugger programba tölti léptetéshez, onnan kilépve vissza az EPVI-be.
+  Mindkettőhöz az EPBASH 1.12 kell. Lásd a 4. fejezet `:run` részét.
+* Új `:echo szöveg` (`:ec`): a szöveget a státuszsorba írja.
+* Shell nélkül a hibaüzenet most `E: needs EPBASH` (a `:debug`-nál is).
 
 ### Újdonságok az 1.12.1-ben
 
@@ -729,7 +740,9 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | `:wa` | minden módosított puffer mentése |
 | `:qa` / `:qa!` | kilépés (ha valami nincs mentve, nem lép ki) / kilépés mentés nélkül |
 | `:wqa` `:xa` | minden módosított puffer mentése és kilépés |
-| `:run` | BASIC-program futtatása az EPBASH shell-lel: mentés (ha módosult), kilépés, a shell elindítja az IS-BASIC-et és begépeli a `RUN "fájl"` parancsot. A BASIC-ben az `:epvi` hoz vissza az EPVI-be (ugyanaz a fájl, ugyanaz a sor), a `:bash` a shellbe. Lásd lent. |
+| `:run` | program futtatása az EPBASH shell-lel: mentés (ha módosult), kilépés, a shell a kiterjesztés szerint dönt. `.bas`: elindítja az IS-BASIC-et és begépeli a `RUN "fájl"` parancsot; a BASIC-ben az `:epvi` hoz vissza az EPVI-be (ugyanaz a fájl, ugyanaz a sor), a `:bash` a shellbe. `.asm` `.z80` `.s`: a shell `asm` parancsa lefordítja és futtatja, utána vissza az EPVI-be; fordítási hibánál a hibás sorra, a hibaüzenet a státuszsorban. Lásd lent. |
+| `:deb` `:debug` | Z80 assembler forrás betöltése az oktató és debugger programba (Z80TAN) az EPBASH shell-lel, léptetve futtatáshoz; kilépéskor vissza az EPVI-be. Lásd lent. |
+| `:ec szöveg` `:echo szöveg` | a szöveg kiírása a státuszsorba (a következő billentyűig marad; a shell így adja át a fordítási hibát) |
 | `:h` `:help` | súgó, két oldal (bármely billentyű: következő oldal, ESC: vissza) |
 
 **BASIC-program futtatása (`:run`).** Az EPBASH (1.11-től) shellből indított EPVI-ben
@@ -748,10 +761,37 @@ egy meglévő `.bas` fájlt). Lépések:
    a shellbe visz vissza.
 
 Ha az EPVI-t nem a shell indította (például közvetlenül a BASIC-ből), a
-`:run` ezt írja: `E: :run needs EPBASH`, és nem lép ki. Ilyenkor kilépés
+`:run` ezt írja: `E: needs EPBASH`, és nem lép ki. Ilyenkor kilépés
 után a BASIC-ben `LOAD "fájl"` és `RUN`. A shell 128 KB-on csak `BASHRET=1`
 mellett tér vissza a programokból (lásd az EPBASH leírását). Egy név nélküli
 pufferre a `:run` hibaüzenetet ad (E32), előbb mentsd el.
+
+**Assembler program fordítása és futtatása (`:run`).** Ugyanígy működik
+egy Z80 assembler forrásra (`.asm`, `.z80` vagy `.s` kiterjesztés). Ehhez az
+EPBASH 1.12 vagy újabb kell, a fordítót (`asm`) a shell tartalmazza.
+
+1. Írd meg a forrást az EPVI-ben (`epvi proba.asm` a shellből), és add ki a
+   `:run` parancsot. Az EPVI elment és kilép.
+2. A shell lefordítja (`asm -r proba.asm`). A kész program a forrás mellé
+   kerül `.com` kiterjesztéssel (`proba.com`).
+3. Ha a fordítás sikerült, a program rögtön elindul. A végén a shell
+   visszahozza az EPVI-t ugyanazzal a fájllal, ugyanarra a sorra.
+4. Ha hiba van, a program nem indul el. Az EPVI a hibás soron nyílik meg, a
+   hibaüzenet a státuszsorban látszik (például `25: ismeretlen utasitas`),
+   és a következő billentyűig ott marad. Javítsd, és újra `:run`.
+
+**Léptetés az oktatóban és debuggerben (`:debug`, röviden `:deb`).** A
+`:debug` ugyanúgy elment és kilép, de a shell a Z80TAN oktató és debugger
+programot indítja el a forrással, a kurzor sorára állva. Ott a programot
+utasításonként lehet léptetni, és látszanak a regiszterek, a jelzőbitek és
+a memória (a használatot a Z80TAN kézikönyve írja le). Kilépéskor a Z80TAN
+visszaadja a sort, ahol tartottál (fordítási hibánál a hibás sort), és a
+shell ott nyitja meg újra az EPVI-t. A teljes munkamenetet egy példán az
+EPBASH és a Z80TAN kézikönyve is bemutatja.
+
+Shell nélkül a `:run` és a `:debug` is ezt írja: `E: needs EPBASH`, és nem
+lép ki. A shell felé az EPVI ugyanazt az átadó helyet használja, mint a
+BASIC-nél (`:run`: `RUNB`, `:debug`: `DBUG` jelölés, a fájl neve és a sor).
 
 **Egyéb:**
 
