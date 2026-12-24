@@ -482,9 +482,9 @@ fd_ext: ld hl,(ra)
 ; ---------------------------------------------------------------------
 ; before a normal command (A = key, kept): i a ... open a closed fold
 ; under the cursor, o goes below it
-fd_pre: push af
-        ld ix,xv_pre            ; (. after a Visual operator)
-        call dx_x
+fd_pre: ld ix,xv_pre            ; (. after a Visual operator; ENTER in
+        call dx_x               ; the tree: A = 0 then)
+        push af
         ld a,(nfold)
         or a
         jr z,.x

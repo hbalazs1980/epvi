@@ -25,7 +25,13 @@ pm_by:  ds 3                    ; (24 bits)
 
 ; from xi_idle: CF = the buffer is the file in parts (no swap file)
 pm_idle:
-        ld a,(pm_on)            ; its buffer has another file now: the end
+        call tr_is              ; the file tree: never changed, no swap
+        jr nz,.nt
+        xor a
+        ld (modified),a
+        scf
+        ret
+.nt:    ld a,(pm_on)            ; its buffer has another file now: the end
         or a
         jr z,.c
         ld hl,cur_buf

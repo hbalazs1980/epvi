@@ -1,0 +1,11 @@
+# EXDOS image (PRJ, PRJ/INC, PRJ/TOOLS): IMG=... sh dkrun5.sh doc9.src
+B
+T :e a:\prj\main.asm{ENTER}
+wait 300
+T :tree{ENTER}
+wait 700
+T {ENTER}
+wait 700
+T j{ENTER}
+wait 500
+S tree

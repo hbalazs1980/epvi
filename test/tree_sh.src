@@ -1,0 +1,14 @@
+wait 2500
+T           
+wait 12000
+T epvi proba.asm{ENTER}
+wait 1500
+T :tree{ENTER}
+wait 1500
+S a
+T /DEMO{ENTER}{ENTER}
+wait 1500
+S b
+T jj{ENTER}
+wait 800
+S c

@@ -114,7 +114,10 @@ xv_ck:  ld hl,dot_blen
 ; at the start of a normal command (from fd_pre; BC DE kept)
 xv_pre: push bc
         push de
+        push af
         call .go
+        pop af
+        call tr_key             ; (ENTER in the file tree)
         pop de
         pop bc
         ret

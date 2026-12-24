@@ -1,4 +1,4 @@
-# EPVI 1.16 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.17 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -16,7 +16,8 @@ Akinek a vim a kezében van, azonnal tudja használni.
 4. Teljes funkciólista: mozgás, görgetés, beszúrás, szerkesztés, operátorok,
    szövegobjektumok, vizuális mód (blokkos is), keresés és reguláris
    kifejezések, live grep, regiszterek, makrók, jelek, ex parancsok,
-   pufferek, ablakok (egymás alatt és egymás mellett), két fájl összevetése
+   pufferek, ablakok (egymás alatt és egymás mellett), fájlfa panel
+   (`:tree`), két fájl összevetése
    (diff), behajtás (folding), parancssori előzmények, szintaxiskiemelés,
    programozás (`gd`, `gf`, hibalista, többfájlos projekt, BASIC sorszámok),
    swap fájl, nagy fájlok részekben, beállítások
@@ -24,6 +25,18 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Újdonságok az 1.17-ben
+
+* **Fájlfa panel** (mint az nvim-tree): a `:tree` a bal oldalon megnyitja a
+  könyvtár tartalmát, a jobb ablakban marad a fájl. `Ctrl-W Ctrl-W` lép át
+  a panelre és vissza. Könyvtáron az ENTER kibontja (újabb ENTER
+  becsukja), fájlon az ENTER a jobb ablakban megnyitja, a legfelső soron
+  egy könyvtárral feljebb lép. Újabb `:tree` bezárja. Lemez kell hozzá
+  (EXDOS), 256 KB-tól. Lásd a „Fájlfa panel” részt.
+* A hibalista (`:cn` és társai) a fájlnévben a `/` jelet `\`-re cseréli,
+  így egy `F:/DEMO/RUTINOK.ASM` alakú `ERRORS.ERR` sor is megnyílik
+  (az EXDOS csak a `\` jelet érti).
 
 ### Újdonságok az 1.16-ban
 
@@ -452,7 +465,7 @@ kettővel kb. 25 KB, eggyel kb. 12 KB szöveget tárol.
 * **256 KB-tól** fut a diff, a `:sort`, a `:s///c`, a parancssori előzmények,
   az incsearch, a behajtás, a szintaxiskiemelés és az 1.15 újdonságai (`gd`,
   hibalista, BASIC sorszámok, swap fájl, vizuális `.`) és az 1.16 újdonságai
-  (nagy fájlok részekben, `\{n,m}`, `gf`): a kódjuk saját
+  (nagy fájlok részekben, `\{n,m}`, `gf`) és az 1.17 fájlfája: a kódjuk saját
   szegmenseket kap. 128 KB-on ezek
   ezt írják: `E: needs 256 KB or more` (az előzmények és az incsearch
   egyszerűen nincsenek).
@@ -855,6 +868,7 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | `:autonumber on\|off` `:auto` | BASIC: automatikus sorszám új sornál (alapból be) |
 | `:syntax on\|off` `:sy` | szintaxiskiemelés be / ki |
 | `:recover` `:rec` | a puffer visszaolvasása a swap fájlból |
+| `:tree [könyvtár]` | fájlfa panel a bal oldalon / bezárása (lásd Fájlfa panel) |
 | `:part [N \| + \| -]` | nagy fájl részei: hol tartunk / váltás (lásd Nagy fájlok részekben) |
 | `:swapfile on\|off` `:sw` | swap fájl írása be / ki (alapból be) |
 
@@ -991,6 +1005,52 @@ a másik ablak is követi a változásokat.
 ![Két ablak](kepek/split.png)
 
 ![Két ablak egymás mellett](kepek/vsplit.png)
+
+### Fájlfa panel
+
+256 KB-tól, lemezen (EXDOS). Az nvim-tree mintájára a `:tree` a képernyőt
+függőlegesen kettéosztja: a bal ablakban egy `[tree]` nevű puffer mutatja a
+könyvtár tartalmát, a jobb ablakban marad az eddigi fájl. A gyökér az
+aktuális fájl könyvtára (`:tree a:\prj` egy megadott könyvtár). Elöl a
+könyvtárak vannak, utánuk a fájlok, mindkettő név szerint rendezve.
+
+```
+a:\prj\
+- INC\
+    DEFS.INC
+  ERRORS.ERR
+  MAIN.ASM
++ TOOLS\
+```
+
+A `+` egy becsukott, a `-` egy kibontott könyvtár; a kibontott könyvtár
+tartalma két szóközzel beljebb kezdődik.
+
+| Billentyű / parancs | Hatás |
+|---|---|
+| `:tree` / `:tree könyvtár` | a panel megnyitása (bal oldalon). Ha már nyitva van, bezárja |
+| `Ctrl-W Ctrl-W` (vagy `Ctrl-W w`, `Ctrl-W h`, `Ctrl-W l`) | átlépés a panelre és vissza |
+| ENTER egy könyvtáron | kibontja; ha már ki van bontva, becsukja |
+| ENTER egy fájlon | megnyitja a jobb ablakban (a kurzor oda kerül) |
+| ENTER a legfelső soron | egy könyvtárral feljebb (a gyökér a szülőkönyvtár lesz) |
+| `j` `k` `/név` `gg` `G` | mozgás a panelen, mint bármelyik pufferben |
+| `:q` / `:close` a panelen | a panel bezárása |
+
+![Fájlfa panel: kibontott könyvtár, a jobb ablakban a megnyitott fájl](kepek/tree.png)
+
+* A panel nem módosítható fájl: a `:w` nem menti, a kilépésnél nem kérdez
+  rá. Ha a jobb ablakban mentetlen fájl van, az ENTER `E37`-tel szól (mint a
+  `:e`).
+* Ha egyedül maradt (például a jobb ablakot bezártad), egy fájlon az ENTER
+  újra kettéosztja a képernyőt.
+* Ha már két ablak van, és egyik sem a panel, a `:tree` ezt írja: `E: Close
+  a window first (:only)`.
+* Egy könyvtár kibontásakor az EXDOS `DIR` parancsa fut (mint a `:e` fájl
+  kiegészítésénél), ez floppyn egy-két másodperc. Egy könyvtárból legfeljebb
+  109 név, a fában összesen legfeljebb 250 sor látszik (`E: The tree is
+  full`). A panel egy saját 16 KB-os szegmenst kap.
+* Az emulátor `FILE:` eszközén nincs könyvtárlista: `E: No files here (the
+  tree needs a disk)`.
 
 ### Két fájl összevetése (diff)
 
@@ -1290,6 +1350,9 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
 * Blokkos módban a `$` csak az `A`-nál számít (minden sor végéhez fűz). A
   kiemelés és a többi blokkművelet oszlopai a két sarokból jönnek.
 * Legfeljebb 2 ablak lehet (egymás alatt vagy egymás mellett).
+* A fájlfa panel (`:tree`) csak lemezen működik, egy könyvtárból legfeljebb
+  109 nevet, összesen legfeljebb 250 sort mutat, és a fájlokat csak
+  megnyitja (átnevezni, törölni nem tud: ehhez ott az EPBASH `mc`).
 * Az operátor utáni `v` / `V` (a mozgás típusának kényszerítése, például
   `dVw`) nincs benne.
 * Egy operátor, amelynek mozgása egy becsukott behajtásba visz (`gU3G`,

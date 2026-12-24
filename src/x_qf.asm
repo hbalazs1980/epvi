@@ -55,13 +55,22 @@ xq_cc:  call xq_load
 .e:     ld a,e
         dec a
         cp 0xFF
-        jr z,xq_none
+        jp z,xq_none
 ; A = index: to that error
 xq_go:  ld hl,qf_n
         cp (hl)
-        jr nc,xq_none
+        jp nc,xq_none
         ld (qf_cur),a
         call xq_ent             ; IX = the entry
+        ld l,(ix+0)             ; its name: / -> \ (EXDOS)
+        ld h,(ix+1)
+        ld b,(ix+2)
+.sl:    ld a,(hl)
+        cp '/'
+        jr nz,.s2
+        ld (hl),0x5C
+.s2:    inc hl
+        djnz .sl
         call xq_same
         jr z,.ln
         ld l,(ix+0)             ; another file: :e it
