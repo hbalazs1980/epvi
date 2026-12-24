@@ -49,6 +49,7 @@ txt_w:      db 0
 wx:         db 0            ; the window being drawn: first column,
 ww:         db COLS         ;   width,
 vs_side:    db 0            ;   1/2 = left/right half of a vertical split
+vs_c:       db COLS/2       ; vertical split: first column of the right window
 dg_on:      db 0            ; diff mode
 dg_buf:     ds 2            ; its buffers (left, right)
 dg_sig:     ds 8            ; their undo pointer and length at the last run
@@ -207,7 +208,6 @@ ld_bytes:   dw 0
 wr_bytes:   dw 0
 iobuf:      ds 256
 g_pat:      ds 64           ; (moved from the aux variables)
-sub_pat:    ds 64
 
         ALIGN 256               ; (E = column: render, hlsearch, selection)
 linebuf:    ds COLS
@@ -257,4 +257,5 @@ seg_dx:     db 0
 seg_x:      db 0            ; the X segment (0: none)
 nfold:      db 0            ; folds (all buffers)            ; diff + sort code (0: none)
 sub_pe:     dw 0xFFFF       ; :s///g: no empty match here (after a match)
+sub_pat:    ds 64           ; (after linebuf: room before the stack)
 vars_end:

@@ -140,4 +140,4 @@ X_OFF       equ com_end-0x00F0          ; its place in the file
         SAVEBIN "../build/epvi_x.bin",0xC000,X_N
         ORG prog_end
         INCLUDE "vars.asm"
-        ASSERT vars_end <= 0x3F00
+        ASSERT vars_end <= 0x3F40      ; (the stack: 192 bytes, about 60 used)

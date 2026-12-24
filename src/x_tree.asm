@@ -14,11 +14,12 @@ TTE     equ 14
 tr_n:   db 0                    ; entries
 tr_rt:  ds 64                   ; the root (zero-terminated, \ at the end)
 tr_seg: db 0                    ; the tree's segment
-tr_e1:  ds TE                   ; an entry copied out (tr_show)
 tr_tn:  db 0                    ; names read
 tr_tmp  equ qf_buf              ; flag, name (13) each
-m_trn:  db '[tree]',0
-m_trnd: db 'E: No files here (the tree needs a disk)',0
+tr_e1   equ iobuf               ; an entry copied out (tr_show)
+tr_pl   equ iobuf+16            ; tr_path: the entries above (12)
+m_trn   equ tr_nm+1
+m_trnd: db 'E: No files (the tree needs a disk)',0
 m_trfu: db 'E: The tree is full',0
 m_tr2:  db 'E: Close a window first (:only)',0
 m_trw:  db 'E: The tree is not a file',0
@@ -34,7 +35,7 @@ tr_is:  ld hl,fname
         inc de
         djnz .l
         ret
-tr_nm:  db 6,'[tree]'
+tr_nm:  db 6,'[tree]',0
 
 ; from fd_pre (A = key): ENTER in the tree.  A = 0 then (done)
 tr_key: cp K_ENTER
@@ -147,7 +148,8 @@ tr_cmd: call tr_is              ; in the tree: it goes
         call far_a
         call tr_open
         call tr_root
-        jp tr_show
+        call tr_show
+        jr tr_vs
 
 ; [tree] becomes the current buffer
 tr_open:
@@ -169,13 +171,44 @@ tr_open:
         ret
 tr_bf:  db 0xFF
 
+; (idle) the split column: TR_VC when the tree is in the left window
+TR_VC   equ 24                  ; (a multiple of 8: hlsearch bytes)
+tr_vs:  ld hl,win_cur
+        call rd_aux
+        or a
+        ld a,(w_buf)
+        jr nz,.o
+        ld hl,cur_buf
+        call rd_aux
+.o:     ld hl,tr_bf
+        cp (hl)
+        ld a,TR_VC
+        jr z,.s
+        ld a,COLS/2
+.s:     ld hl,vs_c
+        cp (hl)
+        ret z
+        ld (hl),a
+        ld c,a
+        ld hl,geovb+3           ; right: first column, width
+        call wr_aux
+        inc hl
+        ld a,COLS
+        sub c
+        call wr_aux
+        ld a,c                  ; left: width (the | after it)
+        dec a
+        ld hl,geova+4
+        call wr_aux
+        ld (o_force),a
+        ld ix,redraw
+        jp far_a
+
 ; the tree: the root's names
 tr_root:
         xor a
         ld (tr_n),a
-        ld hl,tr_rt
-        ld de,linebuf
-        call tr_cps             ; B = length
+        call tr_len             ; B = length
         xor a                   ; insert at 0, level 0
         ld c,0
         call tr_list
@@ -185,14 +218,8 @@ tr_root:
         ld hl,m_trnd
         jp set_msg
 ; tr_rt: B = its length, HL at its 0
-tr_len: ld hl,tr_rt
-        ld b,0
-.l:     ld a,(hl)
-        or a
-        ret z
-        inc hl
-        inc b
-        jr .l
+tr_len: ld hl,tr_rt             ; (copied to linebuf, DE at its 0)
+        ld de,linebuf
 ; HL -> DE zero-terminated, B = length (without the 0)
 tr_cps: ld b,0
 .l:     ld a,(hl)
@@ -710,9 +737,7 @@ tr_path:
         jr .up
 .cp:    ld a,b
         ld (tr_pc),a
-        ld hl,tr_rt
-        ld de,linebuf
-        call tr_cps             ; DE at the 0
+        call tr_len             ; DE at the 0
 .nx:    ld a,(tr_pc)            ; from the top down
         dec a
         ld (tr_pc),a
@@ -753,7 +778,6 @@ tr_path:
         ld b,l
         ret
 tr_pc:  db 0
-tr_pl:  ds 12
 ; ENTER on a file: open it in the other window
 tr_file:
         call tr_path            ; linebuf

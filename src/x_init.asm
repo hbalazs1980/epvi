@@ -6,6 +6,8 @@
 ; their own (15 KB), else they share the help segment; then the diff
 ; and sort code gets one too (copied there from after the help data)
 heap_init:
+        ld a,COLS/2             ; the vertical split: half and half
+        ld (vs_c),a
         ld a,(seg_yk)
         ld (seg_hp),a
         ld de,YANK_B

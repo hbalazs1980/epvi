@@ -1,4 +1,4 @@
-# EPVI 1.17 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.17.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -25,6 +25,12 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Változás az 1.17.1-ben
+
+* A fájlfa panel keskenyebb: 23 oszlopos, a mellette lévő fájl 56 oszlopot
+  kap (eddig 39 és 40). A sima `:vs` és a diff továbbra is fele-fele
+  osztja a képernyőt.
 
 ### Újdonságok az 1.17-ben
 
@@ -983,7 +989,7 @@ másolni: `yy`, `:b2`, `p`.
 
 A képernyő két ablakra osztható, egymás alá (`:sp`) vagy egymás mellé
 (`:vs`). Egymás alatt fent 11, lent 11 sor szöveg látszik; egymás mellett
-mindkét ablakban 23 sor, a bal ablak 39, a jobb 40 oszlopos, köztük egy `|`
+mindkét ablakban 23 sor, a bal ablak 39, a jobb 40 oszlopos (a fájlfa panelnél 23 és 56), köztük egy `|`
 vonal. Mindkét ablaknak saját státuszsora van (a fájl neve és a kurzor
 helye). Az aktív ablak státuszsora kék. A legalsó sorban az üzenetek és a parancssor vannak.
 A két ablak mutathat két különböző puffert, vagy ugyanazt két helyen: ilyenkor
@@ -1009,8 +1015,9 @@ a másik ablak is követi a változásokat.
 ### Fájlfa panel
 
 256 KB-tól, lemezen (EXDOS). Az nvim-tree mintájára a `:tree` a képernyőt
-függőlegesen kettéosztja: a bal ablakban egy `[tree]` nevű puffer mutatja a
-könyvtár tartalmát, a jobb ablakban marad az eddigi fájl. A gyökér az
+függőlegesen kettéosztja: a bal oldalon egy keskeny, 23 oszlopos ablakban
+egy `[tree]` nevű puffer mutatja a könyvtár tartalmát, a jobb oldali, 56
+oszlopos ablakban marad az eddigi fájl. A gyökér az
 aktuális fájl könyvtára (`:tree a:\prj` egy megadott könyvtár). Elöl a
 könyvtárak vannak, utánuk a fájlok, mindkettő név szerint rendezve.
 
@@ -1049,8 +1056,8 @@ tartalma két szóközzel beljebb kezdődik.
   kiegészítésénél), ez floppyn egy-két másodperc. Egy könyvtárból legfeljebb
   109 név, a fában összesen legfeljebb 250 sor látszik (`E: The tree is
   full`). A panel egy saját 16 KB-os szegmenst kap.
-* Az emulátor `FILE:` eszközén nincs könyvtárlista: `E: No files here (the
-  tree needs a disk)`.
+* Az emulátor `FILE:` eszközén nincs könyvtárlista: `E: No files (the tree
+  needs a disk)`.
 
 ### Két fájl összevetése (diff)
 
@@ -1261,8 +1268,8 @@ szegmensekben), a pufferben egyszerre egy látszik és szerkeszthető.
   dolgozik.
 * Betöltés: egy 585 KB-os fájl kb. 2 perc (az első 63 KB betöltése után a
   részekre bontás). Swap fájl nem készül hozzá.
-* Ha nincs elég memória a részekhez: `E: Not enough memory for the parts:
-  the buffer has no name now`. Ilyenkor a pufferben csak a fájl eleje van,
+* Ha nincs elég memória a részekhez: `E: Not enough memory: the
+  buffer has no name now`. Ilyenkor a pufferben csak a fájl eleje van,
   és név nélkül marad, hogy egy `:w` ne írja felül vele a fájlt. 128 KB-on
   részek nincsenek: a betöltés a 25 KB-nál megáll (`E: Text buffer full`).
 * Egyszerre egy fájl lehet részekben. Ha a pufferébe más fájl kerül

@@ -424,16 +424,20 @@ blit_row0:
         ld a,(row_mask)
         or c
         jr z,.next
-        ; coloured row: set the palette bits (right half, left half)
-        ld b,COLS/2
+        ; coloured row: set the palette bits (right part, left part)
+        ld a,(vs_c)
+        cpl
+        add a,COLS+1            ; COLS - vs_c
+        ld b,a
 .msl:   dec de
         ld a,(de)
         or c
         ld (de),a
         djnz .msl
+        ld a,(vs_c)
+        ld b,a
         ld a,(row_mask)
         ld c,a
-        ld b,COLS/2
 .msl2:  dec de
         ld a,(de)
         or c
@@ -482,11 +486,12 @@ blit_row0:
         pop hl
         jr nc,.ns
         set 0,e
-.ns:    ld a,d
-        cp COLS/2
-        ld a,(row_mask)
-        jr c,.nl
+.ns:    ld a,(vs_c)             ; right part (column >= vs_c): mask2
+        dec a
+        cp d
         ld a,(row_mask2)
+        jr c,.nl
+        ld a,(row_mask)
 .nl:    or e
         ld (hl),a
         pop hl
@@ -691,7 +696,8 @@ vs_merge:
         ld a,(ix+COLS)
         ld (row_mask),a
         jr .cp
-.l:     ld l,COLS/2
+.l:     ld a,(vs_c)
+        ld l,a
         ld e,l
         ld a,(ix+SHW-1)
         ld (row_mask2),a
@@ -709,7 +715,9 @@ vs_merge:
         push ix
         pop bc
         add hl,bc
-        ld bc,COLS/2
+        call vs_cnt
+        ld c,a
+        ld b,0
         ldir
         pop de                  ; E = first column of the other half
         ld a,(row_curs)         ; the cursor / selection over there
@@ -730,7 +738,13 @@ vs_merge:
         ld (sel_c0),a
         ld a,(ix+COLS+3)
         ld (sel_c1),a
-.s1:    ld a,e                  ; the match bits of those 40 columns
+.s1:    call vs_cnt             ; the match bits of those columns
+        rrca
+        rrca
+        rrca
+        and 0x1F
+        push af                 ; (their bytes)
+        ld a,e
         rrca
         rrca
         rrca
@@ -745,13 +759,18 @@ vs_merge:
         ld hl,hl_bits
         add hl,bc
         ex de,hl
-        ld bc,HLB/2
+        pop af
+        ld c,a
+        ld b,0
         ldir
 .sep:   ld a,(brow)
         cp TROWS-1
         jr nc,.x
-        ld a,'|'
-        ld (linebuf+COLS/2-1),a
+        ld a,(vs_c)
+        add a,low (linebuf-1)
+        ld l,a
+        ld h,high linebuf
+        ld (hl),'|'
 .x:     pop de
         ret
 ; A = a column: Z = it is in the other half (E = its first column)
@@ -763,15 +782,27 @@ vs_merge:
         or a
         ld a,c
         jr z,.lh
-        cp COLS/2               ; other = right half
+        cp e                    ; other = right half (E = vs_c)
         ccf
         jr .r
-.lh:    cp COLS/2               ; other = left half
+.lh:    ld a,(vs_c)             ; other = left half
+        dec a
+        cp c
+        ccf
+        ld a,c
 .r:     pop bc
         jr nc,.nz
         cp a
         ret
 .nz:    or 1
+        ret
+; E = first column of the other half -> A = its width
+vs_cnt: ld a,e
+        or a
+        ld a,(vs_c)
+        ret z
+        ld a,COLS
+        sub e
         ret
 
 ; A = 'U' or 'D': EXOS scroll of the text rows 1..TROWS

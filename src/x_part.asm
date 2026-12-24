@@ -25,6 +25,7 @@ pm_by:  ds 3                    ; (24 bits)
 
 ; from xi_idle: CF = the buffer is the file in parts (no swap file)
 pm_idle:
+        call tr_vs              ; the split column (file tree)
         call tr_is              ; the file tree: never changed, no swap
         jr nz,.nt
         xor a
@@ -887,6 +888,6 @@ m_pm1:  db '" part ',0
 m_pm2:  db ', lines ',0
 m_pm3:  db ' of ',0
 m_pmem: db 'E: Not enough memory for the parts',0
-m_pmem2: db 'E: Not enough memory for the parts: the buffer has no name now',0
+m_pmem2: db 'E: Not enough memory: the buffer has no name now',0
 m_pnot: db 'E: Not a file in parts',0
 m_prng: db 'E: No such part',0
