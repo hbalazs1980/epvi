@@ -18,6 +18,7 @@ ex_tab:
         db 'xa',0 : dw x_wqa
         db 'xall',0 : dw x_wqa
         db 'x',0 : dw x_x
+        db 'run',0 : dw x_run
         db 'xit',0 : dw x_x
         db 'exit',0 : dw x_x
         db 'vs',0 : dw x_vsplit

@@ -1,0 +1,13 @@
+B
+T :e file:hello.c{ENTER}
+wait 150
+T :run{ENTER}
+wait 80
+S a
+T :e! file:nonexist.bas{ENTER}
+wait 100
+T :enew{ENTER}
+wait 40
+T :run{ENTER}
+wait 60
+S b

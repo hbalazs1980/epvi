@@ -1,4 +1,4 @@
-# EPVI 1.11 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.12 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -21,6 +21,19 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Újdonságok az 1.12-ben
+
+* **`:run`: a BASIC-program futtatása közvetlenül az EPVI-ből** (az EPBASH
+  1.11-es vagy újabb shell-lel). Írd meg a programot az EPVI-ben sorszámokkal (például
+  `PROG.BAS`), és add ki a `:run` parancsot. Az EPVI elmenti a fájlt, ha
+  módosult, kilép, és a shell elindítja vele az IS-BASIC-et, és begépeli a
+  `RUN "PROG.BAS"` parancsot. Nem kell előtte külön elindítani a BASIC-et.
+  A program lefutása után a BASIC-ben maradsz, hogy lásd az eredményt:
+  * **`:epvi`** visszavisz az EPVI-be, ugyanazzal a fájllal, ugyanarra a
+    sorra, ahol a `:run` előtt álltál;
+  * **`:bash`** a shellbe visz vissza (vagy az `mc`-be).
+  Részletek a 4. fejezetben, az ex parancsoknál.
 
 ### Újdonságok az 1.11-ben
 
@@ -686,7 +699,29 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | `:wa` | minden módosított puffer mentése |
 | `:qa` / `:qa!` | kilépés (ha valami nincs mentve, nem lép ki) / kilépés mentés nélkül |
 | `:wqa` `:xa` | minden módosított puffer mentése és kilépés |
+| `:run` | BASIC-program futtatása az EPBASH shell-lel: mentés (ha módosult), kilépés, a shell elindítja az IS-BASIC-et és begépeli a `RUN "fájl"` parancsot. A BASIC-ben az `:epvi` hoz vissza az EPVI-be (ugyanaz a fájl, ugyanaz a sor), a `:bash` a shellbe. Lásd lent. |
 | `:h` `:help` | súgó, két oldal (bármely billentyű: következő oldal, ESC: vissza) |
+
+**BASIC-program futtatása (`:run`).** Az EPBASH (1.11-től) shellből indított EPVI-ben
+működik (`epvi prog.bas`, vagy az `mc`-ből). A fájl az IS-BASIC szöveges
+alakja: minden sor sorszámmal kezdődik, a sorvég CR LF (az EPVI megtartja a
+megnyitott fájl sorvégét; új fájlnál a shell-lel készítsd, vagy nyiss meg
+egy meglévő `.bas` fájlt). Lépések:
+
+1. `:run`: ha a puffer módosult, az EPVI elmenti. Ha egy másik puffer
+   nincs mentve, nem lép ki (E162), mint a `:q`.
+2. Az EPVI kilép, a shell elindítja az IS-BASIC-et, és begépeli a
+   `RUN "fájl"` parancsot. A program fut.
+3. A végén a BASIC-ben vagy (a hibaüzenet is látszik, és a BASIC-ben akár
+   tovább is dolgozhatsz). Az **`:epvi`** visszahozza az EPVI-t ugyanazzal a
+   fájllal, a kurzor arra a sorra áll, ahol a `:run` előtt volt. A **`:bash`**
+   a shellbe visz vissza.
+
+Ha az EPVI-t nem a shell indította (például közvetlenül a BASIC-ből), a
+`:run` ezt írja: `E: :run needs EPBASH`, és nem lép ki. Ilyenkor kilépés
+után a BASIC-ben `LOAD "fájl"` és `RUN`. A shell 128 KB-on csak `BASHRET=1`
+mellett tér vissza a programokból (lásd az EPBASH leírását). Egy név nélküli
+pufferre a `:run` hibaüzenetet ad (E32), előbb mentsd el.
 
 **Egyéb:**
 

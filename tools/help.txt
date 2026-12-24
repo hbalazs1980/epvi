@@ -1,4 +1,4 @@
- EPVI 1.11 - vim-like editor for the Enterprise 128   (key: next page, ESC)
+ EPVI 1.12 - vim-like editor for the Enterprise 128   (key: next page, ESC)
 
  MOVE   h j k l / arrows   w b e W B E ge  words   0 ^ $ g_ |  in the line
         gg G  5G or :5   H M L   f F t T <ch> ; ,   { } paragraph  % bracket
@@ -32,7 +32,7 @@
          :&  :&&   &  repeat :s on this line   g&  on all lines
          :g/pat/cmd  :g!/pat/cmd  :v/pat/cmd   :g/TODO/d  :g/x/normal Ax
          @:  repeat the last command line   :sort[!] [i] [u] [n]  (256 KB)
- FILES   :w  :w name  :sav name  :up  :e name  :e!  :r name  :f name
+ FILES   :w  :w name  :sav name  :up  :e name  :e!  :r name  :f name  :run
          :wq  :x  ZZ  :q  :q!  ZQ   :wa  :qa  :wqa   Ctrl-G info  Ctrl-L redraw
  BUFFERS :e name opens a new buffer   :ls  list   :b N  :b name  :bn  :bp
          :b#  :e #  the other one   :enew  empty   :bd[!] [N]  delete

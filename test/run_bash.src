@@ -1,0 +1,18 @@
+wait 2500
+T           
+wait 12000
+S boot
+T epvi x.bas{ENTER}
+wait 1500
+S vi
+T jjAx{ESC}
+wait 30
+T :run{ENTER}
+wait 2500
+S bas
+T :bash{ENTER}
+wait 3000
+S back
+T :q{ENTER}
+wait 2000
+S sh

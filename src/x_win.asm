@@ -394,3 +394,5 @@ x_cto:  jp jl_back
 x_cti:  jp jl_fwd
 x_sort: ld ix,s_sort
         jp x_dx
+x_run:  ld ix,h_run
+        jp far3

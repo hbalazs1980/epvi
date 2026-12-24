@@ -813,3 +813,72 @@ h_putc: ld hl,(cur_line)
         ex de,hl
         jp nz,goto_pos
         jp left1
+
+; ---------------------------------------------------------------------
+; :run : save the file and let EPBASH run it in IS-BASIC.  The shell's
+; resident part answers the command string BASHR with B = segment,
+; DE = address of its store; byte 0 <> 0 = it waits for our exit.  At +4
+; go: 0, "RUNB", the file name, 0, the keys typed when EPVI comes back, 0.
+h_run:  ld a,(fname)
+        or a
+        jp z,no_name
+        cp 64
+        jr nc,.nosh
+        ld a,(modified)
+        or a
+        jr z,.sv
+        ld ix,ex_w
+        call far_a
+        ret nz
+.sv:    ld ix,others_saved
+        call far_a
+        ret nz
+        ld hl,.cs                ; the command string must be in page 0
+        ld de,linebuf
+        push de
+        ld bc,6
+        ldir
+        pop de
+        ld bc,0
+        EXOS 26
+        or c
+        jr nz,.nosh
+        ld a,b
+        out (0xB2),a
+        ld a,d
+        and 0x3F
+        or 0x80
+        ld d,a
+        ld a,(de)
+        or a
+        jr z,.nos2
+        ld hl,4
+        add hl,de
+        ex de,hl
+        ld hl,.rb
+        ld bc,5
+        ldir                    ; 0 "RUNB"
+        ld hl,fname
+        ld c,(hl)
+        inc hl
+        ldir                    ; B = 0
+        xor a
+        ld (de),a
+        inc de
+        ld hl,(cur_line)
+        inc hl
+        ld ix,fmt_dec
+        call far_a
+        ld a,'G'
+        ld (de),a
+        inc de
+        xor a
+        ld (de),a
+        jp quit_editor
+.nos2:  ld a,(seg_t+1)
+        out (0xB2),a
+.nosh:  ld hl,.ms
+        jp set_msg
+.cs:    db 5,'BASHR'
+.rb:    db 0,'RUNB'
+.ms:    db 'E: :run needs EPBASH',0
