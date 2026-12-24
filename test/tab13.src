@@ -1,0 +1,19 @@
+B
+T :e file:kk.c{ENTER}
+wait 300
+T :deb{TAB}
+wait 30
+S tab1
+T {ESC}:ec{TAB}
+wait 30
+S tab2
+T {ESC}:vs{ENTER}
+wait 100
+T :e file:fo.txt{ENTER}
+wait 200
+T x:ec szia{ENTER}
+wait 50
+S split
+T :run{ENTER}
+wait 100
+S split2

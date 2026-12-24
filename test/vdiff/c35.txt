@@ -1,0 +1,10 @@
+x1|fo.txt|:de{ENTER}
+x2|fo.txt|:2,3de{ENTER}
+x3|fo.txt|:del{ENTER}
+x4|fo.txt|:d{ENTER}
+x5|fo.txt|:2d{ENTER}x
+x6|fo.txt|:echo hi{ENTER}x
+x7|fo.txt|:ec{ENTER}x
+x8|fo.txt|:echo{ENTER}dd
+x9|fo.txt|:e!{ENTER}x
+x10|fo.txt|:3{ENTER}:ec x{ENTER}.

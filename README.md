@@ -1,4 +1,4 @@
-# EPVI 1.13 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.13.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -21,6 +21,17 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Javítások az 1.13.1-ben
+
+* Mélyteszt az új parancsokra: a teljes kör (EPVI `:run` → fordítás →
+  futtatás vagy hibás sor üzenettel → EPVI; `:debug` → EPZ80 léptetés → E
+  gomb → EPVI a végrehajtott sorban) az EPBASH 1.12 próbaváltozatával és az
+  EPZ80-nal végigpróbálva, plusz a régi tesztsorok és egy új fuzz kör.
+* Shell nélkül a `:run` és a `:debug` már nem menti el a fájlt, csak kiírja:
+  `E: needs EPBASH` (eddig előbb mentett).
+* A `:de` és a `:del` (a `:delete` rövidítései, mint a vimben) eddig
+  ismeretlen parancsot adtak.
 
 ### Újdonságok az 1.13-ban
 
@@ -793,8 +804,8 @@ shell ott nyitja meg újra az EPVI-t. A teljes munkamenetet egy példán
 kézikönyvének 6. fejezete mutatja be; ugyanez a fejezet az EPBASH és az
 EPZ80 kézikönyvében is benne van.
 
-Shell nélkül a `:run` és a `:debug` is ezt írja: `E: needs EPBASH`, és nem
-lép ki. A shell felé az EPVI ugyanazt az átadó helyet használja, mint a
+Shell nélkül a `:run` és a `:debug` is ezt írja: `E: needs EPBASH`, nem
+ment és nem lép ki. A shell felé az EPVI ugyanazt az átadó helyet használja, mint a
 BASIC-nél (`:run`: `RUNB`, `:debug`: `DBUG` jelölés, a fájl neve és a sor).
 
 **Egyéb:**

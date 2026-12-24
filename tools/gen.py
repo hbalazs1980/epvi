@@ -18,7 +18,8 @@ shifted = {'!':'1','"':'2','#':'3','$':'4','%':'5','&':'6',"'":'7','(':'8',')':'
            '=':'-','~':'^','`':'@','{':'[','+':';','*':':','}':']','<':',','>':'.','?':'/','|':'\\'}
 for k, v in shifted.items(): km[k] = (km[v][0], True)
 special = {'ESC':0x1F,'ENTER':0x3E,'UP':0x3B,'DOWN':0x39,'LEFT':0x3D,'RIGHT':0x3A,
-           'ERASE':0x2E,'DEL':0x41,'TAB':0x17,'INS':0x47}
+           'ERASE':0x2E,'DEL':0x41,'TAB':0x17,'INS':0x47,
+           'F4':0x20,'F8':0x21,'F3':0x22,'F6':0x23,'F5':0x24,'F7':0x25,'F2':0x26,'F1':0x27}
 SHIFT, CTRL = 0x07, 0x0F
 out = []
 def key(code, mods=()):

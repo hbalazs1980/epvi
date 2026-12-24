@@ -828,17 +828,8 @@ h_run:  ld hl,.rb               ; (CF: :debug, the shell starts EPZ80)
         jp z,no_name
         cp 64
         jr nc,.nosh
-        ld a,(modified)
-        or a
-        jr z,.sv
-        ld ix,ex_w
-        call far_a
-        ret nz
-.sv:    ld ix,others_saved
-        call far_a
-        ret nz
         ld hl,.cs                ; the command string must be in page 0
-        ld de,linebuf
+        ld de,linebuf           ; (the shell first: no save without it)
         push de
         ld bc,6
         ldir
@@ -847,6 +838,19 @@ h_run:  ld hl,.rb               ; (CF: :debug, the shell starts EPZ80)
         EXOS 26
         or c
         jr nz,.nosh
+        push bc
+        push de
+        ld a,(modified)
+        or a
+        jr z,.sv
+        ld ix,ex_w
+        call far_a
+        jr nz,.pp
+.sv:    ld ix,others_saved
+        call far_a
+.pp:    pop de
+        pop bc
+        ret nz
         ld a,b
         out (0xB2),a
         ld a,d

@@ -78,6 +78,8 @@ ex_tab:
         db 's',0 : dw ex_s
         db 'substitute',0 : dw ex_s
         db 'd',0 : dw ex_d
+        db 'de',0 : dw ex_d
+        db 'del',0 : dw ex_d
         db 'delete',0 : dw ex_d
         db 'y',0 : dw ex_y
         db 'yank',0 : dw ex_y
