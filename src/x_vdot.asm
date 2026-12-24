@@ -7,9 +7,15 @@
 ; becomes  v/V [N-1 j] [C-1 l | C |]  + the operator keys.
 ; (Not for blocks and big buffers: there the keys are replayed.)
 
-; from vis_exit (after vis_range)
+; from vis_exit (after vis_range; BC DE kept)
 xv_exit:
-        xor a
+        push bc
+        push de
+        call .go
+        pop de
+        pop bc
+        ret
+.go:    xor a
         ld (xv_m),a
         ld hl,dot_on            ; (only while a change is recorded)
         call rd_aux
@@ -105,8 +111,14 @@ xv_ck:  ld hl,dot_blen
         djnz .l
         ret
 
-; at the start of a normal command (from fd_pre)
-xv_pre: ld a,(xv_m)
+; at the start of a normal command (from fd_pre; BC DE kept)
+xv_pre: push bc
+        push de
+        call .go
+        pop de
+        pop bc
+        ret
+.go:    ld a,(xv_m)
         or a
         ret z
         call xv_ck

@@ -1,0 +1,29 @@
+B
+T :e file:b60.txt{ENTER}
+wait 900
+T :%s/^Line/L/{ENTER}
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+T 
+wait 40
+S a
+T {ESC}{ESC}:w! file:o.txt{ENTER}
+wait 400
+S b

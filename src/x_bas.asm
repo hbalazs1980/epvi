@@ -81,8 +81,10 @@ xa_num: ld a,(xa_off)
         or a
         ret nz
         call xb_isb
-        ret nz
-        call cur_pos            ; the line above: back over the LF
+        jr z,.bas
+        or a                    ; (not BASIC: NC)
+        ret
+.bas:   call cur_pos            ; the line above: back over the LF
         ld a,h
         or l
         ret z
@@ -170,6 +172,14 @@ xa_cmd: ld hl,(ex_arg)
         ret
 .bad:   ld hl,m_xinv
         jp set_msg
+
+; (from auto_ind: BC DE kept)
+xa_nw:  push bc
+        push de
+        call xa_num
+        pop de
+        pop bc
+        ret
 
 ; HL -> decimal at DE (no leading zeros)
 xb_d16: push de

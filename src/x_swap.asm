@@ -207,9 +207,28 @@ sw_free:
         scf
         ret
 
-; delete the file SW_NM (quietly)
-sw_del: call sys_in
-        ld a,CH_FILE
+; delete the file SW_NM (quietly).  EXDOS ignores the delete of EXOS 4
+; (destroy channel): its ERASE command through EXOS 26 does it
+SW_CM   equ iobuf                ; "ERASE name" for EXOS 26
+sw_del: ld hl,SW_NM
+        ld de,SW_CM+1
+        ld bc,6
+        push hl
+        ld hl,m_era
+        ldir
+        pop hl
+        ld c,(hl)
+        inc hl
+        ld a,c
+        ldir
+        add a,6
+        ld (SW_CM),a
+        call sys_in
+        ld de,SW_CM
+        EXOS 26
+        or a
+        jp z,sys_out
+        ld a,CH_FILE            ; (no EXDOS: the device may delete)
         ld de,SW_NM
         EXOS 1
         or a
@@ -219,6 +238,7 @@ sw_del: call sys_in
         jp sys_out
 .cl:    EXOS 3
         jp sys_out
+m_era:  db 'ERASE '
 
 ; SW_NM exists? Z = yes
 sw_exist:

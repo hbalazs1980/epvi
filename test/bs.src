@@ -1,0 +1,12 @@
+B
+T :e file:words.txt{ENTER}
+wait 300
+T yy:e! file:hello.c{ENTER}
+wait 300
+S a
+T p:w{ENTER}
+wait 200
+S b
+T :b1{ENTER}
+wait 200
+S c
