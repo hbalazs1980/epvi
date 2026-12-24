@@ -1,0 +1,7 @@
+B
+T :e file:sw.txt{ENTER}
+wait 300
+T ddiNEW{ESC}
+wait 400
+T :w{ENTER}
+wait 400

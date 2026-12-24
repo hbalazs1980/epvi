@@ -306,6 +306,8 @@ get_key_raw:
         call fifo_get
         ret nc
         call redraw
+        ld ix,xx_idle           ; (the swap file)
+        call farDx
         ; (then as wait_key)
 
 ; wait for a key without redrawing -> A
@@ -433,6 +435,8 @@ key_ready:
 ; ---------------------------------------------------------------------
 ; leave the editor and start IS-BASIC
 quit_editor:
+        ld ix,xx_quit
+        call farDx
         call yk_wipe
         ld a,CH_FILE
         EXOS 3

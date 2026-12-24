@@ -457,3 +457,7 @@ xx_mg:  ld ix,xm_g              ; g + a key that x_mg does not know
         jr dx_x
 xx_ai:  ld ix,xa_num            ; a new line in a BASIC file: its number
         jr dx_x
+xx_idle: ld ix,xi_idle          ; no key for a while: the swap file
+        jr dx_x
+xx_quit: ld ix,xs_quit          ; the exit: swap files go
+        jr dx_x

@@ -1,0 +1,7 @@
+B
+T :e file:sw2.txt{ENTER}
+wait 300
+S a
+T :recover{ENTER}
+wait 30
+S b
