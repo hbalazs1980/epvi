@@ -215,26 +215,8 @@ vo_y:   ld a,'y'
         jr vo_op
 vo_cl:  ld a,2
         ld (vis),a
-vo_c:   ld a,(vis)
-        cp 2
-        ld a,'c'
-        jr nz,vo_op
-        pop hl                  ; c on whole lines keeps an empty line
-        ld (op_key),a
-        call vis_exit
-        ld hl,(op_end)
-        call goto_pos
-        call line_end
-        call cur_pos
-        ld (op_end),hl
-        ld hl,(op_start)
-        call goto_pos
-        call line_start
-        call cur_pos
-        ld (op_start),hl
-        ld a,MT_EXCL
-        ld (mtype),a
-        jp op_apply
+vo_c:   ld a,'c'                ; (V: whole lines, as cc)
+        jr vo_op
 vo_ind: ld b,'>'
         jr vo_i2
 vo_und: ld b,'<'

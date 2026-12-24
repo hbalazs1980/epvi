@@ -49,7 +49,11 @@ x_ex_cmd:
         call goto_line
         call first_nb
         jp set_want
-.w:     cp '&'
+.w:     ld a,(ex_ovr)           ; :1,99d past the end (vim: E16)
+        or a
+        jp nz,ex_range.bad
+        ld a,(hl)
+        cp '&'
         jr nz,.s
         inc hl
         ld a,(hl)
@@ -165,6 +169,7 @@ ex_dall:
 ex_range:
         xor a
         ld (ex_nr),a
+        ld (ex_ovr),a
         ld a,(hl)
         cp '%'
         jr nz,.a
@@ -293,6 +298,8 @@ ex_addr:
         sbc hl,de
         jr nc,.cl
         ld de,(tot_lf)
+        ld a,1
+        ld (ex_ovr),a
 .cl:    pop hl
 .r1:    ld a,1
         or a
@@ -423,6 +430,9 @@ ex_tm:  ld (tm_move),a
         ret c
         or a
         jp z,ex_unknown
+        ld a,(ex_ovr)           ; :m 99 past the end: E16
+        or a
+        jp nz,ex_range.bad
         ld (tm_dest),de
         ld a,(tm_move)
         or a
@@ -1000,7 +1010,10 @@ subst_again:
         xor a
         ld (de),a
         ret
-.none:  ld hl,(mark_pos)
+.none:  ld ix,dx_snone           ; (:s///c, all skipped)
+        call farDx
+        ret c
+        ld hl,(mark_pos)
         call goto_pos
         jp pat_not_found
 

@@ -347,7 +347,7 @@ op_apply:
         jr z,.dcy
         cp 'c'
         jr z,.dcy
-        cp 'F'
+        cp 'Z'                  ; (zf: Z, never a motion key)
         jr z,.fold
         cp 'y'
         jr z,.dcy
@@ -381,7 +381,10 @@ op_apply:
         jr z,.yl
         ld hl,(ra)
         jp goto_pos
-.yl:    ld hl,(op_start)        ; the earlier end (yk: up, yj: here)
+.yl:    ld ix,dx_yl             ; (big machines: Visual downwards)
+        call farDx
+        ret c
+        ld hl,(op_start)        ; the earlier end (yk: up, yj: here)
         ld de,(op_end)
         or a
         sbc hl,de

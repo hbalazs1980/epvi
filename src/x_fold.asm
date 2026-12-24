@@ -533,7 +533,7 @@ fd_key: cp (hl)
         jr nz,fd_key
         cp 0                    ; (NZ: no key is 0)
         ret
-fd_ko:  db 'iaIAsSRCJ',0
+fd_ko:  db 'iaIARJ',0
 fd_kw:  db 'owWeE',0
 fd_kh:  db 'hl0^$wbeWBE|fFtT;,/?nN*#%`',0x27,'{}()u',0x12,'iaIAsSRC'
         db K_LEFT,K_RIGHT,0
@@ -780,3 +780,23 @@ fd_ap:  dw 0
 fd_an:  dw 0
 fd_k:   db 0
 fd_dirty: db 0
+
+; ---------------------------------------------------------------------
+; the cursor after a linewise yank in Visual mode: the earlier end; on
+; the line where the selection started: that line's start (vim).  CF = done
+dx_yl:  ld a,(op_mode)
+        or a
+        ret nz
+        ld hl,(vstart)
+        call goto_pos
+        ld de,(cur_line)
+        push de
+        ld hl,(op_start)        ; the earlier end
+        call goto_pos
+        pop de
+        ld hl,(cur_line)
+        or a
+        sbc hl,de
+        call z,line_start       ; on the start line: its start
+        scf
+        ret

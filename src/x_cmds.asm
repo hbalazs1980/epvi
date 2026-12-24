@@ -340,6 +340,11 @@ x_case: ld hl,(ra)               ; an empty range (g~h at the line
         ld a,(op_mode)
         dec a
         jr nz,.g
+        ld hl,(ra)              ; (only at the line start; g~^ on the
+        call goto_pos           ; first non-blank changes nothing)
+        call at_bol
+        jr nz,.g
+        ld de,(rb)
         inc de
         ld (rb),de
 .g:     ld hl,(ra)
@@ -380,7 +385,9 @@ x_case: ld hl,(ra)               ; an empty range (g~h at the line
         jr .lp
 .mv:    call right1
         jr .lp
-.e:     ld ix,h_csend
+.e:     ld a,1                  ; (repeatable with . even unchanged)
+        ld (dot_chg),a
+        ld ix,h_csend
         jp far3
 
 ; ---------------------------------------------------------------------
@@ -525,7 +532,7 @@ x_z:    call get_key
         ld hl,0
 .ok:    ld (top_line),hl
         ret
-.f:     ld a,'F'                ; zf: an operator
+.f:     ld a,'Z'                ; zf: an operator (op_key Z)
         jp do_operator
 
 ; & : :s again on this line.  g& : on all lines with the same flags

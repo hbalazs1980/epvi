@@ -1,0 +1,12 @@
+B
+T :e file:kk.c{ENTER}
+wait 60
+T 33Gzfap
+wait 60
+S a
+T gg
+wait 40
+S b
+T 33Gzf2j
+wait 40
+S c

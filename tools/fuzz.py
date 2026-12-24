@@ -2,7 +2,9 @@
 # random vim command sequences for vdiff.py:  fuzz.py SEED N > cases
 import random, sys
 seed=int(sys.argv[1]); n=int(sys.argv[2]); R=random.Random(seed)
-files=['words.txt','hello.c','pp.txt','lw.txt']
+import os
+X=os.environ.get('FZX')=='1'
+files=['words.txt','hello.c','pp.txt','lw.txt']+(['kk.c','kk.c','fo.txt'] if X else [])
 mot=['h','j','k','l','w','b','e','W','B','E','0','^','$','gg','G','}','%','H','L','M','ge','_',
      'f{c}','t{c}','F{c}','T{c}',';',',','+','-']
 obj=['iw','aw','iW','aW','i(','a(','ib','ab','i"','a"','ip','ap']
@@ -12,8 +14,17 @@ def c(): return R.choice(chars).replace(' ','x') if False else R.choice('aeioutn
 def cnt(): return R.choice(['','','','2','3'])
 def m():
     s=R.choice(mot).replace('{c}',c()); return cnt()+s
+def xcmd():
+    k=R.random()
+    if k<0.3: return R.choice(['zf','3zf'])+m()
+    if k<0.45: return 'z'+R.choice('ocaRMdE')
+    if k<0.6: return R.choice(['33G','20G','40G',':30{ENTER}','15j','Gk','gg'])
+    if k<0.75: return ':%s/'+R.choice(['a','i','n','e'])+'/Q/'+R.choice(['gc','c'])+'{ENTER}'+''.join(R.choice('ynnyal') for _ in range(4))+'q'
+    if k<0.85: return '/'+R.choice(['in','a','co'])+R.choice(['{ESC}','{ENTER}'])
+    return ':'+R.choice(['s/a/B/','2,3d','g/a/d','1t$'])+'{ENTER}'+R.choice(['u',':{UP}{ENTER}','j:{UP}{ENTER}'])
 def cmd():
     k=R.random()
+    if X and k<0.3: return xcmd()
     if k<0.25: return m()
     if k<0.45:
         o=R.choice(['d','c','y','d','>','<','gU','gu','g~'])

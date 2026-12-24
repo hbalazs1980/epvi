@@ -1,0 +1,16 @@
+# 1.12.1: :s///c with nothing changed, . after an unchanged gu, g~^
+sc1|hello.c|:%s/a/Q/gc{ENTER}nx
+sc2|hello.c|:%s/i/Q/gc{ENTER}nnx
+sc3|hello.c|:%s/i/Q/gc{ENTER}ynnx
+sc4|hello.c|:%s/i/Q/gc{ENTER}nyqx
+sc5|hello.c|:%s/i/Q/gc{ENTER}nqx
+sc6|hello.c|:%s/i/Q/gc{ENTER}nnnnnnyx
+g10|kk.c|Aab{ESC}3gub.
+g16|kk.c|Aab{ESC}3gUb.
+g17|kk.c|Aab{ESC}gu2w.
+h14|fo.txt|j>kg~^
+h16|fo.txt|>>g~^
+h18|fo.txt|i{TAB}{ESC}lg~^
+h19|fo.txt|g~h
+h20|fo.txt|g~^
+z37_36|hello.c|>B/e{ENTER}:%s/i/Q/gc{ENTER}nanyq:%s/a/Q/gc{ENTER}naanq

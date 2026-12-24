@@ -1,0 +1,27 @@
+# 1.12.1: keys typed during scrolling after a jump (33G, :33, 32j) were lost
+zj1|kk.c|33Gxx
+zj2|kk.c|33Gxxx
+zj3|kk.c|33Gxxxxxx
+zj4|kk.c|33Gllx
+zj5|kk.c|33Gdl
+zj6|kk.c|33G~~
+zi1|kk.c|3Gg~~
+zi2|fo.txt|3Gg~~
+zi3|kk.c|33ggg~~
+zi4|kk.c|32jg~~
+zi5|kk.c|Gkg~~
+zi6|kk.c|20Gg~~
+zi7|kk.c|25Gg~~
+zi8|kk.c|:33{ENTER}g~~
+zg1|kk.c|33Gg~|||jx
+zg2|kk.c|33GgU|||jx
+zg3|kk.c|33Gzf|||jjx
+zg4|kk.c|33G"a|||yyGp
+zg5|kk.c|33Gm|||a3j'ax
+za1|kk.c|33Gzfapggjjx
+za2|kk.c|33Gzfapjx
+za3|kk.c|33GzfapGx
+za4|kk.c|17Gzf%33GzfapGx
+za5|kk.c|33Gzf2jjx
+za6|kk.c|33Gzfipjx
+za7|fo.txt|zfapjx

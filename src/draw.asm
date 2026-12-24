@@ -600,6 +600,7 @@ scroll_page:
         ld b,l
 .u:     push bc
         call scroll_up1
+        call pk                 ; (keys typed meanwhile)
         pop bc
         djnz .u
         ret
@@ -616,6 +617,7 @@ scroll_page:
         ld b,l
 .d:     push bc
         call scroll_down1
+        call pk
         pop bc
         djnz .d
         ret

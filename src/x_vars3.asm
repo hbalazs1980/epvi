@@ -103,3 +103,4 @@ hl_emp:     db 0
 mac_last:   db 0xFF         ; @@: the last @ register (FF = none yet)
 numtmp:     ds 8            ; (moved from page 0: only aux code uses it)
         ASSERT high(numtmp) == high(numtmp+7)
+ex_ovr:     db 0            ; an ex address was past the end (E16 with a command)

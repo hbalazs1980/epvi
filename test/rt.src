@@ -1,0 +1,32 @@
+B
+T :e file:kk.c{ENTER}
+wait 80
+T 33G
+wait 4
+S f1
+wait 4
+S f2
+wait 4
+S f3
+wait 4
+S f4
+wait 4
+S f5
+wait 4
+S f6
+wait 4
+S f7
+wait 4
+S f8
+wait 4
+S f9
+wait 4
+S f10
+wait 4
+S f11
+wait 4
+S f12
+wait 4
+S f13
+wait 4
+S f14

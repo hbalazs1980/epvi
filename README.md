@@ -1,4 +1,4 @@
-# EPVI 1.12 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.12.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -21,6 +21,37 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Újdonságok az 1.12.1-ben
+
+* **PDF kézikönyv:** a `docs.sh` most egy teljes kézikönyvet is készít
+  (`epvi_kezikonyv.pdf`, kb. 36 oldal): első lépések, az összes funkció a
+  használattal, 26 képernyőkép, tudnivalók, változások. Lásd a 6. fejezet
+  végét.
+* Mélyteszt: újabb kb. 300 véletlen és 110 célzott próba a vim 9.1-gyel
+  összevetve (behajtás, `:s///c`, előzmények, nagy ugrások). Javítások:
+  * Gyors gépelésnél egy nagy ugrás (`33G`, `:33`, `32j`) utáni görgetés
+    közben leütött billentyűk elveszhettek (például a gyorsan begépelt
+    `33Gxx` csak egy karaktert törölt). Ez a hiba a korábbi verziókban is
+    megvolt.
+  * `V` + `c` (`Vjc`) a sorokat soros szövegként teszi a regiszterbe, mint a
+    `cc` (eddig karakteresként, és a `p` a sor közepére tette be).
+  * `s`, `S`, `C` egy becsukott behajtáson az egész behajtott részt cseréli,
+    mint a vimben (eddig kinyitotta, és csak egy sort cserélt).
+  * `zf` után az `F` mozgás (`zfFe`) is működik (eddig `zfzf`-ként egy sort
+    hajtott be).
+  * Egy tartomány a fájl vége után (`:2,9d` egy 5 soros fájlban, `:m 99`)
+    hibaüzenetet ad (`E16: Invalid range`), mint a vimben; eddig a fájl
+    végéig dolgozott. A `:99` (ugrás) továbbra is az utolsó sorra visz.
+  * A kurzor egy soros vizuális másolás (`Vjy`, `Vwy`) után a kijelölés
+    első sorának elejére áll, mint a vimben (256 KB-tól).
+  * Egy `:s///c`, ahol minden találatot kihagytunk (`n`, `q`), nem ír
+    „Pattern not found” hibát, és a kurzor az utolsó felkínált találaton
+    marad, mint a vimben (256 KB-tól).
+  * A `gu` / `gU` / `g~` akkor is ismételhető a `.`-tal, ha nem változtatott
+    semmit (például `3gub` csupa kisbetűs szavakon, utána `.`).
+  * A `g~^` egy behúzott sor első nem üres karakterén nem vált kis- és
+    nagybetűt (eddig az első betűt átváltotta).
 
 ### Újdonságok az 1.12-ben
 
@@ -387,7 +418,7 @@ vagy `10G`.
 | `^` | az első nem üres karakter |
 | `$` vagy SHIFT+jobb | a sor vége |
 | `g_` | az utolsó nem üres karakter |
-| `5|` | az 5. oszlop |
+| `5\|` | az 5. oszlop |
 | `+` ENTER / `-` | a következő / előző sor első nem üres karaktere |
 | `_` | a sor első nem üres karaktere (számlálóval lejjebb) |
 | `gg` / `G` / `5G` / `:5` | első sor / utolsó sor / 5. sor |
@@ -535,7 +566,6 @@ szóközzel kipótolja, a fájl végén új sorokat kezd.
 | `n` / `N` | következő / előző találat |
 | `*` / `#` | a kurzor alatti szó keresése egész szóként, előre / hátra (a gépen a `#` a `£` billentyű) |
 | fel / le nyíl a `/` sorban | az előző / következő keresés (előzmények, 256 KB) |
-
 | `:noh` | a találatok kiemelésének elrejtése a következő keresésig |
 | `\g` / `:grep [minta]` | live grep, lásd lent |
 
@@ -932,6 +962,13 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
 * Blokkos módban a `$` csak az `A`-nál számít (minden sor végéhez fűz). A
   kiemelés és a többi blokkművelet oszlopai a két sarokból jönnek.
 * Legfeljebb 2 ablak lehet (egymás alatt vagy egymás mellett).
+* Az operátor utáni `v` / `V` (a mozgás típusának kényszerítése, például
+  `dVw`) nincs benne.
+* Egy operátor, amelynek mozgása egy becsukott behajtásba visz (`gU3G`,
+  `3dw` a behajtáson), nem mindig terjed ki az egész behajtott részre, mint
+  a vimben.
+* A `d3$` az utolsó soron az utolsó sor végéig töröl (a vim ilyenkor nem
+  csinál semmit).
 * Behajtásból legfeljebb 40 lehet, nem ágyazhatók egymásba, és csak kézzel
   (`zf`) készülnek. Egy kézzel írt tartomány (`:1,5d`) nem terjed ki a
   behajtott részre. Ha a két ablak ugyanazt a puffert mutatja, a
@@ -1016,15 +1053,22 @@ kimenetek a `test/expect` mappában). A futtatásukhoz a `tools/run.sh` és a
 
 ### Dokumentáció generálása: `docs.sh`
 
-A repóban két nyomtatható PDF segédlet forrása van, HTML-ben, a `docs/`
-mappában. A `docs.sh` ezekből PDF-et készít:
+A `docs.sh` három nyomtatható PDF-et készít a repó forrásaiból:
 
     ./docs.sh
 
 | Forrás | Elkészült PDF | Tartalma |
 |---|---|---|
+| `README.md` 1–6. fejezete, `docs/kezikonyv_eleje.md`, `docs/kepek/*.png` (a `tools/mkmanual.py` rakja össze) | `build/docs/epvi_kezikonyv.pdf` | **a kézikönyv** (kb. 36 oldal): első lépések, indítás, képernyő, módok, a teljes funkciólista a használattal és képernyőképekkel, tudnivalók és korlátok, függelékben a változások. A borítón a forrás build száma és git azonosítója. |
 | `docs/regex_puska.html` | `build/docs/EPVI_regex_puska.pdf` | a keresés és a csere reguláris kifejezései két oldalon (`/`, `?`, `:s`, csoportok, példák) |
 | `docs/epvi_gyorstalpalo.html` | `build/docs/epvi_gyorstalpalo.pdf` | vim / EPVI gyorstalpaló két oldalon: módok, mozgás, szerkesztés, kijelölés, keresés, regiszterek, makrók, ablakok |
+
+A kézikönyv szövege a README-ből jön, így mindig a teljes, friss
+funkciólistát tartalmazza; a képek a `docs/kepek/` mappában vannak. A
+képernyőképeket a `test/doc2.src` … `test/doc5.src` forgatókönyvek készítik
+az emulátorban (`EP_RAM=1024 tools/run.sh test/doc5.src`, a képek a
+`run/doc5/` mappába kerülnek), a `:run` képeit a `test/run_bash.src` (az
+EPBASH lemezképével). A kézikönyvhöz Python 3 is kell (külön csomag nem).
 
 A PDF-ek a `build/docs/` mappába kerülnek (a `build/` nincs a gitben, ezért a
 szkript bármikor újra lefuttatható). A szkript a fájlok nevét ki is írja.

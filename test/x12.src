@@ -1,0 +1,9 @@
+B
+T :e file:b60.txt{ENTER}
+wait 600
+T /Line 0700
+wait 300
+S m1
+T {ENTER}
+wait 400
+S m2

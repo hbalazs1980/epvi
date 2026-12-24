@@ -330,6 +330,10 @@ dx_conf:
         call sc_cpz
         xor a
         ld (de),a
+        call cur_pos            ; (shown: :s without a change ends here)
+        ld (sc_lp),hl
+        ld a,1
+        ld (sc_sh),a
 .k:     ld ix,get_key
         call far_a
         cp 'y'
@@ -376,6 +380,8 @@ dx_conf:
         jp clear_msg
 ; the end of :s: after q the cursor goes back to where it stopped
 dx_send:
+        xor a
+        ld (sc_sh),a
         ld hl,sc_q
         ld a,(hl)
         ld (hl),0
@@ -383,6 +389,21 @@ dx_send:
         ret z
         ld hl,(sc_pos)
         jp goto_pos
+; :s///c that changed nothing (n, q): the cursor stays at the last match
+; asked about, no error (vim).  CF = done
+dx_snone:
+        ld hl,sc_sh
+        ld a,(hl)
+        ld (hl),0
+        or a
+        ret z
+        xor a
+        ld (sc_q),a
+        ld hl,(sc_lp)
+        call goto_pos
+        call set_want
+        scf
+        ret
 sc_cpz: ld a,(hl)
         or a
         ret z
@@ -407,4 +428,6 @@ is_sw:  db 0
 sc_ic:  db 0
 sc_q:   db 0
 sc_pos: dw 0
+sc_lp:  dw 0
+sc_sh:  db 0
 is_pat: ds 64
