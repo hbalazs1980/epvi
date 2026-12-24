@@ -632,7 +632,19 @@ pm_cmd: call pm_is
 ; ---------------------------------------------------------------------
 ; write_to (DE = name): the file in parts as a whole.  NC = not ours
 ; (DE kept); CF: Z = written (message), NZ = error (message)
-pm_wr:  call pm_is
+pm_wr:  push hl                  ; the tree is not written
+        push de
+        call tr_is
+        pop de
+        pop hl
+        jr nz,.nt
+        ld hl,m_trw
+        call set_msg
+        ld a,1
+        or a
+        scf
+        ret
+.nt:    call pm_is
         jr z,.me
         or a
         ret

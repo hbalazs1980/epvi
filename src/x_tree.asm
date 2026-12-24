@@ -21,6 +21,7 @@ m_trn:  db '[tree]',0
 m_trnd: db 'E: No files here (the tree needs a disk)',0
 m_trfu: db 'E: The tree is full',0
 m_tr2:  db 'E: Close a window first (:only)',0
+m_trw:  db 'E: The tree is not a file',0
 
 ; Z = the current buffer is the tree
 tr_is:  ld hl,fname

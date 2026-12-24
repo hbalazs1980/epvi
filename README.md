@@ -1038,9 +1038,9 @@ tartalma két szóközzel beljebb kezdődik.
 
 ![Fájlfa panel: kibontott könyvtár, a jobb ablakban a megnyitott fájl](kepek/tree.png)
 
-* A panel nem módosítható fájl: a `:w` nem menti, a kilépésnél nem kérdez
-  rá. Ha a jobb ablakban mentetlen fájl van, az ENTER `E37`-tel szól (mint a
-  `:e`).
+* A panel nem fájl: a `:w` (és a `:wq`) ezt írja rá: `E: The tree is not a
+  file`, a kilépésnél nem kérdez rá. Ha a jobb ablakban mentetlen fájl volt,
+  az ENTER után is megmarad pufferként (mint a `:e`-nél: `:ls`, `:b#`).
 * Ha egyedül maradt (például a jobb ablakot bezártad), egy fájlon az ENTER
   újra kettéosztja a képernyőt.
 * Ha már két ablak van, és egyik sem a panel, a `:tree` ezt írja: `E: Close
