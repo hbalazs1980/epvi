@@ -1234,9 +1234,9 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
   törölheti).
 * A `gd` csak az aktuális fájlban keres, és egy assembly címke definíciója
   csak a sor elején állhat. A hibalista legfeljebb 20 hibát olvas.
-* Swap fájl legfeljebb 6 fájlhoz készül egy futás alatt; a swap fájl
-  írása idején (nagy fájlnál egy-két másodperc) a billentyűzet nem
-  olvasódik.
+* Swap fájl legfeljebb 6 fájlhoz készül egy futás alatt, és a nagy (kb.
+  32 KB fölötti, háromszegmenses) pufferekhez nem. Az írása közben leütött
+  billentyűk nem vesznek el (256 bájtonként olvassa a billentyűzetet).
 
 ## 6. Forrás, fordítás és tesztek
 

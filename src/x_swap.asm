@@ -18,8 +18,9 @@ xi_idle:
         call sw_name
         ret c
         call sw_note            ; a swap file left from before: say so once
-        ld a,(sw_off)
-        or a
+        ld a,(sw_off)           ; (off; a big buffer: none)
+        ld hl,vbig
+        or (hl)
         ret nz
         call sw_find            ; HL = its entry, CF = none
         ld a,(modified)
@@ -61,11 +62,81 @@ xi_idle:
         ld (hl),e
         inc hl
         ld (hl),d
+        jp sw_write
+
+;  write the text to SW_NM through iobuf, 256 bytes at a time, reading
+;  the keyboard in between (typed keys are kept).  CR LF if the file had it
+sw_write:
+        call sys_in
+        ld a,CH_FILE
         ld de,SW_NM
-        ld ix,file_write
-        call far_a
-        ld a,1
-        ld (modified),a
+        EXOS 2
+        call sys_out
+        or a
+        jr nz,.cl
+        xor a
+        ld (sw_n),a
+        ld de,iobuf
+        ld hl,TB
+.lp:    push de
+        ld de,(gs)
+        call xbr_eq
+        jr nz,.ng
+        ld hl,(ge)
+.ng:    ld de,(tend)
+        call xbr_eq
+        pop de
+        jr z,.end
+        ld a,(hl)
+        inc hl
+        cp LF
+        jr nz,.pt
+        ld a,(file_crlf)
+        or a
+        ld a,LF
+        jr z,.pt
+        ld a,13
+        call sw_put
+        jr nz,.cl
+        ld a,LF
+.pt:    call sw_put
+        jr nz,.cl
+        jr .lp
+.end:   call buf_len            ; the last line's LF
+        ld a,h
+        or l
+        ld a,LF
+        call nz,sw_put
+        jr nz,.cl
+        ld a,(sw_n)
+        ld c,a
+        ld b,0
+        call sw_fl
+.cl:    call sys_in
+        ld a,CH_FILE
+        EXOS 3
+        jp sys_out
+; A -> iobuf (DE); every 256 bytes written.  NZ = error (Z = fine)
+sw_put: ld (de),a
+        inc de
+        ld a,(sw_n)
+        inc a
+        ld (sw_n),a
+        jr z,.f
+        xor a                   ; (Z: fine)
+        ret
+.f:     ld bc,256
+; BC bytes of iobuf to the file, the keys read first.  NZ = error
+sw_fl:  push hl
+        call poll_keys
+        call sys_in
+        ld a,CH_FILE
+        ld de,iobuf
+        EXOS 8
+        call sys_out
+        ld de,iobuf
+        pop hl
+        or a
         ret
 
 ; HL = the signature in an entry: Z = it is the buffer's now
@@ -385,5 +456,6 @@ m_swn:  db 'E305: No swap file found',0
 m_swe:  db 'E306: Cannot open the swap file',0
 sw_off: db 0
 sw_t:   db 0
+sw_n:   db 0
 sw_ck:  dw 0
 sw_tab: ds SW_N*SW_E

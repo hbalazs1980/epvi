@@ -1,0 +1,19 @@
+B
+T :e file:b18.txt{ENTER}
+wait 300
+T ggiQ{ESC}
+wait 205
+T GoTYPED DURING THE SWAP WRITE{ESC}
+wait 400
+T :e file:hello.c{ENTER}
+wait 300
+T :w! file:o18.txt{ENTER}
+wait 100
+T :b1{ENTER}
+wait 100
+T :w! file:o18.txt{ENTER}
+wait 400
+T :e! file:hello.c{ENTER}
+wait 100
+T xx
+wait 400
