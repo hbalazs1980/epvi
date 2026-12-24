@@ -1,4 +1,4 @@
-# EPVI 1.15 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.15.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -23,6 +23,11 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Javítás az 1.15.1-ben
+
+* Ha a `:run` után több fordítási hiba volt, az első `:cn` a második hiba
+  helyett ezt írta: `E553: No more items` (az EPBASH szál találta).
 
 ### Újdonságok az 1.15-ben
 

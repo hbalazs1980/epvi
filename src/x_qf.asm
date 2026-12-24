@@ -466,7 +466,8 @@ xq_load:
         or a
         sbc hl,de
         jr nz,.same
-        ld (qf_cur),a           ; (A = 0)
+        xor a
+        ld (qf_cur),a
 .same:  ld a,(qf_n)
         or a
         ret nz

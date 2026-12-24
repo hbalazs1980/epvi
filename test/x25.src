@@ -1,0 +1,9 @@
+B
+T :e file:syn.asm{ENTER}
+wait 100
+T :cn{ENTER}
+wait 100
+S a
+T :cn{ENTER}
+wait 100
+S b
