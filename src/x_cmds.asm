@@ -148,6 +148,9 @@ x_mg:   cp '_'
         jr z,.e
         cp 'E'
         jr z,.be
+        ld ix,xx_mg             ; (big machines: gd gD gO)
+        call farDx
+        ret c
         jp mfailed
 .us:    call count1             ; g_ : last non-blank
         dec hl

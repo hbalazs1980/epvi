@@ -1,0 +1,8 @@
+B
+T :e file:bol3.txt{ENTER}
+wait 300
+T /^
+wait 50
+T ki{ENTER}
+wait 200
+S a

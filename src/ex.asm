@@ -498,7 +498,7 @@ pat_not_found:
 s_step:
         ld hl,(s_p)
         ld a,l
-        or a
+        and 0x1F                ; (often: EXOS keeps only one key)
         call z,pk
         ld a,(s_dir)
         or a

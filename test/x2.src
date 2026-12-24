@@ -1,4 +1,6 @@
 B
+T :e file:syn.asm{ENTER}
 wait 300
-speek FA 0 40
+T 7Gwgd
+wait 100
 peek 3EF8 8

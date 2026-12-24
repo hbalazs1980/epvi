@@ -9,5 +9,6 @@ x_magic:
         INCLUDE "x_syn.asm"
         INCLUDE "syn.inc"
         INCLUDE "x_excmd.asm"
+        INCLUDE "x_lab.asm"
 sy_pb:  ds 52                           ; 26 pointers: BASIC words by first letter
 sy_pa:  ds 52                           ; and the assembler words

@@ -1,6 +1,13 @@
 B
-T :e file:fo.txt{ENTER}
-wait 250
-T jzfjggj:d{ENTER}
-wait 80
-S d1
+T :e file:syn.asm{ENTER}
+wait 300
+T 7Gw
+wait 50
+T g
+wait 30
+T d
+wait 200
+peek 3BE2 12
+peek 3C22 1
+peek 3965 1
+S a

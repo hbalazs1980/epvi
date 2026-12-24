@@ -1,10 +1,33 @@
 B
-T :e file:lw.txt{ENTER}
-wait 250
-T Vr):2,3d{ENTER}
-wait 150
-T *
+T :e file:syn.asm{ENTER}
 wait 300
-profs
-T :abcdefghijklmnop
-prof 30
+T 7Gw
+wait 30
+T gd
+wait 100
+S a
+T 9G$
+wait 30
+T gd
+wait 100
+S b
+T gO
+wait 200
+S c
+T cs
+wait 200
+S d
+T {ENTER}
+wait 100
+S e
+T :e file:gd.bas{ENTER}
+wait 200
+T 2G$gd
+wait 100
+S f
+T 3G$gd
+wait 100
+S g
+T gg0wgd
+wait 100
+S h

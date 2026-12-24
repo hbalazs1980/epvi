@@ -434,17 +434,24 @@ is_pat: ds 64
 
 ; ---------------------------------------------------------------------
 ; the X segment (x_main.asm) is called from here: IX = its routine
-; (NC and A = 0 when there is none)
+; (NC when there is none)
 syn_row:
         ld ix,xsyn_row          ; (after render_row)
-dx_x:   ld a,(seg_x)
+dx_x:   push af                 ; (A is kept)
+        ld a,(seg_x)
         or a
-        ret z
+        jr z,.no
+        pop af
         push hl
         ld hl,seg_x
         jp fx
+.no:    pop af
+        or a
+        ret
 syn_font:
         ld ix,xsyn_font         ; (at start)
         jr dx_x
 xx_ex:  ld ix,xe_cmd            ; a command that is not in ex_tab
+        jr dx_x
+xx_mg:  ld ix,xm_g              ; g + a key that x_mg does not know
         jr dx_x

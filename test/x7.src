@@ -1,13 +1,18 @@
 B
-T :e file:words.txt{ENTER}
-wait 250
-T :s/a/X/{ENTER}
-wait 40
-T :s/a/X/{ENTER}
-wait 40
-T j:{UP}
-wait 40
-S a1
-T {UP}
-wait 40
-S a2
+T :e file:bol3.txt{ENTER}
+wait 300
+T /
+wait 50
+T ^
+wait 50
+T k
+wait 50
+T i
+wait 50
+S a
+T {ENTER}
+wait 100
+S b
+T gg/^ki{ENTER}
+wait 200
+S c

@@ -306,14 +306,7 @@ get_key_raw:
         call fifo_get
         ret nc
         call redraw
-        call fifo_get
-        ret nc
-        call sys_in
-        ld a,CH_KBD
-        EXOS 5
-        call sys_out
-        ld a,b
-        ret
+        ; (then as wait_key)
 
 ; wait for a key without redrawing -> A
 wait_key:
