@@ -1,0 +1,8 @@
+B
+T :e file:syn.asm{ENTER}
+wait 300
+T :vs file:syn.bas{ENTER}
+wait 300
+T 4G
+wait 60
+S syntax

@@ -262,7 +262,7 @@ goto_pos:
         ; right by HL characters
         ld b,h
         ld c,l
-        jp move_right_n
+        jr move_right_n
 .left:  ; left by -HL characters
         ex de,hl
         ld hl,0
@@ -270,7 +270,7 @@ goto_pos:
         sbc hl,de
         ld b,h
         ld c,l
-        jp move_left_n
+        jr move_left_n
 
 ; move the gap right over BC characters (BC > 0)
 move_right_n:
@@ -565,7 +565,7 @@ goto_line:
         ld de,(cur_line)
         or a
         sbc hl,de
-        jp z,line_start
+        jr z,line_start
         jr c,.up
         ; down by HL lines: find the HL-th LF after the gap
         ex de,hl                ; DE = LFs to find

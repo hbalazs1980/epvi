@@ -1,8 +1,8 @@
-# EPVI 1.13.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.14 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
-EXOS 5-ös típusú .COM program (kb. 47 KB). A felülete angol, ahogy a vimé is.
+EXOS 5-ös típusú .COM program (kb. 48 KB). A felülete angol, ahogy a vimé is.
 Akinek a vim a kezében van, azonnal tudja használni.
 
 ![Indulás](kepek/welcome.png)
@@ -16,11 +16,20 @@ Akinek a vim a kezében van, azonnal tudja használni.
    szövegobjektumok, vizuális mód (blokkos is), keresés és reguláris
    kifejezések, live grep, regiszterek, makrók, jelek, ex parancsok,
    pufferek, ablakok (egymás alatt és egymás mellett), két fájl összevetése
-   (diff), behajtás (folding), parancssori előzmények, beállítások
+   (diff), behajtás (folding), parancssori előzmények, szintaxiskiemelés,
+   beállítások
 5. Tudnivalók és korlátok
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Újdonságok az 1.14-ben
+
+* **Szintaxiskiemelés** BASIC (`.bas`) és Z80 assembly (`.asm`, `.z80`,
+  `.s`, `.inc`) forrásokhoz, 256 KB-tól: a kulcsszavak vastag betűsek, a
+  megjegyzések színesek. Lásd a 4. fejezet „Szintaxiskiemelés” részét.
+* A `~` sorok színe világosabb kék lett (ugyanez a megjegyzések színe), a
+  kurzor és a `~` sorok palettapárt cseréltek.
 
 ### Javítások az 1.13.1-ben
 
@@ -963,6 +972,29 @@ Ahogy a vimben:
 Legfeljebb 40 behajtás lehet (az összes pufferben együtt). Osztott
 képernyőn mindkét ablak ugyanazt mutatja, ha ugyanaz a puffer.
 
+### Szintaxiskiemelés
+
+256 KB-tól az EPVI kiemeli a BASIC- és az assembly-forrásokat. A nyelvet a
+fájl kiterjesztéséből ismeri fel, bekapcsolni nem kell:
+
+| Kiterjesztés | Nyelv | Kulcsszavak (vastag betű) | Megjegyzés (színes) |
+|---|---|---|---|
+| `.bas` | IS-BASIC | az IS-BASIC utasításai és függvényei (`PRINT`, `FOR`, `GOTO`, `CHR$`, `LOG10`, …) | `REM` után és `!` után a sor vége |
+| `.asm` `.z80` `.s` `.inc` | Z80 assembly | a Z80 utasításai (`LD`, `DJNZ`, `LDIR`, …) és az assembler szavai (`ORG`, `EQU`, `DB`, `DW`, `DS`, `EXOS`, `INCLUDE`, `IF`, …) | `;` után a sor vége |
+
+* A kulcsszavak **vastag** betűvel látszanak, kis- és nagybetűvel írva is
+  (`ld` és `LD`). A megjegyzések a `~` sorok **színével** (világoskék).
+* Idézőjelek közötti szövegben nincs kiemelés: a `PRINT "FOR"` szövegében
+  a `FOR`, a `DB "a;b"`-ben a `;` nem számít. Assemblyben az `'` is
+  szöveget kezd (`CP ';'`), kivéve egy szó után (`EX AF,AF'`).
+* A keresési találat és a kijelölés a megjegyzésben zöld alapon látszik
+  (máshol fehéren kéken).
+* Nem jár kiemelés: egy tördelt sor folytatásának (`:set wrap`), oldalra
+  görgetett képnek (ha a kurzor a 80. oszlopon túl van), a diff
+  nézetnek és más kiterjesztésű fájloknak. 128 KB-on nincs kiemelés.
+
+![Szintaxiskiemelés](kepek/syntax.png)
+
 ### Beállítások
 
 | Parancs | Hatás |
@@ -1022,6 +1054,9 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
 * Egy operátor, amelynek mozgása egy becsukott behajtásba visz (`gU3G`,
   `3dw` a behajtáson), nem mindig terjed ki az egész behajtott részre, mint
   a vimben.
+* 256 KB-tól a szöveg vezérlőkarakterei (0–31) és a 127 fölötti bájtjai
+  más képpel látszanak, mint az EXOS betűkészletében, mert ezek helyén vannak
+  a kiemelés vastag és színes betűi.
 * A `d3$` az utolsó soron az utolsó sor végéig töröl (a vim ilyenkor nem
   csinál semmit).
 * Behajtásból legfeljebb 40 lehet, nem ágyazhatók egymásba, és csak kézzel

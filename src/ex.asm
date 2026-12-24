@@ -295,7 +295,7 @@ ex_e:
         ld b,0
         ldir
 .nm:    call set_fname
-        jp load_file
+        jr load_file
 
 ; load fname into an empty buffer
 load_file:

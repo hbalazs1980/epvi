@@ -261,7 +261,7 @@ do_operator:
         jr nz,op_abort
         call cur_pos
         ld (op_end),hl
-        jp op_apply
+        jr op_apply
 op_abort:
         ld hl,(op_start)
         jp goto_pos
@@ -281,7 +281,7 @@ op_lines:
         or a
         sbc hl,de
         pop hl
-        jp z,op_abort
+        jr z,op_abort
 .c1:    ld ix,fd_cnt            ; (closed folds count as one line)
         call fdx
         jr c,.c3

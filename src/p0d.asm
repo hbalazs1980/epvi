@@ -68,7 +68,7 @@ x_dx:   ld c,a
         ld a,(seg_dx)
         or a
         ld a,c
-        jp nz,farD
+        jr nz,farD
         ld hl,m_256
         jp set_msg
 m_256:  db 'E: needs 256 KB or more',0

@@ -4,9 +4,9 @@
 
 ; colour masks (bit 0 / bit 7 of every bitmap byte select the palette pair)
 CM_TEXT     equ 0x00
-CM_CURS     equ 0x80
+CM_CURS     equ 0x81
 CM_STAT     equ 0x01
-CM_TILDE    equ 0x81
+CM_TILDE    equ 0x80
 
 redraw: jp x_redraw              ; (aux: the windows)
 redraw_abort:
@@ -76,7 +76,7 @@ render_text:
         ld (r_eof),a
 .row:   call dm_fill            ; (a diff filler row: no line)
         push af
-        call nc,render_row
+        call nc,rr_syn
         ld a,(rrow)
         ld hl,wy
         add a,(hl)              ; the window's first row
@@ -106,6 +106,9 @@ render_text:
         pop hl                  ; return from redraw at once
         jp redraw_abort
 
+rr_syn: call render_row          ; (then the syntax colours)
+        ld ix,syn_row
+        jp farDx
 ; render one row from rp into linebuf; sets row_mask, row_curs
 render_row:
         ld hl,linebuf
@@ -420,7 +423,7 @@ blit_row0:
         ld c,a
         ld a,(row_mask)
         or c
-        jp z,.next
+        jr z,.next
         ; coloured row: set the palette bits (right half, left half)
         ld b,COLS/2
 .msl:   dec de

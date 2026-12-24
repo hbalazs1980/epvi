@@ -1,0 +1,12 @@
+B
+T :e file:syn.asm{ENTER}
+wait 300
+T /sor{ENTER}
+wait 100
+S hl
+T :noh{ENTER}5GVjj
+wait 100
+S vis
+T {ESC}:vs file:syn.bas{ENTER}
+wait 300
+S vs

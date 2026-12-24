@@ -58,7 +58,7 @@ find_aux:
         ld a,c
         ld (seg_aux),a
         ld (fseg),a
-        jp sys_in
+        jr sys_in
 .nx:    pop de
         dec c
         dec e
@@ -70,7 +70,7 @@ yk_wipe:
         call map_ax
         xor a
         ld (aux_start),a
-        jp sys_in
+        jr sys_in
 
 ; ---------------------------------------------------------------------
 ; EXOS calls need the system segment (FF) in page 2.  sys_in puts it
@@ -124,7 +124,7 @@ pool_alloc:
         ld c,(hl)
 .back:  call sys_in
         EXOS 25
-        jp sys_out
+        jr sys_out
 
 ; give every segment back to EXOS (in sys mode)
 free_segments:
@@ -467,8 +467,8 @@ fatal_video:
 s_video:    db 6,'VIDEO:'
 s_kbd:      db 9,'KEYBOARD:'
 s_basic:    db 5,'BASIC'
-; palette: 0/1 text, 2/3 cursor, 4/5 status line, 6/7 '~' rows
+; palette: 0/1 text, 2/3 '~' rows and comments, 4/5 status line, 6/7 cursor
 vid_init:   db 27,'o',27,'s'
-            db 27,'C',0x00,0x92,0x92,0x00,0x24,0xFF,0x00,0x24
+            db 27,'C',0x00,0x92,0x00,0x36,0x24,0xFF,0x92,0x00
 vid_init_e:
 

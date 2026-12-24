@@ -20,6 +20,10 @@ heap_init:
         ld de,0x8000
         ld bc,A3N
         ldir
+        ld hl,init_end          ; the syntax keyword tables
+        ld de,SYN_D-0x4000
+        ld bc,SYN_N
+        ldir
         ld hl,HIST-0x4000       ; the command-line histories: empty
         ld de,HIST-0x4000+1
         ld bc,2*HN*HW-1
@@ -119,5 +123,7 @@ fc_read:
         inc de
         inc h
         djnz .tl
-        jp scr_done
+        call scr_done
+        ld ix,syn_font          ; (big machines: syntax glyphs)
+        jp farDx
 tilde_gl:   db 0,0,0,0x32,0x4C,0,0,0,0

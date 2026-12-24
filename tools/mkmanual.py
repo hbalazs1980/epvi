@@ -31,6 +31,7 @@ FIGS = {
                      ('info.png', 'Ctrl-G: a fájl neve, állapota és mérete')],
     'BASIC-program futtatása': [('run_edit.png', 'A BASIC-program az EPVI-ben (az EPBASH shellből indítva)'),
                                 ('run_basic.png', 'A :run után: az IS-BASIC lefuttatta, az :epvi visszavisz')],
+    'Szintaxiskiemelés': [],
     'Behajtás': [('fold.png', 'Két behajtás: zf% a { soron (14 sor), zfap egy bekezdésen')],
 }
 SKIP_IMG = {'help1.png'}   # README pictures shown elsewhere in the manual

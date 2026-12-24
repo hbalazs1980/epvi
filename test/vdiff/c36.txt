@@ -1,0 +1,6 @@
+s1|syn.asm|Ohello world this is a fast typed line ; with a comment{ESC}
+s2|big.asm|50Gddjjp{C-f}{C-f}x
+s3|big.asm|Gkkdd{C-b}{C-b}x
+s4|syn.bas|3GA REM more text here typed fast{ESC}jdd
+s5|big.asm|:%s/LD/ld/g{ENTER}
+s6|big.asm|10Gi    PRINT "x" ; comment{ESC}20Gx

@@ -1,0 +1,12 @@
+B
+T :e file:syn.bas{ENTER}
+wait 300
+S bas
+T :e file:syn.asm{ENTER}
+wait 300
+T G
+wait 100
+S asm
+T :vs file:syn.bas{ENTER}
+wait 300
+S vs
