@@ -13,6 +13,7 @@ x_magic:
         INCLUDE "x_qf.asm"
         INCLUDE "x_bas.asm"
         INCLUDE "x_swap.asm"
+        INCLUDE "x_vdot.asm"
 sy_pb:  ds 52                           ; 26 pointers: BASIC words by first letter
 sy_pa:  ds 52                           ; and the assembler words
 sy_pc:  ds 52                           ; C

@@ -1,0 +1,5 @@
+B
+T :e file:words.txt{ENTER}
+wait 300
+T wviwd
+wait 100

@@ -24,8 +24,8 @@ normal_loop:
         jr nc,.key
         ld (nkey),a
         call x_cmd_start
-        ld ix,fd_pre            ; (i a o on a closed fold)
-        call fdx
+        ld ix,fd_pre            ; (i a o on a closed fold; Visual .)
+        call farDx
         ; operators
         cp 'd'
         jr z,.op

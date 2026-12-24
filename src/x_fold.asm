@@ -483,6 +483,11 @@ fd_ext: ld hl,(ra)
 ; before a normal command (A = key, kept): i a ... open a closed fold
 ; under the cursor, o goes below it
 fd_pre: push af
+        ld ix,xv_pre            ; (. after a Visual operator)
+        call dx_x
+        ld a,(nfold)
+        or a
+        jr z,.x
         call cur_pos
         call fd_at
         jr c,.x

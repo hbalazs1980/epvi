@@ -168,6 +168,8 @@ tab_find:
 ; leave visual mode: '< '> marks, gv remembers the mode
 vis_exit:
         call vis_range
+        ld ix,xx_vx             ; (the size for .)
+        call farDx
         ld a,(vis)
         ld (vis_last),a
         xor a

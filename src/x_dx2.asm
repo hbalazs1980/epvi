@@ -461,3 +461,5 @@ xx_idle: ld ix,xi_idle          ; no key for a while: the swap file
         jr dx_x
 xx_quit: ld ix,xs_quit          ; the exit: swap files go
         jr dx_x
+xx_vx:  ld ix,xv_exit           ; leaving Visual mode: the size for .
+        jr dx_x
