@@ -9,6 +9,7 @@
 
 ; after render_row: mark the text cells of linebuf
 xsyn_row:
+        call xbr_row            ; (the matching bracket)
         ld a,(sy_off)           ; :syntax off
         or a
         ret nz
@@ -32,16 +33,51 @@ xsyn_row:
         ld l,a
         ld h,high linebuf       ; HL = first text cell, B = cells
         xor a
-        ld (sy_q),a             ; in a string: its quote
+        ld (sy_q),a             ; in a string: its quote (1: in /* */)
         ld c,a                  ; C = the previous character
+        ld a,(sy_lng)
+        cp 3
+        call z,sy_cst           ; C: " * ..." goes on a comment
 .lp:    ld a,(sy_q)
         or a
         jr z,.out
+        dec a
+        jr z,.bc
+        inc a
         cp (hl)                 ; in a string only its end counts
-        jr nz,.nx
+        jr nz,.esc
         xor a
         ld (sy_q),a
 .nx:    ld c,(hl)
+        inc hl
+        djnz .lp
+        ret
+.esc:   ld a,(sy_lng)           ; C, shell: \ hides the next character
+        cp 3
+        jr c,.nx
+        ld a,(hl)
+        cp 0x5C
+        jr nz,.nx
+        inc hl
+        dec b
+        ret z
+        jr .nx
+.bc:    ld a,(hl)               ; in /* */
+        ld c,a
+        call sy_c1
+        inc hl
+        dec b
+        ret z
+        ld a,c
+        cp '*'
+        jr nz,.lp
+        ld a,(hl)
+        cp '/'
+        jr nz,.lp
+        call sy_c1
+        xor a
+        ld (sy_q),a
+        ld c,'/'
         inc hl
         djnz .lp
         ret
@@ -50,27 +86,56 @@ xsyn_row:
         jr z,.q
         ld e,a
         ld a,(sy_lng)
-        dec a
+        cp 2
         ld a,e
-        jr nz,.asm
+        jr z,.asm
+        jr nc,.csh
         cp '!'                  ; BASIC: ! starts a comment
-        jr z,.com
+        jp z,.com
         jr .w
+.csh:   cp 0x27
+        jr z,.q
+        ld e,a
+        ld a,(sy_lng)
+        cp 4
+        ld a,e
+        jr z,.sh
+        cp '/'                  ; C: // and /*
+        jr nz,.w
+        ld a,b
+        dec a
+        jr z,.nx
+        inc hl
+        ld a,(hl)
+        dec hl
+        cp '/'
+        jp z,.com
+        cp '*'
+        jr nz,.nx
+        ld a,1
+        ld (sy_q),a
+        jr .bc
+.sh:    cp '#'                  ; shell: # after a blank
+        jr nz,.w
+        ld a,c
+        call sy_isw
+        jr c,.nx
+        jp .com
 .asm:   cp ';'
         jr z,.com
         cp 0x27                 ; ' starts a string, but not after AF
         jr nz,.w
         ld a,c
         call sy_isw
-        jr c,.nx
+        jp c,.nx
         ld a,0x27
 .q:     ld (sy_q),a
-        jr .nx
+        jp .nx
 .w:     call sy_isw
-        jr nc,.nx
+        jp nc,.nx
         ld a,c
         call sy_isw
-        jr c,.nx
+        jp c,.nx
         call sy_word            ; D = length, CF = a keyword
         ld e,0
         jr nc,.run
@@ -89,7 +154,7 @@ xsyn_row:
         ret z
         dec d
         jr nz,.run
-        jr .lp
+        jp .lp
 .com:   ld a,(hl)               ; a comment: to the end of the row
         cp ' '
         jr c,.c1
@@ -99,6 +164,43 @@ xsyn_row:
         ld (hl),a
 .c1:    inc hl
         djnz .com
+        ret
+
+; (HL) = its comment glyph
+sy_c1:  ld a,(hl)
+        cp ' '
+        ret c
+        cp 0x7F
+        ret nc
+        or 0x80
+        ld (hl),a
+        ret
+; C: a row whose first non-blank is a lone * (" * text", " */") starts
+; in a comment.  HL = first cell, B = cells (kept)
+sy_cst: push hl
+        push bc
+.s:     ld a,(hl)
+        cp ' '
+        jr z,.n
+        cp 9
+        jr nz,.t
+.n:     inc hl
+        djnz .s
+        jr .x
+.t:     cp '*'
+        jr nz,.x
+        dec b
+        jr z,.y
+        inc hl
+        ld a,(hl)
+        cp ' '
+        jr z,.y
+        cp '/'
+        jr nz,.x
+.y:     ld a,1
+        ld (sy_q),a
+.x:     pop bc
+        pop hl
         ret
 
 ; HL = a word's first cell, B = cells left -> D = its length,
@@ -308,12 +410,13 @@ sy_lang:
         pop hl
         ld a,(hl)               ; found
         ld (sy_lng),a
-        ld hl,sy_pb
+        ld hl,sy_pb-52
+        ld de,52
+.t:     add hl,de
         dec a
-        jr z,.t
-        ld hl,sy_pa
-.t:     ld (sy_tab),hl
-        inc a                   ; (not 0)
+        jr nz,.t
+        ld (sy_tab),hl
+        ld a,(sy_lng)           ; (not 0)
         ret
 .xn:    pop de
         pop hl
@@ -324,7 +427,8 @@ sy_lang:
         inc hl
         jr .x
 
-sy_ext: db 1,'BAS',0, 2,'ASM',0, 2,'Z80',0, 2,'S',0, 2,'INC',0, 0
+sy_ext: db 1,'BAS',0, 2,'ASM',0, 2,'Z80',0, 2,'S',0, 2,'INC',0
+        db 3,'C',0, 3,'H',0, 4,'SH',0, 0
 
 ; once at start (from fc_read): the colour and bold glyphs.  The font
 ; is in the help segment, read here in page 2
@@ -333,6 +437,10 @@ xsyn_font:
         ld de,sy_pb
         call .bld
         ld hl,sy_ga
+        call .bld
+        ld hl,sy_gc
+        call .bld
+        ld hl,sy_gs
         call .bld
         in a,(0xB2)
         push af
@@ -391,3 +499,220 @@ sy_q:   db 0
 sy_len: db 0
 sy_rem: db 0
 sy_buf: ds 13
+
+; ---------------------------------------------------------------------
+; matching bracket: the cursor is on ( ) [ ] { }: its partner's cell is
+; marked like a search match.  Found once per redraw (on its first row),
+; at most BR_MAX characters away, not in big buffers or diff mode.
+BR_MAX  equ 3000
+xbr_row:
+        ld a,(rrow)
+        or a
+        call z,xbr_find
+        ld a,(br_ok)
+        or a
+        ret z
+        ld a,(r_cnt2)           ; (the rest of a wrapped line)
+        ld hl,(leftcol)
+        or h
+        or l
+        ret nz
+        ld hl,(rline)
+        ld de,(br_line)
+        or a
+        sbc hl,de
+        ret nz
+        ld a,(br_col+1)
+        or a
+        ret nz
+        ld a,(br_col)
+        ld hl,txt_w
+        cp (hl)
+        ret nc                  ; (beyond the window's width)
+        ld c,a
+        ld a,(wx)
+        ld hl,ww
+        add a,(hl)
+        ld hl,txt_w
+        sub (hl)
+        add a,c                 ; its column in linebuf
+        ld c,a
+        and 7
+        ld b,a
+        ld a,c
+        rrca
+        rrca
+        rrca
+        and 0x1F
+        ld e,a
+        ld d,0
+        ld hl,hl_bits
+        add hl,de
+        ld a,1
+        inc b
+.sh:    dec b
+        jr z,.sd
+        add a,a
+        jr .sh
+.sd:    or (hl)
+        ld (hl),a
+        ret
+
+xbr_find:
+        xor a
+        ld (br_ok),a
+        ld a,(r_nocur)          ; (the other window: no cursor)
+        ld hl,vbig
+        or (hl)
+        ld hl,dm_on
+        or (hl)
+        ret nz
+        ld hl,(ge)
+        ld de,(tend)
+        or a
+        sbc hl,de
+        ret nc                  ; the cursor is past the end
+        ld hl,(cur_line)
+        ld (br_line),hl
+        ld hl,(ge)
+        ld a,(hl)
+        ld hl,xbr_tab
+        ld bc,6
+        cpir
+        ret nz
+        ld e,a                  ; E = this bracket
+        ld a,c                  ; C = 5 - its index
+        cp 3
+        jr c,.cl
+        inc hl
+        inc hl
+        ld d,(hl)               ; D = its partner
+        ld hl,(tend)
+        ld bc,(ge)
+        or a
+        sbc hl,bc
+        dec hl                  ; characters after it
+        call xbr_lim
+        ret z
+        ld ixl,1
+        ld hl,(ge)
+.f:     inc hl
+        ld a,(hl)
+        cp LF
+        jr nz,.f1
+        push hl
+        ld hl,(br_line)
+        inc hl
+        ld (br_line),hl
+        pop hl
+.f1:    cp e
+        jr nz,.f2
+        inc ixl
+.f2:    cp d
+        jr nz,.f3
+        dec ixl
+        jr z,xbr_col
+.f3:    dec bc
+        ld a,b
+        or c
+        jr nz,.f
+        ret
+.cl:    ld bc,-4
+        add hl,bc
+        ld d,(hl)
+        ld hl,(gs)
+        ld bc,(tbv)
+        or a
+        sbc hl,bc               ; characters before it
+        call xbr_lim
+        ret z
+        ld ixl,1
+        ld hl,(gs)
+.b:     dec hl
+        ld a,(hl)
+        cp LF
+        jr nz,.b1
+        push hl
+        ld hl,(br_line)
+        dec hl
+        ld (br_line),hl
+        pop hl
+.b1:    cp e
+        jr nz,.b2
+        inc ixl
+.b2:    cp d
+        jr nz,.b3
+        dec ixl
+        jr z,xbr_col
+.b3:    dec bc
+        ld a,b
+        or c
+        jr nz,.b
+        ret
+; HL = count -> BC = min(HL, BR_MAX); Z = none
+xbr_lim:
+        ld b,h
+        ld c,l
+        push de
+        ld de,BR_MAX
+        or a
+        sbc hl,de
+        jr c,.ok
+        ld b,d
+        ld c,e
+.ok:    pop de
+        ld a,b
+        or c
+        ret
+; HL = the partner's address: its visual column
+xbr_col:
+        ld (br_p),hl
+.bk:    ld de,(tbv)
+        call xbr_eq
+        jr z,.fw                ; the text start
+        ld de,(ge)
+        call xbr_eq
+        jr nz,.bk1
+        ld hl,(gs)              ; (to the left of the gap)
+        ld de,(tbv)
+        call xbr_eq
+        jr z,.fw
+.bk1:   dec hl
+        ld a,(hl)
+        cp LF
+        jr nz,.bk
+        inc hl
+.fw:    ld bc,0                 ; BC = column
+.fl:    ld de,(gs)
+        call xbr_eq
+        jr nz,.fl1
+        ld hl,(ge)
+.fl1:   ld de,(br_p)
+        call xbr_eq
+        jr z,.done
+        ld a,(hl)
+        inc hl
+        inc bc
+        cp K_TAB
+        jr nz,.fl
+        dec bc
+        ld a,(ts_m)
+        or c
+        ld c,a
+        inc bc
+        jr .fl
+.done:  ld (br_col),bc
+        ld a,1
+        ld (br_ok),a
+        ret
+xbr_eq: push hl
+        or a
+        sbc hl,de
+        pop hl
+        ret
+
+xbr_tab: db '([{)]}'
+br_ok:  db 0
+br_line: dw 0
+br_col: dw 0
+br_p:   dw 0

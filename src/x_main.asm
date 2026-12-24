@@ -14,3 +14,5 @@ x_magic:
         INCLUDE "x_bas.asm"
 sy_pb:  ds 52                           ; 26 pointers: BASIC words by first letter
 sy_pa:  ds 52                           ; and the assembler words
+sy_pc:  ds 52                           ; C
+sy_ps:  ds 52                           ; shell scripts

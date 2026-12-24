@@ -1,0 +1,6 @@
+B
+T :e file:br.txt{ENTER}
+wait 300
+T f(
+wait 50
+peek 3EF9 1

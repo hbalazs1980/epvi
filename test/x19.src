@@ -1,0 +1,7 @@
+B
+T :e file:syn.c{ENTER}
+wait 300
+S a
+T :e file:syn.sh{ENTER}
+wait 300
+S b

@@ -1,0 +1,21 @@
+B
+T :e file:br.txt{ENTER}
+wait 300
+T f(
+wait 50
+S a
+T f[
+wait 50
+S b
+T jj
+wait 50
+S c
+T Gf)
+wait 50
+S d
+T 2G
+wait 50
+S e
+T 4G
+wait 50
+S f

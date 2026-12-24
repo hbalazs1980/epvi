@@ -27,6 +27,16 @@ RRA RRC RRCA RRD RST SBC SCF SET SLA SLL SRA SRL SUB XOR
 ORG EQU DB DW DS DEFB DEFW DEFS   INCLUDE  END MACRO ENDM IF
 ELSE ENDIF ALIGN EXOS     """
 
+C = """AUTO BREAK CASE CHAR CONST CONTINUE DEFAULT DO DOUBLE ELSE ENUM EXTERN
+FLOAT FOR GOTO IF INT LONG REGISTER RETURN SHORT SIGNED SIZEOF STATIC STRUCT
+SWITCH TYPEDEF UNION UNSIGNED VOID VOLATILE WHILE INLINE BOOL TRUE FALSE NULL
+INCLUDE DEFINE IFDEF IFNDEF ENDIF UNDEF PRAGMA ELIF ERROR UINT8_T UINT16_T
+INT8_T INT16_T UINT32_T INT32_T SIZE_T"""
+
+SH = """IF THEN ELSE ELIF FI FOR WHILE UNTIL DO DONE IN CASE ESAC FUNCTION RETURN
+EXIT ECHO CD EXPORT SET UNSET READ TEST BREAK CONTINUE LOCAL SHIFT SOURCE
+ALIAS TRUE FALSE TRAP SELECT PRINTF EVAL EXEC"""
+
 def groups(words):
     ws = sorted(set(words.split()))
     out = []
@@ -51,6 +61,8 @@ def emit(name, gs, lines):
 lines = ['; made by tools/mksyn.py: do not edit']
 emit('sy_gb', groups(BASIC), lines)
 emit('sy_ga', groups(ASM), lines)
+emit('sy_gc', groups(C), lines)
+emit('sy_gs', groups(SH), lines)
 open(sys.argv[1], 'w').write('\n'.join(lines) + '\n')
-n = sum(len(g) for g in groups(BASIC)) + sum(len(g) for g in groups(ASM)) 
+n = sum(len(g) for L in (BASIC, ASM, C, SH) for g in groups(L))
 print('syn tables: %d bytes' % n)
