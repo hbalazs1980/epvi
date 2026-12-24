@@ -1,0 +1,12 @@
+B
+T :e file:rn.bas{ENTER}
+wait 300
+T :renum{ENTER}
+wait 300
+speek FA D741 8
+speek FA D745 8
+speek FA D747 8
+speek FA D749 8
+speek FA D74B 8
+speek FA D755 8
+regs

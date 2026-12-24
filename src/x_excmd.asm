@@ -50,6 +50,8 @@ xe_tab: db 'syntax',0,2 : dw xe_syn
         db 'clast',0,3 : dw xq_cla
         db 'clist',0,2 : dw xq_cl
         db 'cc',0,2 : dw xq_cc
+        db 'renum',0,3 : dw xr_cmd
+        db 'autonumber',0,4 : dw xa_cmd
         db 0
 
 ; :syntax on | off

@@ -1,0 +1,17 @@
+B
+T :e file:rn.bas{ENTER}
+wait 300
+T :renum{ENTER}
+wait 300
+S a
+T :renum 1000 5{ENTER}
+wait 300
+S b
+T u
+wait 200
+S c
+T 2GA{ENTER}PRINT 1{ESC}
+wait 100
+T GoEND{ESC}
+wait 100
+S d

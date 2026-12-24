@@ -571,6 +571,9 @@ x_O:    call line_start
 
 ; after a new line was started: copy the indent of the line above
 auto_ind:
+        ld ix,xx_ai             ; (big machines: BASIC line numbers)
+        call farDx
+        ret c
         ld a,(set_ai)
         or a
         ret z
