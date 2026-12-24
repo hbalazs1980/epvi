@@ -91,46 +91,20 @@ x_ex_cmd:
 .nb:    ld (ex_raw),hl
         call skip_bl
         ld (ex_arg),hl
-        ld a,(seg_yk)           ; the table is in the help segment:
-        out (0xB2),a            ; read it in page 2
-        ld hl,ex_tab-0x4000
-.lk:    ld a,(hl)
-        or a
-        jr z,.unk
-        ld de,ex_word
-        push hl
-.cmp:   ld a,(de)
-        cp (hl)
-        jr nz,.nx
-        or a
-        jr z,.hit
-        inc hl
-        inc de
-        jr .cmp
-.nx:    pop hl
-.skp:   ld a,(hl)
-        inc hl
-        or a
-        jr nz,.skp
-        inc hl
-        inc hl
-        jr .lk
-.hit:   inc hl
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        pop hl
-        call hdr_done           ; the text back in page 2
+        ld ix,ex_find           ; (help segment)
+        call far3
+        jp c,ex_unknown
         ex de,hl
         jp (hl)
-.unk:   call hdr_done
-        jp ex_unknown
 .ind:   ld (op_key),a
         call ex_dflt
         jp ex_lines_op
 
 
 ex_unknown:
+        ld ix,xx_ex             ; (big machines: the commands of the X
+        call farDx              ; segment)
+        ret c
         ld hl,m_notcmd
         jp set_msg
 ex_nop: ret

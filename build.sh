@@ -11,5 +11,7 @@ H=$(git rev-parse --short=7 HEAD 2>/dev/null || echo none)
 git diff --quiet HEAD -- src tools 2>/dev/null || H="$H+"
 V="EPVI 1.14  build $N  git $H"
 printf "m_ver: db '%s',0\n db '   :help for keys',0  ; (the welcome: m_ver + this)\n" "$V" > src/version.inc
+printf " db '%s',0\n" "$V" > src/verstr.inc
 (cd src && ${SJASMPLUS:-sjasmplus} --nologo --msg=war --lst=../build/epvi.lst --sym=../build/epvi.sym main.asm)
+cat build/epvi_x.bin >> build/epvi.com        # the X segment at the end
 ls -l build/epvi.com

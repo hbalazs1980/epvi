@@ -115,32 +115,29 @@ init_start:
         INCLUDE "x_init.asm"
 init_end:
         ENT
-        ; the keyword tables of the syntax highlighting: after the start-up
-        ; code (copied to SYN_D in the diff segment before that memory is used)
-        ORG a3_load+A3N+init_end-init_start
-        DISP SYN_D
-syn_start:
-        INCLUDE "x_syn.asm"
-        INCLUDE "syn.inc"
-syn_end:
-        ENT
-SYN_N       equ syn_end-syn_start
-SYN_D       equ (FT-SYN_N-104) & 0xFFF0
-sy_pb       equ syn_end             ; 26 pointers: BASIC words by first letter
-sy_pa       equ syn_end+52          ; and the assembler words
-        ASSERT init_end+SYN_N <= 0x10000
         ASSERT init_start >= YANK_B
         ASSERT init_end <= YANK_E
-com_end     equ a3_load+A3N+init_end-init_start+SYN_N
+com_end     equ a3_load+A3N+init_end-init_start
 dtx         equ aux3_end                ; NP x (startA, endA, startB, endB)
 d_lb        equ iobuf                   ; a B line (256)
 d_h         equ dtx+NP*4                ; hunks: a0, an, b0, bn, pair index
-NH          equ (SYN_D-d_h)/10
+NH          equ (FT-d_h)/10
         ASSERT NH >= 60
         ASSERT com_end <= 0xC000      ; (EXOS: data 0x0100..0xBFFF)
         ASSERT YANK_E-YANK_B >= 0xE00
         ASSERT bufv_end-bufv_start <= 0x100
         SAVEBIN "../build/epvi.com",0x00F0,com_end-0x00F0
+
+; the X segment (big machines): code read from the end of EPVI.COM at
+; start into a segment of its own (x_load), run in page 3
+        ORG 0xC000
+x_img:
+        INCLUDE "x_main.asm"
+x_img_end:
+X_N         equ x_img_end-x_img
+X_OFF       equ com_end-0x00F0          ; its place in the file
+        ASSERT x_img_end <= 0x10000
+        SAVEBIN "../build/epvi_x.bin",0xC000,X_N
         ORG prog_end
         INCLUDE "vars.asm"
         ASSERT vars_end <= 0x3F00

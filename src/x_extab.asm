@@ -1,112 +1,106 @@
-; ex command table (in the help segment; read in page 2)
+; ex command table (help segment): full name, 0, handler; ex_mins has
+; the shortest abbreviation of each (as in vim: any prefix that long)
 ex_tab:
-        db 'w',0 : dw ex_w
         db 'write',0 : dw ex_w
-        db 'wa',0 : dw x_wa
         db 'wall',0 : dw x_wa
-        db 'up',0 : dw ex_up
         db 'update',0 : dw ex_up
-        db 'sav',0 : dw ex_sav
         db 'saveas',0 : dw ex_sav
-        db 'q',0 : dw x_quit
         db 'quit',0 : dw x_quit
-        db 'qa',0 : dw x_qa
         db 'qall',0 : dw x_qa
         db 'wq',0 : dw x_wq
-        db 'wqa',0 : dw x_wqa
         db 'wqall',0 : dw x_wqa
-        db 'xa',0 : dw x_wqa
         db 'xall',0 : dw x_wqa
-        db 'x',0 : dw x_x
-        db 'run',0 : dw x_run
-        db 'deb',0 : dw x_deb
-        db 'debug',0 : dw x_deb
-        db 'ec',0 : dw x_echo
-        db 'echo',0 : dw x_echo
         db 'xit',0 : dw x_x
+        db 'run',0 : dw x_run
+        db 'debug',0 : dw x_deb
+        db 'echo',0 : dw x_echo
         db 'exit',0 : dw x_x
-        db 'vs',0 : dw x_vsplit
-        db 'diffs',0 : dw x_dsplit
-        db 'diffsplit',0 : dw x_dsplit
-        db 'difft',0 : dw x_dthis
-        db 'diffthis',0 : dw x_dthis
-        db 'diffo',0 : dw x_doff
-        db 'diffoff',0 : dw x_doff
-        db 'diffu',0 : dw x_dupd
-        db 'diffupdate',0 : dw x_dupd
         db 'vsplit',0 : dw x_vsplit
-        db 'vne',0 : dw x_vnew
+        db 'diffsplit',0 : dw x_dsplit
+        db 'diffthis',0 : dw x_dthis
+        db 'diffoff',0 : dw x_doff
+        db 'diffupdate',0 : dw x_dupd
         db 'vnew',0 : dw x_vnew
-        db 'e',0 : dw x_edit
         db 'edit',0 : dw x_edit
-        db 'r',0 : dw ex_r
         db 'read',0 : dw ex_r
-        db 'norm',0 : dw ex_norm
         db 'normal',0 : dw ex_norm
         db 'set',0 : dw ex_set
-        db 'se',0 : dw ex_set
-        db 'h',0 : dw ex_help
         db 'help',0 : dw ex_help
-        db 'f',0 : dw ex_file
         db 'file',0 : dw ex_file
         db 'new',0 : dw x_wnew
-        db 'sp',0 : dw x_split
         db 'split',0 : dw x_split
-        db 'clo',0 : dw x_close
         db 'close',0 : dw x_close
-        db 'on',0 : dw x_only
         db 'only',0 : dw x_only
         db 'enew',0 : dw x_enew
         db 'ls',0 : dw x_ls
         db 'buffers',0 : dw x_ls
         db 'files',0 : dw x_ls
-        db 'b',0 : dw x_b
         db 'buffer',0 : dw x_b
-        db 'bn',0 : dw x_bn
         db 'bnext',0 : dw x_bn
-        db 'bp',0 : dw x_bp
-        db 'bN',0 : dw x_bp
         db 'bprevious',0 : dw x_bp
-        db 'bd',0 : dw x_bd
         db 'bdelete',0 : dw x_bd
-        db 'bw',0 : dw x_bd
         db 'bwipeout',0 : dw x_bd
-        db 'gr',0 : dw ex_grep
         db 'grep',0 : dw ex_grep
-        db 'noh',0 : dw ex_noh
         db 'nohlsearch',0 : dw ex_noh
-        db 's',0 : dw ex_s
         db 'substitute',0 : dw ex_s
-        db 'd',0 : dw ex_d
-        db 'de',0 : dw ex_d
-        db 'del',0 : dw ex_d
         db 'delete',0 : dw ex_d
-        db 'y',0 : dw ex_y
         db 'yank',0 : dw ex_y
-        db 'j',0 : dw ex_j
         db 'join',0 : dw ex_j
-        db 'm',0 : dw ex_m
         db 'move',0 : dw ex_m
         db 't',0 : dw ex_t
-        db 'co',0 : dw ex_t
         db 'copy',0 : dw ex_t
-        db 'g',0 : dw ex_g
         db 'global',0 : dw ex_g
-        db 'v',0 : dw ex_v
         db 'vglobal',0 : dw ex_v
         db 'k',0 : dw ex_k
-        db 'ma',0 : dw ex_k
         db 'mark',0 : dw ex_k
-        db 'pu',0 : dw ex_pu
         db 'put',0 : dw ex_pu
-        db 'reg',0 : dw x_regs
-        db 'registe',0 : dw x_regs
-        db 'di',0 : dw x_regs
+        db 'registers',0 : dw x_regs
         db 'display',0 : dw x_regs
-        db 'u',0 : dw c_u
         db 'undo',0 : dw c_u
-        db 'red',0 : dw c_redo
         db 'redo',0 : dw c_redo
-        db 'sor',0 : dw x_sort
         db 'sort',0 : dw x_sort
         db 0
+ex_mins:
+        db 1,2,2,3,1,2,2,3,2,1,3,3,2,4,2,5
+        db 5,5,5,3,1,1,4,2,1,1,3,2,3,2,3,2
+        db 7,5,1,2,2,2,2,2,3,1,1,1,1,1,1,2
+        db 1,1,1,2,2,3,2,1,3,3
+
+; ex_word -> DE = its handler (CF = not a command of the table)
+ex_find:
+        ld hl,ex_tab
+        ld ix,ex_mins
+.lk:    ld a,(hl)
+        or a
+        scf
+        ret z
+        ld de,ex_word
+        ld b,0                  ; letters that match
+.cmp:   ld a,(de)
+        or a
+        jr z,.end
+        cp (hl)
+        jr nz,.nx
+        inc hl
+        inc de
+        inc b
+        jr .cmp
+.end:   ld a,b                  ; the word ended: a long enough prefix?
+        cp (ix+0)
+        jr nc,.hit
+.nx:    ld a,(hl)
+        inc hl
+        or a
+        jr nz,.nx
+        inc hl
+        inc hl
+        inc ix
+        jr .lk
+.hit:   xor a
+.sk:    cp (hl)
+        inc hl
+        jr nz,.sk
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ret

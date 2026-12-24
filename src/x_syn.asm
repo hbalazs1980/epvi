@@ -8,7 +8,10 @@
 ; =====================================================================
 
 ; after render_row: mark the text cells of linebuf
-syn_row:
+xsyn_row:
+        ld a,(sy_off)           ; :syntax off
+        or a
+        ret nz
         ld a,(dm_on)            ; diff mode: its own colours
         ld hl,r_cnt2            ; (the rest of a wrapped line)
         or (hl)
@@ -325,7 +328,7 @@ sy_ext: db 1,'BAS',0, 2,'ASM',0, 2,'Z80',0, 2,'S',0, 2,'INC',0, 0
 
 ; once at start (from fc_read): the colour and bold glyphs.  The font
 ; is in the help segment, read here in page 2
-syn_font:
+xsyn_font:
         ld hl,sy_gb             ; where each first letter's words start
         ld de,sy_pb
         call .bld
@@ -381,6 +384,7 @@ syn_font:
         djnz .g
         ret
 
+sy_off: db 0
 sy_lng: db 0
 sy_tab: dw 0
 sy_q:   db 0

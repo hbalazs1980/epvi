@@ -1,11 +1,12 @@
 B
-T :e file:b12.txt{ENTER}
-wait 60
-T :%s/delta/D/g{ENTER}
-wait 40
-S a
+T :e file:syn.bas{ENTER}
 wait 300
+S a
+T :syntax off{ENTER}
+wait 100
 S b
-T {ESC}{ESC}:w! file:o.txt{ENTER}
-wait 150
+T :sy on{ENTER}
+wait 100
+T :wr{ENTER}
+wait 100
 S c

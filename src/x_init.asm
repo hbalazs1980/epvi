@@ -20,10 +20,6 @@ heap_init:
         ld de,0x8000
         ld bc,A3N
         ldir
-        ld hl,init_end          ; the syntax keyword tables
-        ld de,SYN_D-0x4000
-        ld bc,SYN_N
-        ldir
         ld hl,HIST-0x4000       ; the command-line histories: empty
         ld de,HIST-0x4000+1
         ld bc,2*HN*HW-1
@@ -35,6 +31,13 @@ heap_init:
         ld (hl),0xFF
         ldir
         call sys_out
+        call .n                 ; the X segment: code from the end of
+        jr c,.nd                ; EPVI.COM
+        ld (seg_x),a
+        call x_load
+        jr nc,.nd
+        xor a                   ; (not found: no X; the segment stays
+        ld (seg_x),a            ; unused)
 .nd:    ld de,0xC000
 .sh:    ld hl,heap_end
         ld a,e
@@ -49,6 +52,168 @@ heap_init:
         ret c
         ld ix,pool_take
         jp far_a
+
+; ---------------------------------------------------------------------
+; read the X segment from EPVI.COM: the path the shell (EPBASH) gave
+; EPVI ("#e path" in its store), else EPVI.COM on the current device.
+; Its first bytes must equal m_ver (the same build).  CF = not loaded
+x_load: in a,(0xB1)
+        push af
+        call .go
+        pop bc
+        push af
+        ld a,b
+        out (0xB1),a
+        pop af
+        ret
+.go:    ld hl,xl_cs             ; the shell's store
+        ld de,iobuf
+        ld bc,6
+        ldir
+        ld de,iobuf
+        ld bc,0
+        call sys_in
+        EXOS 26
+        call sys_out
+        or c
+        jr nz,.cur
+        ld a,b
+        out (0xB1),a            ; the store in page 1
+        ld a,d
+        and 0x3F
+        or 0x40
+        ld h,a
+        ld l,e
+        ld bc,6144-104
+        ld de,104
+        add hl,de
+.f:     ld a,(hl)               ; LF "#e "
+        inc hl
+        cp LF
+        jr nz,.fn
+        ld a,(hl)
+        cp '#'
+        jr nz,.fn
+        inc hl
+        ld a,(hl)
+        dec hl
+        cp 'e'
+        jr nz,.fn
+        inc hl
+        inc hl
+        ld a,(hl)
+        cp ' '
+        jr z,.fp
+.fn:    dec bc
+        ld a,b
+        or c
+        jr nz,.f
+        jr .cur
+.fp:    inc hl
+        ld de,iobuf+1
+        ld b,0
+.cp:    ld a,(hl)
+        or a
+        jr z,.ce
+        cp LF
+        jr z,.ce
+        cp '/'
+        jr nz,.cb
+        ld a,0x5C               ; '\'
+.cb:    ld (de),a
+        inc hl
+        inc de
+        inc b
+        ld a,b
+        cp 100
+        jr c,.cp
+.ce:    ld a,b
+        ld (iobuf),a
+        call xl_try
+        ret nc
+.cur:   ld bc,0x0003            ; on the default device if it is a
+        call sys_in             ; disk (DEF_TYPE 1; not the tape)
+        EXOS 16
+        call sys_out
+        dec d
+        jr nz,.fio
+        ld hl,xl_nm
+        call .nm
+        ret nc
+.fio:   ld hl,xl_fio            ; the emulator's FILE: device
+.nm:    ld de,iobuf
+        ld bc,14
+        ldir
+        jr xl_try
+; iobuf = file name: open it, skip to X_OFF, read X_N bytes into the X
+; segment (in page 1), check them
+xl_try: call sys_in
+        ld a,CH_FILE
+        ld de,iobuf
+        EXOS 1
+        or a
+        jr nz,.no
+        ld hl,X_OFF             ; the pointer: X_OFF
+        ld (iobuf+0x80),hl
+        ld hl,0
+        ld (iobuf+0x82),hl
+        ld a,CH_FILE
+        ld de,iobuf+0x80
+        ld bc,1
+        EXOS 10
+        ld c,a
+        ld a,(seg_x)
+        out (0xB1),a
+        ld hl,X_OFF
+        ld a,c
+        or a                    ; (EXOS 10 refused: read past it)
+        jr z,.rd
+.sk:    ld bc,0x4000
+        sbc hl,bc
+        add hl,bc
+        jr nc,.s1
+        ld b,h
+        ld c,l
+.s1:    push hl
+        push bc
+        ld a,CH_FILE
+        ld de,0x4000
+        EXOS 6
+        pop bc
+        pop hl
+        or a
+        jr nz,.cl
+        sbc hl,bc
+        jr nz,.sk
+.rd:    ld a,CH_FILE
+        ld de,0x4000
+        ld bc,X_N
+        EXOS 6
+.cl:
+        push af
+        ld a,CH_FILE
+        EXOS 3
+        pop af
+        or a
+        jr nz,.no
+        ld a,(seg_aux)          ; the same build? (m_ver is in the aux
+        out (0xB2),a            ; code: read in page 2)
+        ld hl,m_ver-0x4000
+        ld de,0x4000
+.cm:    ld a,(de)
+        cp (hl)
+        jr nz,.no
+        inc hl
+        inc de
+        or a
+        jr nz,.cm
+        jp sys_out              ; (NC)
+.no:    call sys_out
+        scf
+        ret
+xl_cs:  db 5,'BASHR'
+xl_fio: db 13,'FILE:EPVI.COM'
+xl_nm:  db 8,'EPVI.COM'
 
 ; font_capture: read the cells back from the video page into the font
 fc_read:

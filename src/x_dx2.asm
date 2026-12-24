@@ -431,3 +431,20 @@ sc_pos: dw 0
 sc_lp:  dw 0
 sc_sh:  db 0
 is_pat: ds 64
+
+; ---------------------------------------------------------------------
+; the X segment (x_main.asm) is called from here: IX = its routine
+; (NC and A = 0 when there is none)
+syn_row:
+        ld ix,xsyn_row          ; (after render_row)
+dx_x:   ld a,(seg_x)
+        or a
+        ret z
+        push hl
+        ld hl,seg_x
+        jp fx
+syn_font:
+        ld ix,xsyn_font         ; (at start)
+        jr dx_x
+xx_ex:  ld ix,xe_cmd            ; a command that is not in ex_tab
+        jr dx_x
