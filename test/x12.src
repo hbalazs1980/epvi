@@ -1,9 +1,29 @@
 B
-T :e file:b60.txt{ENTER}
-wait 600
-T /Line 0700
+T :e file:syn.asm{ENTER}
 wait 300
-S m1
+T :cn{ENTER}
+wait 200
+S a
+T :cn{ENTER}
+wait 200
+S b
+T :cn{ENTER}
+wait 300
+S c
+T :cn{ENTER}
+wait 300
+S d
+T :cn{ENTER}
+wait 200
+S e
+T :cp{ENTER}
+wait 300
+S f
+T :cl{ENTER}
+wait 200
+S g
 T {ENTER}
-wait 400
-S m2
+wait 100
+T :cc 1{ENTER}
+wait 200
+S h

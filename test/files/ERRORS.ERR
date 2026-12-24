@@ -1,0 +1,4 @@
+syn.asm:9: unknown instruction
+syn.asm:12: undefined label
+gd.bas:3: bad
+syn.asm:25: the quote is not closed

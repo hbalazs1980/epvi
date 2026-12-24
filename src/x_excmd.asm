@@ -43,6 +43,13 @@ xe_cmd: ld hl,xe_tab
 .j:     jp (hl)
 
 xe_tab: db 'syntax',0,2 : dw xe_syn
+        db 'cnext',0,2 : dw xq_cn
+        db 'cprevious',0,2 : dw xq_cp
+        db 'cfirst',0,4 : dw xq_cf
+        db 'crewind',0,2 : dw xq_cf
+        db 'clast',0,3 : dw xq_cla
+        db 'clist',0,2 : dw xq_cl
+        db 'cc',0,2 : dw xq_cc
         db 0
 
 ; :syntax on | off

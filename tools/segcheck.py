@@ -6,7 +6,7 @@ S=os.path.join(os.path.dirname(__file__),'..','src')
 seg={'aux':['aux.asm','x_keys.asm','x_vis.asm','x_cmds.asm','x_ex.asm','x_buf.asm','x_win.asm','x_regs.asm','x_more4.asm','x_comp.asm','x_draw.asm','x_hl.asm','x_grep.asm','x_blk.asm','x_tab.asm','x_vars3.asm'],
      'help':['help.asm','x_extab.asm','x_more3.asm','x_rx.asm','x_mot.asm'],
      'dx':['x_diff.asm','x_sort.asm','x_dx2.asm','x_fold.asm'],
-     'x':['x_main.asm','x_syn.asm','x_excmd.asm','x_lab.asm'],'init':['x_init.asm']}
+     'x':['x_main.asm','x_syn.asm','x_excmd.asm','x_lab.asm','x_qf.asm'],'init':['x_init.asm']}
 lab={}
 for g,fs in seg.items():
     for f in fs:
