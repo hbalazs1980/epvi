@@ -9,8 +9,9 @@ egyszerre több fájl is nyitva lehet, akár két ablakban egymás mellett.
 
 A kézikönyv felépítése: ez a fejezet egy rövid bevezető. A 2–4. fejezet az
 indítást, a képernyőt és a módokat írja le, az 5. fejezet a teljes
-funkciólista, a 6. a tudnivalók és korlátok, a 7. a fordítás és a tesztek
-(fejlesztőknek). A függelék a verziók változásait sorolja fel.
+funkciólista, a 6. a programírás az EPVI, az EPBASH shell és az EPZ80
+debugger együttes használatával, a 7. a tudnivalók és korlátok, a 8. a
+fordítás és a tesztek (fejlesztőknek). A függelék a verziók változásait sorolja fel.
 
 ### Az első indítás
 

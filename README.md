@@ -27,9 +27,11 @@ Akinek a vim a kezében van, azonnal tudja használni.
 * **Assembler program fordítása, futtatása és léptetése az EPVI-ből:** a
   `:run` egy `.asm` (`.z80`, `.s`) fájlt az EPBASH `asm` parancsával
   lefordít és futtat, hibánál a hibás soron nyit vissza, a hibaüzenettel a
-  státuszsorban. Az új `:debug` (`:deb`) a forrást a EPZ80 oktató és
+  státuszsorban. Az új `:debug` (`:deb`) a forrást az EPZ80 oktató és
   debugger programba tölti léptetéshez, onnan kilépve vissza az EPVI-be.
   Mindkettőhöz az EPBASH 1.12 kell. Lásd a 4. fejezet `:run` részét.
+* A kézikönyvben új 6. fejezet: „Programírás: EPVI, shell és EPZ80 együtt”,
+  egy teljes példával (ugyanez az EPBASH és az EPZ80 kézikönyvében is).
 * Új `:echo szöveg` (`:ec`): a szöveget a státuszsorba írja.
 * Shell nélkül a hibaüzenet most `E: needs EPBASH` (a `:debug`-nál is).
 
@@ -781,13 +783,15 @@ EPBASH 1.12 vagy újabb kell, a fordítót (`asm`) a shell tartalmazza.
    és a következő billentyűig ott marad. Javítsd, és újra `:run`.
 
 **Léptetés az oktatóban és debuggerben (`:debug`, röviden `:deb`).** A
-`:debug` ugyanúgy elment és kilép, de a shell a EPZ80 oktató és debugger
+`:debug` ugyanúgy elment és kilép, de a shell az EPZ80 oktató és debugger
 programot indítja el a forrással, a kurzor sorára állva. Ott a programot
 utasításonként lehet léptetni, és látszanak a regiszterek, a jelzőbitek és
-a memória (a használatot a EPZ80 kézikönyve írja le). Kilépéskor a EPZ80
+a memória (a használatot az EPZ80 kézikönyve írja le). Kilépéskor az EPZ80
 visszaadja a sort, ahol tartottál (fordítási hibánál a hibás sort), és a
-shell ott nyitja meg újra az EPVI-t. A teljes munkamenetet egy példán az
-EPBASH és a EPZ80 kézikönyve is bemutatja.
+shell ott nyitja meg újra az EPVI-t. A teljes munkamenetet egy példán
+(`docs/kozos.md`, „Programírás: EPVI, shell és EPZ80 együtt”) az EPVI
+kézikönyvének 6. fejezete mutatja be; ugyanez a fejezet az EPBASH és az
+EPZ80 kézikönyvében is benne van.
 
 Shell nélkül a `:run` és a `:debug` is ezt írja: `E: needs EPBASH`, és nem
 lép ki. A shell felé az EPVI ugyanazt az átadó helyet használja, mint a

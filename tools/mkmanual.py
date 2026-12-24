@@ -102,13 +102,32 @@ class Doc:
             m = re.match(r'^(#{1,4}) (.*)$', ln)
             if m:
                 flush(); self.heading(len(m.group(1)), m.group(2)); i += 1; continue
-            m = re.match(r'^!\[([^\]]*)\]\(([^)]+)\)\s*$', ln)
-            if m:
+            imgs = re.findall(r'!\[([^\]]*)\]\(([^)]+)\)', ln)
+            if imgs and re.fullmatch(r'(\s*!\[[^\]]*\]\([^)]+\))+\s*', ln):
                 flush()
-                name = os.path.basename(m.group(2))
-                if not (self.readme and name in SKIP_IMG):
-                    self.figure(name, m.group(1))
+                for cap, path in imgs:
+                    name = os.path.basename(path)
+                    if not (self.readme and name in SKIP_IMG):
+                        self.figure(name, cap)
                 i += 1; continue
+            if ln.startswith('```'):
+                flush()
+                block = []
+                i += 1
+                while i < n and not lines[i].startswith('```'):
+                    block.append(lines[i].rstrip('\n'))
+                    i += 1
+                i += 1
+                self.out.append('<pre>' + html.escape('\n'.join(block)) + '</pre>')
+                continue
+            if ln.startswith('> '):
+                flush()
+                q = []
+                while i < n and lines[i].startswith('>'):
+                    q.append(lines[i][1:].strip())
+                    i += 1
+                self.out.append('<blockquote>' + inline(' '.join(q)) + '</blockquote>')
+                continue
             if ln.startswith('    ') and not para:
                 block = []
                 while i < n and (lines[i].startswith('    ') or not lines[i].strip()):
@@ -216,6 +235,7 @@ body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:9.6pt;color:#111;line-
 h1{font-size:22pt;color:#0a6a3d;margin:0}
 h2{font-size:15pt;color:#0a6a3d;border-bottom:2px solid #0a6a3d;padding-bottom:1mm;margin:0 0 3mm}
 h2.chap{break-before:page}
+blockquote{margin:3mm 0;padding:2mm 4mm;border-left:3px solid #1b6b45;background:#f2f7f4}
 h3{font-size:11.5pt;color:#0a6a3d;margin:5mm 0 1.5mm;break-after:avoid}
 h4{font-size:10pt;margin:3mm 0 1mm}
 p{margin:1.4mm 0}
@@ -256,16 +276,37 @@ def main():
     d = Doc()
     d.convert(eleje)
     # the README chapters move one number up (chapter 1 = getting started)
+    # after the feature list comes the common chapter (docs/kozos.md, the
+    # same in the EPVI, EPBASH and EPZ80 manuals): README 5-6 move two up
+    def renum(k):
+        return k + 1 if k <= 4 else k + 2
+    def refs(ln):
+        return re.sub(r'\b(\d)\. fejezet', lambda m: '%d. fejezet' % renum(int(m.group(1))), ln)
+    kozos = open(os.path.join(ROOT, 'docs', 'kozos.md'), encoding='utf-8').read().split('\n')
     ch = []
     for ln in chapters:
         m = re.match(r'^## (\d+)\. (.*)$', ln)
         if m:
-            ln = '## %d. %s' % (int(m.group(1)) + 1, m.group(2))
-        ch.append(ln)
-    ch = [ln.replace('4. fejezet', '5. fejezet') for ln in ch]
-    changes = [ln.replace('4. fejezet', '5. fejezet') for ln in changes]
+            k = int(m.group(1))
+            if k == 5:
+                ch.append(None)
+            ln = '## %d. %s' % (renum(k), m.group(2))
+        ch.append(refs(ln))
+    changes = [refs(ln) for ln in changes]
+    cut = ch.index(None)
     d.readme = True
-    d.convert(ch)
+    d.convert(ch[:cut])
+    d.readme = False
+    kz = []
+    for ln in kozos:
+        if ln.startswith('# '):
+            ln = '## 6. ' + ln[2:]
+        elif ln.startswith('## '):
+            ln = '#' + ln
+        kz.append(ln)
+    d.convert(kz)
+    d.readme = True
+    d.convert(ch[cut + 1:])
     d.out.append('<h2 class="chap" id="valt">Függelék: változások verzióról verzióra</h2>')
     d.toc.append((2, 'Függelék: változások verzióról verzióra', 'valt'))
     d.convert(changes)
