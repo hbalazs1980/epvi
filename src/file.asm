@@ -272,8 +272,7 @@ file_write:
         xor a
         ld (modified),a
         ret
-.err:   call file_close
-        ret
+.err:   jp file_close
 
 ; A = character -> iobuf (DE), LF -> CR LF if the file had CR LF.
 ; NZ = write error (A)

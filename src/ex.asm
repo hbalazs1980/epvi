@@ -172,6 +172,9 @@ ex_w:
         jr z,no_name
         ld de,fname
 write_to:
+        ld ix,xx_wr             ; (a file in parts: the X segment writes
+        call farDx              ; all of it)
+        ret c
         push de
         call file_write
         pop de
@@ -247,33 +250,12 @@ show_error:
         ret
 
 ; :q
-ex_q:
-        ld a,(ex_bang)
-        or a
-        jp nz,quit_editor
-        ld a,(modified)
-        or a
-        jp z,quit_editor
 not_saved:
         ld hl,m_nowrite
         jp set_msg
 ex_qbang:
         jp quit_editor
 
-; :wq
-ex_wq:
-        call ex_w
-        ret nz
-        jp quit_editor
-; :x / ZZ: write if changed
-ex_xc:
-ex_x:
-        ld a,(modified)
-        or a
-        jp z,quit_editor
-        call ex_w
-        ret nz
-        jp quit_editor
 
 ; :e[!] [name]
 ex_e:
@@ -322,7 +304,7 @@ load_file:
         ; it could not be opened: a new file
         ld hl,m_newfile
         jp set_msg
-.ok:    jp loaded_msg
+.ok:    jr loaded_msg
 
 ; "name" N lines, M bytes
 loaded_msg:
@@ -498,7 +480,7 @@ pat_not_found:
 s_step:
         ld hl,(s_p)
         ld a,l
-        and 0x1F                ; (often: EXOS keeps only one key)
+        and 0x07                ; (often: EXOS keeps only one key)
         call z,pk
         ld a,(s_dir)
         or a

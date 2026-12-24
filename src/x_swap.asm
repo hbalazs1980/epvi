@@ -9,9 +9,13 @@ SW_NM   equ iobuf+0x80          ; the swap name for EXOS
 
 ; from get_key_raw, after the redraw (no key waiting)
 xi_idle:
+        ld hl,0xFFFF            ; (a :s is over)
+        ld (sub_pe),hl
         ld a,(cmd_active)       ; (the command line uses iobuf)
         or a
         ret nz
+        call pm_idle            ; (a file in parts: loaded, no swap file)
+        ret c
         ld a,(fname)
         or a
         ret z

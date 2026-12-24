@@ -14,7 +14,12 @@
 ; Z = search_pat matches at s_p (m_len).  When the gap in page 1 is big,
 ; it is the stack meanwhile (the text does not change while matching):
 ; groups that repeat many times need a deep one.  (iy) = the stack's limit
-rx_at:  ld iy,rx_lh
+rx_at:  call rx_a0
+        ret nz
+        xor a                   ; (128 KB: Z)
+        ld ix,xx_ne             ; :s///g: an empty match just after a
+        jp farDx                ; match does not count (as in vim)
+rx_a0:  ld iy,rx_lh
         ld (iy+0),0x3F          ; (page 0: down to 0x3F00)
         ld hl,(ge)
         bit 7,h
@@ -391,6 +396,8 @@ rx_parse:
         jr z,.opt
         cp '?'
         jr z,.opt
+        cp '{'
+        jr z,.brc
 .bk:    dec hl
 .one:   ld a,1
         jr .ret
@@ -405,6 +412,17 @@ rx_parse:
         ld c,l
         pop hl
         ret
+.brc:   push de
+        ld ix,xx_rxb            ; \{n,m} (256 KB: the X segment reads it)
+        call farDx              ; -> BC after it, A min, DE max; CF = done
+        jr nc,.bk0
+        ld (rx_max),de
+        pop de
+        ld h,b
+        ld l,c
+        jr .ret
+.bk0:   pop de
+        jr .bk
 
 ; HL = just after [ -> HL after the closing ].  CF = there is none
 cls_end:
@@ -1151,7 +1169,10 @@ fs_seq: ld h,d
         call fs_bit
         or (hl)
         ld (hl),a
-.nx:    inc c
+.nx:    ld a,c
+        and 0x3F                ; (slow for [...]: EXOS keeps one key)
+        call z,pk
+        inc c
         jr nz,.ch
         pop de
         pop af

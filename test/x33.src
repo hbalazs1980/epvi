@@ -1,0 +1,28 @@
+B
+T :e file:huge.txt{ENTER}
+wait 3000
+T :part 2{ENTER}
+wait 100
+S p00
+wait 100
+S p01
+wait 100
+S p02
+wait 100
+S p03
+wait 100
+S p04
+wait 100
+S p05
+wait 100
+S p06
+wait 100
+S p07
+wait 100
+S p08
+wait 100
+S p09
+wait 100
+S p10
+wait 100
+S p11

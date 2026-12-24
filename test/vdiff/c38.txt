@@ -1,0 +1,22 @@
+r1|words.txt|:%s/a\{{}2}/X/g{ENTER}
+r2|words.txt|:%s/[a-z]\{{}3}/X/g{ENTER}
+r3|words.txt|:%s/[a-z]\{{}2,4}/X/g{ENTER}
+r4|words.txt|:%s/[a-z]\{{}5,}/X/g{ENTER}
+r5|words.txt|:%s/e\{{},2}t/X/g{ENTER}
+r6|words.txt|:%s/[a-z]\{{}}/X/g{ENTER}
+r7|words.txt|/[a-z]\{{}6}{ENTER}x
+r8|words.txt|:%s/\<\w\{{}4}\>/X/g{ENTER}
+r9|words.txt|:%s/a\{{}1,1}l/X/g{ENTER}
+r11|words.txt|:%s/\(ta\)\{{}1}/[\1]/g{ENTER}
+r12|hello.c|:%s/ \{{}2,}/_/g{ENTER}
+r13|words.txt|:%s/[aeiou]\{{}2\}/X/g{ENTER}
+r14|words.txt|G?\w\{{}7}{ENTER}x
+r15|words.txt|:%s/[a-z]*/X/g{ENTER}
+r16|words.txt|:%s/a*/-/g{ENTER}
+r17|words.txt|:%s/\(ta\)*/<&>/g{ENTER}
+r18|words.txt|/[a-z][a-z][a-z][a-z][a-z][a-z]{ENTER}x
+r19|words.txt|:%s/x*$/!/g{ENTER}
+r20|em.txt|:%s/x*$/!/g{ENTER}
+r21|em.txt|:%s/d*/-/g{ENTER}
+r22|em.txt|:%s/b*$/!/g{ENTER}
+r23|em.txt|:%s/^/>/g{ENTER}

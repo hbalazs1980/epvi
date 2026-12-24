@@ -1,0 +1,6 @@
+B
+T :e file:words.txt{ENTER}
+wait 100
+T /[a-z][a-z][a-z][a-z][a-z][a-z]{ENTER}
+wait 300
+S a

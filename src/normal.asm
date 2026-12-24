@@ -826,7 +826,11 @@ put_text:
 ; ZZ / ZQ
 c_Z:    call get_key
         cp 'Z'
-        jp z,x_x
+        jr nz,.q
+        ld hl,m_full+19         ; (its 0: no name from an old command line)
+        ld (ex_arg),hl
+        jp x_x
+.q:
         cp 'Q'
         jp z,ex_qbang
         ret

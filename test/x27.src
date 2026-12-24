@@ -1,0 +1,15 @@
+B
+T :e file:gf.txt{ENTER}
+wait 100
+T gf
+wait 200
+S a
+T jjgf
+wait 200
+S b
+T k3wgf
+wait 200
+S c
+T :ls{ENTER}
+wait 100
+S d

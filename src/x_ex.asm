@@ -936,7 +936,9 @@ subst_again:
         ld (sub_n),hl
         ld hl,(cur_line)
         ld (sub_last),hl
-.sk:    ld a,(sub_g)
+.sk:    call cur_pos
+        ld (sub_pe),hl
+        ld a,(sub_g)
         or a
         jr z,.nextl
         ld hl,(m_len)           ; an empty match: step over a character

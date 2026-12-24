@@ -256,4 +256,5 @@ ln_del:     db 0            ; deleting whole lines (marks)
 seg_dx:     db 0
 seg_x:      db 0            ; the X segment (0: none)
 nfold:      db 0            ; folds (all buffers)            ; diff + sort code (0: none)
+sub_pe:     dw 0xFFFF       ; :s///g: no empty match here (after a match)
 vars_end:

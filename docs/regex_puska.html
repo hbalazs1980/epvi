@@ -35,6 +35,7 @@ ul{margin:1mm 0 1mm 5mm;padding:0}li{margin:0.6mm 0}
 <tr><td><code>*</code></td><td>0 vagy több: <code>a*</code>, <code>.*</code> (a lehető leghosszabb)</td></tr>
 <tr><td><code>\+</code></td><td>1 vagy több: <code>\d\+</code> = egy szám</td></tr>
 <tr><td><code>\=</code> vagy <code>\?</code></td><td>0 vagy 1 (elhagyható): <code>colou\=r</code></td></tr>
+<tr><td><code>\{n,m}</code></td><td>n–m példány (256 KB-tól): <code>[0-9]\{4}</code>, <code> \{2,}</code>, <code>x\{,3}</code></td></tr>
 </table>
 
 <h2>3. Helyek (nem nyelnek el karaktert)</h2>
@@ -88,5 +89,5 @@ ul{margin:1mm 0 1mm 5mm;padding:0}li{margin:0.6mm 0}
 <tr><td><code>:%s/^\(.\)/\1\1/</code></td><td>minden sor első karakterének megduplázása</td></tr>
 </table>
 
-<div class="note"><b>Korlátok:</b> nincs <code>\{n,m}</code>, <code>\%(</code>, <code>\c</code>, <code>\n</code>, és a <code>:s</code> <code>c</code> (megerősítés) jelzője sem. Egy találat nem nyúlhat át a következő sorba. Legfeljebb 8 csoport lehet egymásba ágyazva, és csak az első 9 kap számot. Egy sokszor ismétlődő csoport egy nagyon nagy vagy majdnem tele fájlban csak kb. ötször ismétlődhet.</div>
+<div class="note"><b>Korlátok:</b> nincs <code>\%(</code>, <code>\c</code>, <code>\n</code>; a <code>\{n,m}</code> csak 256 KB-tól, egy elem után (csoport után nem) és mindig mohó. Egy találat nem nyúlhat át a következő sorba. Legfeljebb 8 csoport lehet egymásba ágyazva, és csak az első 9 kap számot. Egy sokszor ismétlődő csoport egy nagyon nagy vagy majdnem tele fájlban csak kb. ötször ismétlődhet.</div>
 </body></html>

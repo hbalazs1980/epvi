@@ -54,6 +54,7 @@ xe_tab: db 'syntax',0,2 : dw xe_syn
         db 'autonumber',0,4 : dw xa_cmd
         db 'recover',0,3 : dw xs_rec
         db 'swapfile',0,2 : dw xs_cmd
+        db 'part',0,4 : dw pm_cmd
         db 0
 
 ; :syntax on | off

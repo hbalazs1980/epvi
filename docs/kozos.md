@@ -75,4 +75,36 @@ A `:debug` ugyanezt a programot az EPZ80 debuggerében nyitja meg, a kurzor ann�
 
 Ha a debuggerből **E** helyett ESC-pel lépsz ki, akkor is oda kerülsz vissza, ahonnan jöttél.
 
+## Több fájlból álló program: a projekt
+
+Egy nagyobb programot érdemes több forrásfájlba írni: külön a főprogramot, a rajzolást, az adatokat. Tedd őket egy könyvtárba, és írj mellé egy `PROJECT.PRJ` nevű szövegfájlt, amelyik sorban felsorolja őket:
+
+```
+; a jatek
+out=jatek.com
+main.asm
+rajz.asm
+adat/palyak.asm
+```
+
+A fordítás úgy olvassa a fájlokat, mintha egyetlen hosszú forrás lennének, ebben a sorrendben. Ezért a címkék és a makrók közösek: a `main.asm` egyszerűen meghívhatja a `rajz.asm` alprogramjait. A program elején az első fájl áll, tehát az `ORG` és a főprogram oda kerüljön.
+
+| A fájl sorai | |
+|---|---|
+| `main.asm` | egy forrásfájl, az útvonal a `PROJECT.PRJ` könyvtárához képest értendő |
+| `out=jatek.com` | a kész program neve; nélküle az első fájl neve `.com` végződéssel |
+| `list=jatek.lst` | fordítási lista is készül |
+| `;` vagy `#` a sor elején | megjegyzés |
+
+Legfeljebb 40 fájl lehet, egy sor legfeljebb 80 karakter. A fájlokban lehet `INCLUDE` és `INCBIN` is.
+
+A `:run` és a `:debug` ugyanúgy működik, mint egy fájlnál, és **a projekt bármelyik fájljából** indíthatod: mindig a teljes program fordul le. A `PROJECT.PRJ` fájlt a forrás könyvtárában keresi, és ha ott nincs, eggyel feljebb. Hiba esetén az a fájl nyílik meg, amelyikben a hiba van, a hibás sornál. Ha nincs `PROJECT.PRJ`, minden úgy megy, mint egyetlen fájlnál.
+
+A shellben a projekt könyvtárában elég ennyi:
+
+```
+asm          lefordítja a projektet
+asm -r       le is futtatja
+```
+
 > A teljes leírás az EPZ80 kézikönyvében van: 29 lecke az alapoktól a Nick és Dave chipig, a debugger minden gombja és a saját `.COM` fájl készítése.

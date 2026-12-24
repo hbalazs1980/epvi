@@ -1,0 +1,17 @@
+B
+T :e file:h600.txt{ENTER}
+wait 1000
+S a
+wait 1000
+S b
+wait 1500
+S c
+wait 2000
+S d
+wait 3000
+S e
+T :part 20{ENTER}
+wait 300
+S f
+wait 2000
+S g

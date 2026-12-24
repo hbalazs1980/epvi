@@ -1,0 +1,19 @@
+B
+T :e file:huge.txt{ENTER}
+wait 3000
+S a
+T :part{ENTER}
+wait 50
+S b
+T G
+wait 100
+S c
+T :part +{ENTER}
+wait 2000
+S d
+T :part 4{ENTER}
+wait 2000
+S e
+T :part 1{ENTER}
+wait 2000
+S f

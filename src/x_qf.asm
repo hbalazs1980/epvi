@@ -386,23 +386,70 @@ xq_load:
         ld c,a
         jr .d
 .de:    pop de
-        ld a,c
+        xor a
+        ld (xq_up),a
+.try:   ld a,c                  ; C = the directory's length
         add a,e
         ld e,a
         ld hl,xq_nm
+        push bc
         ld bc,10
         ldir
+        pop bc
         ld a,e
         sub low (iobuf+1)
         ld (iobuf),a
+        push bc
         call sys_in
         ld a,CH_FILE
         ld de,iobuf
         EXOS 1
         call sys_out
+        pop bc
         or a
         jr z,.op
-        ld hl,m_qopen
+        push bc
+        call sys_in             ; (EXDOS: the channel free again)
+        ld a,CH_FILE
+        EXOS 3
+        call sys_out
+        pop bc
+        ld a,(xq_up)            ; not there: one directory up (a project)
+        or a
+        jr nz,.no
+        inc a
+        ld (xq_up),a
+        ld de,iobuf+1
+        ld a,c
+        or a
+        jr nz,.up
+        ld hl,xq_dd             ; (no directory: ..\)
+        ld c,3
+        push de
+        ld b,0
+        ldir
+        pop de
+        ld c,3
+        jr .try
+.up:    ld l,a                  ; HL = its last character (a \ / or :)
+        ld h,0
+        add hl,de
+        dec hl
+        ld a,(hl)
+        cp ':'
+        jr z,.no                ; (a drive: none above)
+.ul:    dec c
+        jr z,.try               ; (a directory of the current one)
+        dec hl
+        ld a,(hl)
+        cp ':'
+        jr z,.no                ; (the root)
+        cp 0x5C
+        jr z,.try
+        cp '/'
+        jr nz,.ul
+        jr .try
+.no:    ld hl,m_qopen
         call set_msg
         scf
         ret
@@ -476,6 +523,8 @@ xq_load:
         scf
         ret
 xq_nm:  db 'ERRORS.ERR'
+xq_up:  db 0
+xq_dd:  db '..',0x5C
 m_qopen: db "E40: Can't open errorfile ERRORS.ERR",0
 m_qno:  db 'E42: No Errors',0
 ; qf_buf -> qf_ent: path:line: message (lines without a :number: skipped)

@@ -1,4 +1,4 @@
-# EPVI 1.15.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.16 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -18,11 +18,42 @@ Akinek a vim a kezében van, azonnal tudja használni.
    kifejezések, live grep, regiszterek, makrók, jelek, ex parancsok,
    pufferek, ablakok (egymás alatt és egymás mellett), két fájl összevetése
    (diff), behajtás (folding), parancssori előzmények, szintaxiskiemelés,
-   programozás (`gd`, hibalista, BASIC sorszámok), swap fájl, beállítások
+   programozás (`gd`, `gf`, hibalista, többfájlos projekt, BASIC sorszámok),
+   swap fájl, nagy fájlok részekben, beállítások
 5. Tudnivalók és korlátok
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Újdonságok az 1.16-ban
+
+Az új funkciók 256 KB-tól működnek, mint az 1.15 újdonságai.
+
+* **Nagy fájlok részekben:** a 63 KB-nál nagyobb fájl (a memória
+  határáig, 1,6 MB-on kb. 1,4 MB) kb. 24 KB-os részekre bomlik, sorhatáron.
+  A pufferben egyszerre egy rész van, a `:part N`, `:part +`, `:part -` vált
+  közöttük, a `:part` megmondja, hol tartunk (`part 2/5, lines 632-1262 of
+  2600`). A `:w` (és a `:wq`, `:x`, `ZZ`, `:sav`) az egész fájlt menti.
+  Lásd a „Nagy fájlok részekben” részt.
+* **Ismétlésszám a reguláris kifejezésben:** `\{n,m}`, `\{n}`, `\{n,}`,
+  `\{,m}`, `\{}` (például `/[0-9]\{4}`, `:%s/ \{2,}/ /g`). A `\{-n,m}`
+  (a vim lusta alakja) itt mohó.
+* **Többfájlos projekt** (az EPBASH 1.15 `PROJECT.PRJ` szabálya szerint):
+  az `ERRORS.ERR`-t a `:cn` és társai az aktuális fájl könyvtárában, ha ott
+  nincs, egy szinttel feljebb keresik, így egy alkönyvtárban lévő `.inc`
+  fájlból is működnek, és átlépnek a hibás fájlba. A `:run` és a `:debug`
+  `.inc` fájlból is elküldi a fájlt a shellnek (a projektet az EPBASH
+  keresi meg).
+* **`gf`:** megnyitja a kurzor alatti fájlnevet: egy `INCLUDE "rajz.inc"`
+  sorban az idézőjelek közötti nevet, egy `PROJECT.PRJ` sorban a sor nevét,
+  az aktuális fájl könyvtárához képest. Ha nincs ilyen fájl: `E447: Can't
+  find file "..."`.
+* Javítva: a `ZZ` a legutóbbi parancssori parancs argumentumát
+  fájlnévnek vette (például egy `:part 2` után a `2` nevű fájlba mentett).
+* Javítva: a `:s///g` egy üres találatot is cserélt közvetlenül egy találat
+  után és a sor végén (a `:%s/x*/-/g` most ugyanazt adja, mint a vim).
+* Javítva: gyors gépelésnél a keresés sorában (incsearch) elveszhettek
+  billentyűk, ha a minta több karakterosztállyal (`[a-z][a-z]...`) kezdődött.
 
 ### Javítás az 1.15.1-ben
 
@@ -420,7 +451,8 @@ kettővel kb. 25 KB, eggyel kb. 12 KB szöveget tárol.
 
 * **256 KB-tól** fut a diff, a `:sort`, a `:s///c`, a parancssori előzmények,
   az incsearch, a behajtás, a szintaxiskiemelés és az 1.15 újdonságai (`gd`,
-  hibalista, BASIC sorszámok, swap fájl, vizuális `.`): a kódjuk saját
+  hibalista, BASIC sorszámok, swap fájl, vizuális `.`) és az 1.16 újdonságai
+  (nagy fájlok részekben, `\{n,m}`, `gf`): a kódjuk saját
   szegmenseket kap. 128 KB-on ezek
   ezt írják: `E: needs 256 KB or more` (az előzmények és az incsearch
   egyszerűen nincsenek).
@@ -502,6 +534,7 @@ vagy `10G`.
 | `{` `}` | előző / következő bekezdés |
 | `%` | a zárójel párja: `( ) [ ] { }` |
 | `gd` `gD` | a kurzor alatti szó definíciója (256 KB-tól, lásd Programozás) |
+| `gf` | a kurzor alatti fájlnév (`INCLUDE "x.inc"`) megnyitása (256 KB-tól, lásd Programozás) |
 | `gO` | a címkék listája élő szűréssel (256 KB-tól, lásd Programozás) |
 | `` `a `` / `'a` | ugrás az `a` jelre / a sorára |
 | ` `` ` / `''` | vissza oda, ahonnan az utolsó nagy ugrás indult |
@@ -660,6 +693,7 @@ mintája is:
 | `.` | bármely karakter |
 | `[abc]` `[a-z]` `[^x]` | karakterosztály / kizárás |
 | `*` `\+` `\=` `\?` | az előző elem 0 vagy több / 1 vagy több / 0 vagy 1 példánya |
+| `\{n,m}` `\{n}` `\{n,}` `\{,m}` `\{}` | az előző elem n–m / pontosan n / legalább n / legfeljebb m / akárhány példánya (256 KB-tól; csoport után nem) |
 | `^` `$` | a sor eleje / vége |
 | `\<` `\>` | a szó eleje / vége |
 | `\d` `\D` | számjegy / nem számjegy |
@@ -821,6 +855,7 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | `:autonumber on\|off` `:auto` | BASIC: automatikus sorszám új sornál (alapból be) |
 | `:syntax on\|off` `:sy` | szintaxiskiemelés be / ki |
 | `:recover` `:rec` | a puffer visszaolvasása a swap fájlból |
+| `:part [N \| + \| -]` | nagy fájl részei: hol tartunk / váltás (lásd Nagy fájlok részekben) |
 | `:swapfile on\|off` `:sw` | swap fájl írása be / ki (alapból be) |
 
 **BASIC-program futtatása (`:run`).** Az EPBASH (1.11-től) shellből indított EPVI-ben
@@ -1085,7 +1120,9 @@ ugrik, ESC vissza.
 **Hibalista (`:cn` `:cp` `:cc` `:cl`).** Az EPBASH (1.13-tól) `asm`
 fordítója az EPVI `:run` parancsa után a forrás mellé az `ERRORS.ERR`
 fájlba írja a hibákat (soronként `fájl:sor: üzenet`, legfeljebb 10), sikeres
-fordításnál törli. Az EPVI az aktuális fájl könyvtárából olvassa:
+fordításnál törli. Az EPVI az aktuális fájl könyvtárából olvassa, és ha ott
+nincs, az egy szinttel feljebb lévőből (többfájlos projekt: a hibafájl a
+`PROJECT.PRJ` mellett van, a hibás fájl útvonala benne teljes):
 
 | Parancs | Hatás |
 |---|---|
@@ -1101,6 +1138,23 @@ A `:run` utáni visszatéréskor a kurzor már az első hibán áll, ezért az e
 items`, `E42: No Errors`, `E40: Can't open errorfile ERRORS.ERR`.
 
 ![Hibalista: :cl](kepek/clist.png)
+
+**Fájl megnyitása a kurzor alól (`gf`).** Ha a sorban idézőjel van
+(`INCLUDE "inc/rajz.inc"`, `INCBIN 'kep.bin'`), az idézőjelek közötti
+nevet, különben a kurzor alatti fájlnevet (például egy `PROJECT.PRJ` sorát)
+nyitja meg saját pufferben, mint a `:e`. A név az aktuális fájl könyvtárához
+képest értendő (ha nincs benne meghajtó vagy `\` az elején), a `/` helyett
+`\` kerül. A `Ctrl-^` (`:b#`) visszavisz. Üzenetek: `E446: No file name
+under cursor`, `E447: Can't find file "..."`.
+
+![gf egy INCLUDE soron](kepek/gf.png)
+
+**Többfájlos projekt.** Az EPBASH 1.15-től egy könyvtárban lévő
+`PROJECT.PRJ` sorolja fel a forrásfájlokat; a `:run` / `:debug` bármelyik
+fájlból (`.inc`-ből is) az egész projektet fordítja. Az EPVI ehhez a
+megnyitott fájl útvonalát küldi, mint eddig; a hibák után a `:cn` / `:cp`
+átlép abba a fájlba, amelyikben a hiba van (ha az aktuális puffer
+módosult, az a háttérben megmarad, mint a `:e`-nél egy másik pufferben).
 
 **BASIC sorszámok.** `.bas` fájlban:
 
@@ -1118,6 +1172,42 @@ items`, `E42: No Errors`, `E40: Can't open errorfile ERRORS.ERR`.
   9999`). Nem létező sorra mutató szám marad, ahogy volt.
 
 ![:renum után](kepek/renum.png)
+
+### Nagy fájlok részekben
+
+256 KB-tól. Ha egy fájl nem fér el egy pufferben (63 KB fölött), a betöltés
+után az EPVI újra beolvassa, és kb. 24 KB-os részekre bontja (mindig egy
+sor végén; egy 32 KB-nál hosszabb sor a rész határán kettéválik, de
+mentéskor újra egy sor lesz). A részek a memóriában vannak (a szabad
+szegmensekben), a pufferben egyszerre egy látszik és szerkeszthető.
+
+| Parancs | Hatás |
+|---|---|
+| `:part` | hol tartunk: `"NAGY.TXT" part 2/5, lines 632-1262 of 2600` |
+| `:part 3` | a 3. részre vált |
+| `:part +` / `:part -` | a következő / az előző részre |
+| `:w` `:wq` `:x` `ZZ` | az egész fájlt menti, minden részével |
+| `:w más.txt` / `:sav más.txt` | az egészet egy másik fájlba (a `:sav` után ezzel a névvel folytatódik) |
+
+![Egy 100 KB-os fájl 3. része](kepek/parts.png)
+
+* Váltáskor a módosított rész visszakerül a többi közé, a puffer a másikat
+  kapja (egy 24 KB-os rész kb. 4 másodperc). A visszavonás a váltásnál
+  újraindul. Ha valamelyik rész módosult, a puffer módosítottnak számít,
+  amíg nem mented (`:q` → `E37`).
+* A sorszámok a részen belüliek (`G` a rész végére, `gg` az elejére visz),
+  a `:part` és a betöltés üzenete mutatja a rész helyét az egész fájlban.
+* A keresés, a `:s`, a `:g` és a többi parancs csak az aktuális részben
+  dolgozik.
+* Betöltés: egy 585 KB-os fájl kb. 2 perc (az első 63 KB betöltése után a
+  részekre bontás). Swap fájl nem készül hozzá.
+* Ha nincs elég memória a részekhez: `E: Not enough memory for the parts:
+  the buffer has no name now`. Ilyenkor a pufferben csak a fájl eleje van,
+  és név nélkül marad, hogy egy `:w` ne írja felül vele a fájlt. 128 KB-on
+  részek nincsenek: a betöltés a 25 KB-nál megáll (`E: Text buffer full`).
+* Egyszerre egy fájl lehet részekben. Ha a pufferébe más fájl kerül
+  (`:e`), a részek eltűnnek (a mentetlen változásokkal együtt, ezért a
+  `:e` előbb `E37`-tel szól). A `:file új` átnevezés is véget vet neki.
 
 ### Swap fájl (helyreállítás)
 
@@ -1171,8 +1261,10 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
 * A CR LF sorvégű (DOS) fájlok sorvége megmarad, mentéskor visszakerül. A
   fájl végére mentéskor mindig kerül sorvég (az üres pufferből üres fájl lesz).
 * Egy puffer legfeljebb kb. 63 KB (65 280 bájt) szöveget tárol (128 KB-on
-  25 KB-ot, egyszegmenses puffer kb. 12 KB-ot). Ha egy fájl nem fér el, a betöltés a vége előtt megáll (`E: Text
-  buffer full`): ilyenkor ne mentsd el ugyanazon a néven.
+  25 KB-ot, egyszegmenses puffer kb. 12 KB-ot). Nagyobb fájl 256 KB-tól
+  részekben szerkeszthető (legfeljebb 60 rész, kb. 1,4 MB, ha van elég
+  memória). 128 KB-on a betöltés a vége előtt megáll (`E: Text buffer
+  full`): ilyenkor ne mentsd el ugyanazon a néven.
 * A visszavonási napló pufferenként 16 KB (128 KB-on 6 KB, egyszegmenses
   puffernél 3 KB), ezért nagyon nagy változtatásoknál csak a legutóbbi lépések
   vonhatók vissza. Egy ennél nagyobb parancs (128 KB-on például `dG` egy 12
@@ -1182,8 +1274,9 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
   üzenetet kapsz.
 * Egy makró legfeljebb 254 billentyű, és a `.` is legfeljebb 254 billentyűs
   változtatást ismétel meg.
-* A reguláris kifejezésből hiányzik az ismétlésszám (`\{n,m}`), a `\%(`
-  és a `\n`. Egy találat nem nyúlhat át a következő sorba. Legfeljebb 8
+* A reguláris kifejezésből hiányzik a `\%(` és a `\n`; az ismétlésszám
+  (`\{n,m}`) csak 256 KB-tól, egy elem után működik (csoport után nem), és
+  mindig mohó (a `\{-n,m}` is). Egy találat nem nyúlhat át a következő sorba. Legfeljebb 8
   csoport lehet egymásba ágyazva (egymás után akármennyi, de csak az első 9
   kap számot). Egy sokszor ismétlődő csoporthoz (`\(\w\+ \)*` egy hosszú
   soron) a program a szöveg szabad helyét használja veremnek: ha ez kevés
@@ -1224,7 +1317,7 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
 * Az Enterprise karakterkészletében a `#` helyén `£` áll: a képernyőn ez
   látszik, de a billentyű ugyanúgy működik (`:b#`, `:e #`, `#` keresés). A
   `Ctrl-^` nem minden billentyűzetkiosztáson ad kódot, ilyenkor `:b#`.
-* Még nincs benne: 63 KB-nál nagyobb fájlok. A `ts` csak 2 hatványa lehet
+* A `ts` csak 2 hatványa lehet
   (1, 2, 4, 8, 16), és a beállítások minden pufferre egyszerre érvényesek.
 * Nagy fájlon a nagyon nagy változtatások visszavonásához a 16 KB-os napló
   kevés lehet (például `dG` egy 60 KB-os fájlon nem vonható vissza), és egy

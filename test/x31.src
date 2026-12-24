@@ -1,0 +1,11 @@
+B
+T :e file:hugec.txt{ENTER}
+wait 3000
+T x:part 2{ENTER}
+wait 2500
+T x:part 1{ENTER}
+wait 2500
+S b
+T ZZ
+wait 4000
+S c
