@@ -1,8 +1,9 @@
-# EPVI 1.14 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.15 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
-EXOS 5-ös típusú .COM program (kb. 48 KB). A felülete angol, ahogy a vimé is.
+EXOS 5-ös típusú .COM program (kb. 58 KB, a végén a 256 KB-tól betöltődő
+kiegészítő kóddal). A felülete angol, ahogy a vimé is.
 Akinek a vim a kezében van, azonnal tudja használni.
 
 ![Indulás](kepek/welcome.png)
@@ -17,11 +18,44 @@ Akinek a vim a kezében van, azonnal tudja használni.
    kifejezések, live grep, regiszterek, makrók, jelek, ex parancsok,
    pufferek, ablakok (egymás alatt és egymás mellett), két fájl összevetése
    (diff), behajtás (folding), parancssori előzmények, szintaxiskiemelés,
-   beállítások
+   programozás (`gd`, hibalista, BASIC sorszámok), swap fájl, beállítások
 5. Tudnivalók és korlátok
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Újdonságok az 1.15-ben
+
+Minden új funkció 256 KB-tól működik (a kódjuk az `EPVI.COM` végén van, és
+induláskor egy saját szegmensbe töltődik; továbbra is egyetlen fájl kell).
+
+* **Ugrás a definícióra:** `gd` / `gD` a kurzor alatti címke (assembly) vagy
+  sorszám (BASIC, például a `GOSUB 100` számán) definíciójára ugrik, más
+  szónál az első egész szavas előfordulásra. `gO`: a fájl címkéinek
+  (BASIC-ben a `DEF` sorainak) listája élő szűréssel, ENTER odaugrik.
+* **Hibalista** (`:cn` `:cp` `:cc` `:cl` `:cfirst` `:clast`): az EPBASH `asm`
+  fordítója a `:run` után az `ERRORS.ERR` fájlba írja a hibákat, ezeken
+  lehet végiglépkedni, akár több fájlon át.
+* **BASIC:** `:renum [kezdet [lépés]]` újraszámozza a sorokat, a `GOTO`,
+  `GOSUB`, `THEN`, `ELSE`, `RESTORE`, `RUN` számait is. Új sornál (ENTER,
+  `o`, `O`) az EPVI magától sorszámot ír (`:autonumber off` kikapcsolja).
+* **Kiemelés:** a kurzor alatti zárójel párja kiemelve látszik; új nyelvek:
+  C (`.c`, `.h`) és EPBASH shell szkript (`.sh`); `:syntax off` / `:sy on`.
+* **Swap fájl:** egy módosított fájl kb. 4 másodperc tétlenség után a
+  `NÉV._KI` fájlba mentődik (például `PROBA._AS`). Mentéskor és kilépéskor
+  törlődik. Ha egy fájl megnyitásakor ott maradt egy (áramszünet, lefagyás),
+  az EPVI szól, és a `:recover` visszaolvassa. `:swapfile off` kikapcsolja.
+* **Vizuális `.`:** a `.` egy vizuális művelet után ugyanannyi szövegre hat,
+  mint a vimben (ugyanannyi sor, illetve karakter), nem a billentyűket
+  ismétli.
+* **Parancsrövidítések a vim szerint:** minden ex parancs annyi betűvel
+  írható, amennyit a vim elfogad (`:wr`, `:sp`, `:bd`, `:reg`, `:noh` ...).
+* Mélyteszt: a régi kb. 1000 vim-összehasonlító eset 128 KB-on és 1 MB-on,
+  véletlen tesztek, EXDOS lemezkép és EPBASH shell. Javítva: a gépelés közben
+  futó incsearch elveszíthetett billentyűket; a live grep egy üres találatnál
+  (például `^`) az egész sort kiemelte.
+* Színes számok (a vim szerint) nem lesznek: mind a négy palettapár és minden
+  szabad karakterkód foglalt.
 
 ### Újdonságok az 1.14-ben
 
@@ -380,7 +414,9 @@ Különben a napló a szöveg szegmenseiben van (6 KB, illetve 3 KB), és a puff
 kettővel kb. 25 KB, eggyel kb. 12 KB szöveget tárol.
 
 * **256 KB-tól** fut a diff, a `:sort`, a `:s///c`, a parancssori előzmények,
-  az incsearch és a behajtás (a kódjuk saját szegmenst kap). 128 KB-on ezek
+  az incsearch, a behajtás, a szintaxiskiemelés és az 1.15 újdonságai (`gd`,
+  hibalista, BASIC sorszámok, swap fájl, vizuális `.`): a kódjuk saját
+  szegmenseket kap. 128 KB-on ezek
   ezt írják: `E: needs 256 KB or more` (az előzmények és az incsearch
   egyszerűen nincsenek).
 * **128 KB:** az első fájl két szegmenst kap. Egy második fájlnak a program
@@ -460,6 +496,8 @@ vagy `10G`.
 | `;` `,` | az előző `f/t` ismétlése előre / visszafelé |
 | `{` `}` | előző / következő bekezdés |
 | `%` | a zárójel párja: `( ) [ ] { }` |
+| `gd` `gD` | a kurzor alatti szó definíciója (256 KB-tól, lásd Programozás) |
+| `gO` | a címkék listája élő szűréssel (256 KB-tól, lásd Programozás) |
 | `` `a `` / `'a` | ugrás az `a` jelre / a sorára |
 | ` `` ` / `''` | vissza oda, ahonnan az utolsó nagy ugrás indult |
 | `Ctrl-O` / `Ctrl-I` (TAB) | vissza / előre az ugráslistában (az utolsó 10 nagy ugrás, pufferenként) |
@@ -570,6 +608,13 @@ kijelölést. A kijelölés kék alapon fehérrel látszik. Mozgással, számlá
 | `r` + karakter | minden karakter felülírása |
 | `p` `P` | a kijelölés cseréje a regiszter tartalmára |
 | `:` | ex parancs a kijelölt sorokra (például `:s/a/b/g`) |
+
+**Ismétlés `.`-tal** (256 KB-tól, mint a vimben): egy vizuális művelet
+után a `.` ugyanannyi szövegre hat a kurzortól: `V`-nél ugyanannyi sorra,
+egy soron belüli `v`-nél ugyanannyi karakterre, több soros `v`-nél ugyanannyi
+sorra, az utolsóban ugyanaddig az oszlopig; ha a kijelölés a sor végéig
+tartott (`v$`), most is a sor végéig. Például `Vjd` után a `.` megint két
+sort töröl. Blokkos kijelölésnél és 128 KB-on a `.` a billentyűket ismétli.
 
 **Blokkos vizuális mód.** A `Ctrl-V` egy téglalapot jelöl ki: a sorok a
 kezdőpont és a kurzor sora között, az oszlopok a két oszlop között (a
@@ -766,6 +811,12 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | `:deb` `:debug` | Z80 assembler forrás betöltése az oktató és debugger programba (EPZ80) az EPBASH shell-lel, léptetve futtatáshoz; kilépéskor vissza az EPVI-be. Lásd lent. |
 | `:ec szöveg` `:echo szöveg` | a szöveg kiírása a státuszsorba (a következő billentyűig marad; a shell így adja át a fordítási hibát) |
 | `:h` `:help` | súgó, két oldal (bármely billentyű: következő oldal, ESC: vissza) |
+| `:cn` `:cp` `:cc [n]` `:cl` `:cfir` `:cla` | hibalista (256 KB-tól): következő / előző / n. hiba, a lista, az első / utolsó hiba. Lásd Programozás. |
+| `:renum [kezdet [lépés]]` `:ren` | BASIC sorok újraszámozása (alapból 100, 10). Lásd Programozás. |
+| `:autonumber on\|off` `:auto` | BASIC: automatikus sorszám új sornál (alapból be) |
+| `:syntax on\|off` `:sy` | szintaxiskiemelés be / ki |
+| `:recover` `:rec` | a puffer visszaolvasása a swap fájlból |
+| `:swapfile on\|off` `:sw` | swap fájl írása be / ki (alapból be) |
 
 **BASIC-program futtatása (`:run`).** Az EPBASH (1.11-től) shellből indított EPVI-ben
 működik (`epvi prog.bas`, vagy az `mc`-ből). A fájl az IS-BASIC szöveges
@@ -846,7 +897,9 @@ lépni befelé. A legelső TAB ezért egy pillanatig tart (lemezművelet). Csak
 lemezes alapértelmezett eszközzel működik (az emulátor `FILE:` eszközén
 nincs `DIR`).
 
-Hosszabb nevek is működnek: `:write`, `:quit`, `:edit`, `:read`, `:delete`,
+A parancsok a vimhez hasonlóan rövidíthetők: minden parancs annyi betűvel
+írható, amennyit a vim is elfogad (`:wr`, `:sp`, `:bn`, `:reg`, `:sor`,
+`:noh`, `:rec`), a teljes név is működik. Például: `:write`, `:quit`, `:edit`, `:read`, `:delete`,
 `:yank`, `:join`, `:move`, `:copy`, `:global`, `:vglobal`, `:substitute`,
 `:put`, `:undo`, `:redo`, `:update`, `:saveas`, `:buffer`, `:buffers`,
 `:files`, `:bnext`, `:bdelete`, `:split`, `:close`, `:only`, `:wall`,
@@ -974,19 +1027,29 @@ képernyőn mindkét ablak ugyanazt mutatja, ha ugyanaz a puffer.
 
 ### Szintaxiskiemelés
 
-256 KB-tól az EPVI kiemeli a BASIC- és az assembly-forrásokat. A nyelvet a
-fájl kiterjesztéséből ismeri fel, bekapcsolni nem kell:
+256 KB-tól az EPVI kiemeli a BASIC-, az assembly-, a C-forrásokat és a shell
+szkripteket. A nyelvet a fájl kiterjesztéséből ismeri fel, bekapcsolni nem
+kell; `:syntax off` (`:sy off`) kikapcsolja, `:sy on` vissza:
 
 | Kiterjesztés | Nyelv | Kulcsszavak (vastag betű) | Megjegyzés (színes) |
 |---|---|---|---|
 | `.bas` | IS-BASIC | az IS-BASIC utasításai és függvényei (`PRINT`, `FOR`, `GOTO`, `CHR$`, `LOG10`, …) | `REM` után és `!` után a sor vége |
 | `.asm` `.z80` `.s` `.inc` | Z80 assembly | a Z80 utasításai (`LD`, `DJNZ`, `LDIR`, …) és az assembler szavai (`ORG`, `EQU`, `DB`, `DW`, `DS`, `EXOS`, `INCLUDE`, `IF`, …) | `;` után a sor vége |
+| `.c` `.h` | C | a C kulcsszavai (`int`, `for`, `while`, `return`, `struct`, …), az előfeldolgozó szavai (`include`, `define`, …) és néhány típus (`uint8_t`, `size_t`, …) | `//` után a sor vége, `/* … */` |
+| `.sh` | EPBASH (bash) szkript | `if then else fi for while do done case esac function echo cd export …` | `#` után a sor vége (szó elején) |
 
 * A kulcsszavak **vastag** betűvel látszanak, kis- és nagybetűvel írva is
   (`ld` és `LD`). A megjegyzések a `~` sorok **színével** (világoskék).
 * Idézőjelek közötti szövegben nincs kiemelés: a `PRINT "FOR"` szövegében
   a `FOR`, a `DB "a;b"`-ben a `;` nem számít. Assemblyben az `'` is
   szöveget kezd (`CP ';'`), kivéve egy szó után (`EX AF,AF'`).
+* C-ben a `/* … */` megjegyzés soronként látszik: a következő sorra átnyúló
+  megjegyzés folytatását az EPVI akkor ismeri fel, ha a sor egy magában
+  álló `*`-gal kezdődik (` * szöveg`, ` */`). C-ben és szkriptben a `\"` nem
+  zárja le a szöveget.
+* **Zárójelpár:** ha a kurzor egy `( ) [ ] { }` zárójelen áll, a párja
+  kiemelve (kék alapon) látszik, minden fájlban (legfeljebb 3000 karakter
+  távolságig, tördelt sor folytatásában nem).
 * A keresési találat és a kijelölés a megjegyzésben zöld alapon látszik
   (máshol fehéren kéken).
 * Nem jár kiemelés: egy tördelt sor folytatásának (`:set wrap`), oldalra
@@ -994,6 +1057,86 @@ fájl kiterjesztéséből ismeri fel, bekapcsolni nem kell:
   nézetnek és más kiterjesztésű fájloknak. 128 KB-on nincs kiemelés.
 
 ![Szintaxiskiemelés](kepek/syntax.png)
+
+![C forrás, a zárójelpár kiemelve](kepek/syntax_c.png)
+
+### Programozás: definíció, hibalista, BASIC sorszámok
+
+256 KB-tól.
+
+**Ugrás a definícióra (`gd`, `gD`).** Assemblyben a kurzor alatti címke
+definíciójára ugrik: arra a sorra, amely ezzel a címkével kezdődik (`kiir:`
+vagy `kiir equ 5`). BASIC-ben egy szám (például a `GOSUB 100` vagy `GOTO 10`
+száma) a sorszámú sorra visz. Más szónál, vagy ha nincs ilyen definíció, a
+szó első egész szavas előfordulására ugrik a fájl elejétől. A `''` visszavisz.
+
+**Címkelista (`gO`).** A live grep nyílik meg a `^\<` (assembly és más
+fájlok: a sor elején álló szavak) vagy a `DEF \<` (BASIC) mintával, és
+mint a live grep, minden nyitott pufferben keres. Gépelve szűr (`gO` `cs` → a `cs`-sel kezdődő címkék), ENTER a kiválasztott sorra
+ugrik, ESC vissza.
+
+![Címkelista: gO](kepek/golabels.png)
+
+**Hibalista (`:cn` `:cp` `:cc` `:cl`).** Az EPBASH (1.13-tól) `asm`
+fordítója az EPVI `:run` parancsa után a forrás mellé az `ERRORS.ERR`
+fájlba írja a hibákat (soronként `fájl:sor: üzenet`, legfeljebb 10), sikeres
+fordításnál törli. Az EPVI az aktuális fájl könyvtárából olvassa:
+
+| Parancs | Hatás |
+|---|---|
+| `:cn` `:cnext` | a következő hiba: a fájlt megnyitja (ha más fájlban van, például egy `INCLUDE` fájlban), a sorra áll, az üzenet a státuszsorban: `(2 of 3) unknown instruction` |
+| `:cp` `:cprevious` | az előző hiba |
+| `:cc` / `:cc 3` | a mostani / a 3. hiba újra |
+| `:cfir` `:cr` / `:cla` | az első / az utolsó hiba |
+| `:cl` `:clist` | az összes hiba listája (bármely billentyű: vissza) |
+
+A `:run` utáni visszatéréskor a kurzor már az első hibán áll, ezért az első
+`:cn` a második hibára visz (mint a vimben a `:make` után). Ha az
+`ERRORS.ERR` megváltozott, az EPVI újra beolvassa. Üzenetek: `E553: No more
+items`, `E42: No Errors`, `E40: Can't open errorfile ERRORS.ERR`.
+
+![Hibalista: :cl](kepek/clist.png)
+
+**BASIC sorszámok.** `.bas` fájlban:
+
+* Új sornál (ENTER beszúrás közben, `o`, `O`) az EPVI a sor elejére írja a
+  következő sorszámot és egy szóközt: az előző sor száma + 10, vagy ha a
+  következő sor száma ennél kisebb, a kettő közepe (`10` és `20` között
+  `15`). Ha nincs hely (`10` és `11` között), vagy az előző sornak nincs
+  száma, nem ír semmit. `:autonumber off` (`:auto off`) kikapcsolja.
+* `:renum` (`:ren`) újraszámozza a sorokat 100-tól 10-esével; `:renum 1000`
+  1000-től, `:renum 10 5` 10-től 5-ösével. A sorokra mutató számokat is
+  átírja: `GOTO`, `GOSUB` (az `ON … GOTO 10, 20, 30` listákat is), `THEN`,
+  `ELSE`, `RESTORE`, `RUN` után. Idézőjelek közötti szövegben, `REM` és `!`
+  után nem nyúl semmihez. Egy `u` visszavonja az egészet. Legfeljebb 1200
+  számozott sor, a legnagyobb szám 9999 (`E: the numbers would go above
+  9999`). Nem létező sorra mutató szám marad, ahogy volt.
+
+![:renum után](kepek/renum.png)
+
+### Swap fájl (helyreállítás)
+
+256 KB-tól. Ha egy névvel rendelkező puffer módosult, és kb. 4 másodpercig
+nem nyomsz billentyűt, az EPVI a szövegét egy swap fájlba menti a fájl
+mellé. A neve: a kiterjesztés helyén `_` és az eredeti kiterjesztés első
+két betűje (`PROBA.ASM` → `PROBA._AS`, `LEVEL.TXT` → `LEVEL._TX`,
+kiterjesztés nélkül `NEV._`). Újra csak akkor írja, ha a szöveg azóta
+változott. A parancssor használata közben nem ír.
+
+* Mentéskor (`:w`) a swap fájl a következő tétlen pillanatban törlődik,
+  kilépéskor (`:q`, `:q!`, `:wq`, `:run` ...) azonnal.
+* Ha egy fájl megnyitásakor már ott van a swap fájlja (az EPVI lefagyott
+  vagy kikapcsolták a gépet), a státuszsor szól: `W: PROBA._AS found:
+  :recover`. A **`:recover`** (`:rec`) a puffer szövegét a swap fájl
+  tartalmára cseréli (a puffer módosított lesz, `:w` menti); ez nem
+  vonható vissza. Ha nem kell, egyszerűen dolgozz tovább: az első tétlen
+  pillanatban az EPVI felülírja, mentéskor törli.
+* `:swapfile off` (`:sw off`) kikapcsolja (például írásvédett lemeznél),
+  `:sw on` vissza.
+* A törléshez az EXDOS `ERASE` parancsát használja. Az emulátor `FILE:`
+  eszközén a swap fájl megmarad.
+
+![Swap fájl a megnyitáskor](kepek/swap.png)
 
 ### Beállítások
 
@@ -1086,6 +1229,14 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
 * A `Ctrl-A` / `Ctrl-X` hexa számai 16 bitesek (`0xffff` után `0x0000`), a
   `0b` (bináris) alakot nem ismeri.
 * Legfeljebb 32 puffer lehet nyitva egyszerre.
+* A vizuális `.` blokkos kijelölésnél a billentyűket ismétli. Egy soron
+  belüli `v` után a `.` a sor végénél megáll (a vim ilyenkor a sorvéget is
+  törölheti).
+* A `gd` csak az aktuális fájlban keres, és egy assembly címke definíciója
+  csak a sor elején állhat. A hibalista legfeljebb 20 hibát olvas.
+* Swap fájl legfeljebb 6 fájlhoz készül egy futás alatt; a swap fájl
+  írása idején (nagy fájlnál egy-két másodperc) a billentyűzet nem
+  olvasódik.
 
 ## 6. Forrás, fordítás és tesztek
 
@@ -1115,6 +1266,16 @@ mindkét oldalán). A távoli szöveget a program darabonként olvassa az 1. lap
 napló vagy egy harmadik saját szegmensben van (ezt a 3. lapra kapcsolja be a
 program, amikor írja vagy olvassa), vagy 128 KB-on a szöveg szegmenseinek
 végén.
+
+**Kiegészítő kód (1.15).** 256 KB-tól az újabb funkciók kódja egy
+harmadik szegmensben fut (`src/x_main.asm`: `x_syn`, `x_excmd`, `x_lab`,
+`x_qf`, `x_bas`, `x_swap`, `x_vdot`). A `build.sh` ezt külön fordítja
+(`build/epvi_x.bin`, 0xC000-ra), és az `EPVI.COM` végére fűzi; az EXOS ezt
+a részt nem tölti be. Induláskor a program a fájl végéről olvassa be egy
+saját szegmensbe: előbb az EPBASH által átadott útvonalról, aztán az
+alapértelmezett lemezről (`EPVI.COM`), végül `FILE:EPVI.COM`-ból, és a
+verziószámmal ellenőrzi. A hívások a diff szegmensén keresztül mennek
+(`src/x_dx2.asm`); a `tools/segcheck.py` ezt a szegmenst is ellenőrzi.
 
 Az ugráslista, a `:set` értelmezése, a hexa Ctrl-A és a `:g` + `:normal`
 a bővített kódban van (`src/x_more4.asm`), a lemezes TAB-kiegészítés a súgó

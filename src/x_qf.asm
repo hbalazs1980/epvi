@@ -305,6 +305,8 @@ xq_cl:  call xq_load
         jr nz,.m
 .b:     xor a
         ld (row_mask),a
+        dec a
+        ld (row_curs),a         ; (no cursor in the list)
         ld a,(hrow)
         ld ix,blit_row
         call far_a

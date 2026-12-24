@@ -1,0 +1,24 @@
+B
+T :e file:syn.c{ENTER}
+wait 60
+T 5Gf(
+wait 40
+S syntax_c
+T :e file:syn.asm{ENTER}
+wait 60
+T gO
+wait 80
+S golabels
+T {ESC}:cn{ENTER}
+wait 80
+T :cl{ENTER}
+wait 80
+S clist
+T {ESC}:e file:rn.bas{ENTER}
+wait 60
+T :renum{ENTER}
+wait 120
+S renum
+T :e file:sw2.txt{ENTER}
+wait 400
+S swap

@@ -1,0 +1,10 @@
+B
+T :h{ENTER}
+wait 100
+S a
+T  
+wait 100
+S b
+T {ESC}:sw off{ENTER}
+wait 50
+S c

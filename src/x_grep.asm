@@ -468,6 +468,8 @@ lg_row: call lg_ent
         ld c,a                  ; first highlighted cell
         ld a,(lg_len)
         ld b,a
+        or a
+        jr z,.tx                ; (an empty match: nothing)
 .hb:    ld a,c
         cp COLS
         jr nc,.tx
