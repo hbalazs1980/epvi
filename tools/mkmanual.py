@@ -217,7 +217,7 @@ def split_readme(text):
     for ln in lines[1:]:
         if ln.startswith('## Tartalom'):
             part = 'toc'; continue
-        if ln.startswith('### Újdonságok') or ln.startswith('### Javítás'):
+        if ln.startswith(('### Újdonságok', '### Javítás', '### Verziók')):
             part = 'changes'
         elif re.match(r'^## \d', ln):
             part = 'chap'
@@ -308,8 +308,8 @@ def main():
     d.convert(kz)
     d.readme = True
     d.convert(ch[cut + 1:])
-    d.out.append('<h2 class="chap" id="valt">Függelék: változások verzióról verzióra</h2>')
-    d.toc.append((2, 'Függelék: változások verzióról verzióra', 'valt'))
+    d.out.append('<h2 class="chap" id="valt">Függelék: funkciólista és változások verziónként</h2>')
+    d.toc.append((2, 'Függelék: funkciólista és változások verziónként', 'valt'))
     d.convert(changes)
 
     toc = ['<div class="toc"><h2>Tartalom</h2>']

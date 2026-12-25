@@ -11,7 +11,7 @@ A kézikönyv felépítése: ez a fejezet egy rövid bevezető. A 2–4. fejezet
 indítást, a képernyőt és a módokat írja le, az 5. fejezet a teljes
 funkciólista, a 6. a programírás az EPVI, az EPBASH shell és az EPZ80
 debugger együttes használatával, a 7. a tudnivalók és korlátok, a 8. a
-fordítás és a tesztek (fejlesztőknek). A függelék a verziók változásait sorolja fel.
+fordítás és a tesztek (fejlesztőknek). A függelék verziónként sorolja fel a funkciókat: előbb egy rövid táblázat, utána a részletes változások.
 
 ### Az első indítás
 

@@ -1,4 +1,4 @@
-# EPVI 1.18 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.18.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -24,7 +24,51 @@ Akinek a vim a kezében van, azonnal tudja használni.
 5. Tudnivalók és korlátok
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
+A változások verziónként (rövid táblázat, utána a részletek) rögtön itt
+következnek, a kézikönyvben a függelékben vannak.
+
 ---
+
+### Verziók röviden: funkciólista verziónként
+
+Minden verzió egy sorban: mikor jelent meg, és mit hozott. A részletek a
+tábla után jönnek, a legújabbal kezdve.
+
+| Verzió | Dátum | Új funkciók |
+|---|---|---|
+| 1.18.1 | 2026-12-25 | verziónkénti funkciólista a README-ben és a kézikönyvben |
+| 1.18 | 2026-12-25 | `K` súgó a kurzor alatt (Z80 utasítás, EXOS hívás, port); második bővítő szegmens, a fájlfa 200 nevet mutat |
+| 1.17.1 | 2026-12-24 | keskenyebb fájlfa panel (23 + 56 oszlop) |
+| 1.17 | 2026-12-24 | fájlfa panel (`:tree`); a hibalista a `/` jelet is érti |
+| 1.16 | 2026-12-24 | 63 KB-nál nagyobb fájlok részekben (`:part`); regex `\{n,m}`; `gf`; projekt `ERRORS.ERR` egy szinttel feljebb |
+| 1.15.1 | 2026-12-24 | javítás: az első `:cn` a `:run` után |
+| 1.15 | 2026-12-24 | `gd` `gD` `gO`; hibalista (`:cn` `:cp` `:cc` `:cl`); BASIC `:renum` és automatikus sorszám; zárójelpár; C és shell kiemelés, `:syntax off`; swap fájl és `:recover`; vizuális `.`; vim-rövidítések az ex parancsokban |
+| 1.14 | 2026-12-24 | szintaxiskiemelés BASIC-hez és Z80 assemblerhez |
+| 1.13.1 | 2026-12-24 | `:run`, `:debug`, `:echo` javítások mélyteszt után |
+| 1.13 | 2026-12-24 | assembler forrás fordítása és futtatása (`:run`), léptetés az EPZ80-nal (`:debug`), `:echo` |
+| 1.12.1 | 2026-12-24 | PDF kézikönyv, mélyteszt-javítások |
+| 1.12 | 2026-12-24 | BASIC program futtatása az EPVI-ből (`:run`), visszatérés (`:epvi`) |
+| 1.11 | 2026-12-23 | parancssori előzmények, `:s///c`, incsearch, behajtás (folding), sok vim-egyezési javítás |
+| 1.10.2 | 2026-12-23 | javítás: új fájl mentése EXDOS-on sikertelen megnyitás után |
+| 1.10.1 | 2026-12-19 | gyors sima keresés, javítások (undo kurzor, `viw`, `@@`, `:t`) |
+| 1.10 | 2026-12-19 | regex csoportok `\( \)` `\|` `\1`–`\9`; `docs.sh` PDF puskák |
+| 1.9 | 2026-12-19 | `"1`–`"9` és `"-` törlés-regiszterek, hexa `Ctrl-A`/`Ctrl-X`, `:g` + `:normal` |
+| 1.8 | 2026-12-19 | ugráslista (`Ctrl-O`/`Ctrl-I`), `:set ts sw et`, `EPVI.RC`, `:sort`, lemeznevek TAB-kiegészítése |
+| 1.7 | 2026-12-19 | függőleges osztás (`:vs`), két fájl összevetése (diff, `]c` `[c` `do` `dp`) |
+| 1.6.1 | 2026-12-19 | javítás: kijelölés és hlsearch a jó helyen |
+| 1.6 | 2026-12-19 | nagy pufferek kb. 63 KB-ig; gyors `{` `}` `ip` `ap` és visszafelé keresés |
+| 1.5 | 2026-12-19 | saját visszavonási napló (16 KB), regiszterek saját szegmensben |
+| 1.4 | 2026-12-19 | javítások a vim 9.1-gyel összevetett teszt alapján |
+| 1.3 | 2026-12-19 | regiszterek, reguláris kifejezések, hlsearch, live grep (`\g`), blokkos vizuális mód, `Ctrl-N`/`Ctrl-P`, `:set wrap`, TAB-kiegészítés, súgóoldalak |
+| 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
+| 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
+| 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Változás az 1.18.1-ben
+
+* A README és a kézikönyv elején (a kézikönyvben a függelékben) rövid
+  táblázat sorolja fel verziónként a funkciókat, az 1.0-tól.
+  A program működése nem változott.
 
 ### Újdonságok az 1.18-ban
 
