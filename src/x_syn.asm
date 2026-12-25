@@ -9,7 +9,12 @@
 
 ; after render_row: mark the text cells of linebuf
 xsyn_row:
-        call xbr_row            ; (the matching bracket)
+        ld a,(rrow)             ; the language: once per window
+        or a
+        jr nz,.lc
+        call sy_lang
+        ld (sy_lc),a
+.lc:    call xbr_row            ; (the matching bracket)
         ld a,(sy_off)           ; :syntax off
         or a
         ret nz
@@ -20,18 +25,27 @@ xsyn_row:
         or h
         or l
         ret nz
-        call sy_lang
+        ld a,(sy_lc)
         or a
         ret z
-        ld a,(txt_w)
-        ld b,a
         ld a,(wx)
         ld hl,ww
         add a,(hl)
-        ld hl,txt_w
-        sub (hl)
+        dec a
         ld l,a
-        ld h,high linebuf       ; HL = first text cell, B = cells
+        ld h,high linebuf       ; the last cell of the window
+        ld a,(txt_w)
+        ld b,a
+.tr:    ld a,(hl)               ; the blanks at the end need nothing
+        cp ' '
+        jr nz,.tr1
+        dec l
+        djnz .tr
+        ret
+.tr1:   ld a,l
+        sub b
+        inc a
+        ld l,a                  ; HL = first text cell, B = cells
         xor a
         ld (sy_q),a             ; in a string: its quote (1: in /* */)
         ld c,a                  ; C = the previous character
@@ -300,6 +314,8 @@ sy_word:
         ld d,a
 .nf:    or a
         ret
+
+sy_lc:  db 0                    ; sy_lang for this window (row 0)
 
 ; A = a character: CF = it may be in a word (letter, digit, $, _)
 sy_isw: cp '$'

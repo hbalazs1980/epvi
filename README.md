@@ -1,4 +1,4 @@
-# EPVI 1.18.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.19 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -36,6 +36,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.19 | 2026-12-25 | gyorsabb képernyő: gépelés, `j` `k`, `Ctrl-F` kb. kétszer gyorsabb; `:s` és keresés gyorsabb; javítás: sorszám a tördelt sor után |
 | 1.18.1 | 2026-12-25 | verziónkénti funkciólista a README-ben és a kézikönyvben |
 | 1.18 | 2026-12-25 | `K` súgó a kurzor alatt (Z80 utasítás, EXOS hívás, port); második bővítő szegmens, a fájlfa 200 nevet mutat |
 | 1.17.1 | 2026-12-24 | keskenyebb fájlfa panel (23 + 56 oszlop) |
@@ -63,6 +64,39 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Újdonságok az 1.19-ben
+
+Gyorsítás, a funkciók nem változtak. Az emulátorban mérve, egy billentyű
+leütésétől a képernyő elkészültéig (a billentyű beolvasása maga kb. 80 ms):
+
+| Művelet | 1.18.1 | 1.19 |
+|---|---|---|
+| egy karakter beírása vagy `x` (szöveg) | 280 ms | 140 ms |
+| ugyanez assembly forrásban (kiemeléssel) | 380 ms | 220 ms |
+| `j` a képernyő alján (szöveg / assembly) | 300 / 380 ms | 140 / 200 ms |
+| `Ctrl-F` (szöveg / assembly) | 540 / 600 ms | 320 / 340 ms |
+| `:%s/beta/BETA/g` egy 12 KB-os fájlon (188 csere) | 3,4 s | 1,9 s |
+| hiányzó szöveg keresése 30 KB-ban | 1,6 s | 1,0 s |
+
+* A sorok kirajzolása (256 KB-tól) a bővítő kódban egy gyors ciklussal
+  történik, a szintaxiskiemelés csak a sor szövegét nézi végig, a sor végi
+  üres részt nem.
+* A képernyőre (256 KB-tól) egy sornak csak a megváltozott része kerül ki:
+  egy leütésnél általában csak a sor vége és a státuszsor egy darabja.
+* A program csak akkor kérdezi meg az EXOS-t, hogy jött-e billentyű, ha
+  közben megszakítás volt (egy megszakítás-számlálóval, az EXOS
+  `USER_ISR` változóján át). Az EXOS hívás lassú, eddig soronként egyszer
+  és a kurzor minden lépésénél megtörtént. Kilépéskor a számláló kikapcsol.
+* A `:s` a csereszöveget egy darabban illeszti be, ha nincs benne `&` vagy
+  `\`. A keresés az első betűt gyors gépi utasítással (`cpir`) keresi.
+* Gyorsabb a sor elejének keresése visszafelé (kurzormozgás, görgetés).
+* Javítva: tördelt sorok (`:set wrap`) és sorszámok mellett az első sor
+  néha szám nélkül jelent meg, ha az előző kép utolsó sora tördelt volt.
+* 128 KB-on a két rajzolási gyorsítás nincs meg (azok kódja a bővítő
+  szegmensekben van), a többi ott is működik.
+* Ellenőrzés: véletlen billentyűsorozatoknál minden képernyőkép bitre
+  azonos az 1.18.1-esével (128, 256 és 1024 KB-on, EXDOS lemezről is).
 
 ### Változás az 1.18.1-ben
 
@@ -1524,6 +1558,10 @@ Az 1.18-tól egy második kiegészítő szegmens is van (`src/x2_main.asm`:
 `x_tree`, `x_khelp` és a `tools/mkkhelp.py`-vel készülő `src/khelp.inc`),
 `build/epvi_x2.bin`, az első után fűzve; a beolvasás a kettőt egyben,
 az 1. és 2. lapra olvassa. Az első szegmensből a `fx2` hívja.
+Az 1.19-től itt van a gyors sorkirajzolás is (`src/x_blit.asm`: csak a
+sor megváltozott oszlopai, kibontott ciklussal; a képernyőadat-szegmens
+közben az 1. lapon van), az első szegmensben pedig a gyors sorépítés
+(`src/x_rrow.asm`) és a diff mód rajzolási segédjei (`src/x_dm.asm`).
 
 Az ugráslista, a `:set` értelmezése, a hexa Ctrl-A és a `:g` + `:normal`
 a bővített kódban van (`src/x_more4.asm`), a lemezes TAB-kiegészítés a súgó

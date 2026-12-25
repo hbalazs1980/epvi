@@ -21,22 +21,35 @@ redraw_abort:
 ; B = number of lines to go back from the cursor line -> HL = phys
 ; start of that line (all of it lies before the gap)
 line_back:
+        ld e,b                  ; E = lines still to pass
         ld hl,(gs)
-        ld de,TB
-.lp:    or a
-        sbc hl,de
-        add hl,de
+        push hl
+        ld bc,TB
+        or a
+        sbc hl,bc
+        ld b,h
+        ld c,l                  ; BC = bytes before the gap
+        pop hl
+        ld a,b
+        or c
         ret z                   ; buffer start
         dec hl
-        ld a,(hl)
-        cp LF
-        jr nz,.lp
-        ld a,b
-        or a
+        ld a,LF
+.lp:    cpdr
+        jr nz,.st               ; no more LF: the buffer start
+        inc e
+        dec e
         jr z,.fnd
-        dec b
+        dec e
+        ld a,b
+        or c
+        jr z,.st
+        ld a,LF
         jr .lp
 .fnd:   inc hl
+        inc hl
+        ret
+.st:    ld hl,TB
         ret
 
 ; HL = visual column of the cursor (tabs = 8)
@@ -74,6 +87,7 @@ render_text:
         xor a
         ld (rrow),a
         ld (r_eof),a
+        ld (r_cont),a           ; (not the last row of the previous redraw)
 .row:   call dm_fill            ; (a diff filler row: no line)
         push af
         call nc,rr_syn
@@ -106,9 +120,10 @@ render_text:
         pop hl                  ; return from redraw at once
         jp redraw_abort
 
-rr_syn: call render_row          ; (then the syntax colours)
-        ld ix,syn_row
-        jp farDx
+rr_syn: ld ix,xx_rr              ; (big machines: fast, with the colours)
+        call farDx
+        ret c
+        jp render_row
 ; render one row from rp into linebuf; sets row_mask, row_curs
 render_row:
         ld hl,linebuf
@@ -307,6 +322,18 @@ blit_row:
         djnz .rs
         jp scr_done             ; page 3 is the aux segment outside drawing
 blit_row0:
+        push af
+        ld a,(seg_x2)           ; big machines: the fast blit (x_blit.asm)
+        or a
+        jr z,.old
+        pop af
+        push ix
+        ld ix,xb_row
+        call to_x2
+        pop ix
+        ret c
+        push af
+.old:   pop af
         call map_scr
         ld (brow),a
         ld hl,shadow

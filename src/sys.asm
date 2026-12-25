@@ -31,6 +31,7 @@ start:
         call font_capture
         call park_cursor
         call init_rowtab
+        call isr_on
         call force_redraw
         ld hl,m_ver             ; the welcome: version + help hint
         call set_msg
@@ -128,6 +129,7 @@ pool_alloc:
 
 ; give every segment back to EXOS (in sys mode)
 free_segments:
+        call isr_off            ; (EPVI is leaving: no interrupt hook)
         ld hl,pool
         ld a,(pool_n)
         call .list
@@ -327,6 +329,11 @@ poll_keys:
         push bc
         push de
         push hl
+        ld a,(tick)             ; no interrupt since the last look: no new
+        ld hl,tick_seen         ; key either (EXOS calls are slow)
+        cp (hl)
+        jr z,.dn
+        ld (hl),a
 .lp:    ld a,(kq_n)
         cp KQ_SIZE
         jr nc,.dn
@@ -431,6 +438,28 @@ fifo_get:
 ; key_ready: NZ = a key is waiting (it is moved into the FIFO)
 key_ready:
         jp poll_keys
+
+; the interrupt counter: EXOS calls tick_isr at every interrupt
+; (USER_ISR in the system segment, FFh)
+isr_on: ld hl,tick_isr
+        jr isr_set
+isr_off:
+        ld hl,0
+isr_set:
+        in a,(0xB2)
+        push af
+        ld a,0xFF
+        out (0xB2),a
+        ld (0xBFED),hl
+        pop af
+        out (0xB2),a
+        ret
+tick_isr:
+        ld hl,tick
+        inc (hl)
+        ret
+tick:       db 0
+tick_seen:  db 0xFF
 
 ; ---------------------------------------------------------------------
 ; leave the editor and start IS-BASIC

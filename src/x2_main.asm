@@ -4,3 +4,4 @@
 ; =====================================================================
         INCLUDE "x_tree.asm"
         INCLUDE "x_khelp.asm"
+        INCLUDE "x_blit.asm"

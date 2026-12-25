@@ -500,16 +500,8 @@ x_smatch:
         call sort_hd            ; HL = this run
         ld (sk_n),hl
         ld de,(sk_a)
-.lp:    ld a,(de)
-        cp c
+        call sk_scan            ; (page 0: cpir for one character)
         jr z,.f
-        cp b
-        jr z,.f
-        inc de
-        dec hl
-        ld a,h
-        or l
-        jr nz,.lp
         ld hl,(sk_p)            ; none in this run
         ld de,(sk_n)
         add hl,de

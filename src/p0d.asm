@@ -123,14 +123,6 @@ dm_rows:
         ret z
         ld ix,d_rows
         jp farD
-; A = dm_t of this row, HL = its entry
-dm_row: ld a,(rrow)
-        ld e,a
-        ld d,0
-        ld hl,dm_t
-        add hl,de
-        ld a,(hl)
-        ret
 ; render_text: CF = this row is a filler row (drawn into linebuf)
 dm_fill:
         ld ix,fd_row            ; (a closed fold: one row)
@@ -139,91 +131,22 @@ dm_fill:
         ld a,(dm_on)
         or a
         ret z
-        call dm_row
-        cp 3
-        scf
-        ccf
-        ret nz
-        ld hl,linebuf
-        ld de,linebuf+1
-        ld bc,COLS-1
-        ld (hl),' '
-        ldir
-        ld a,(wx)
-        ld l,a
-        ld h,high linebuf
-        ld a,(ww)
-        ld b,a
-.f:     ld (hl),'-'
-        inc hl
-        djnz .f
-        ld a,CM_TILDE
-        ld (row_mask),a
-        ld a,0xFF
-        ld (row_curs),a
-        scf
-        ret
+        ld ix,xdm_fill          ; (the X segment: diff mode is >= 256 KB)
+        jr to_x
 ; render_row: an added line is coloured, a changed one gets its
 ; differing part marked (as a search match)
 dm_line:
         ld a,(dm_on)
         or a
         ret z
-        call dm_row
-        cp 1
-        jr nz,.c
-        ld a,CM_TILDE
-        ld (row_mask),a
-        ret
-.c:     cp 2
-        ret nz
-        ld de,TROWS
-        add hl,de
-        ld c,(hl)               ; first byte
-        add hl,de
-        ld b,(hl)               ; end (255: the end of the line)
-        ld a,c
-        cp b
-        ret nc
-        push bc
-        ld l,c
-        ld h,0
-        call dm_adr
-        ld (hl_r),hl
-        ld (hl_nx),hl
-        pop bc
-        ld a,b
-        inc a
-        ld hl,0xFFFE
-        jr z,.e
-        ld l,b
-        ld h,0
-        dec hl
-        call dm_adr
-.e:     ld (hl_r+2),hl
-        ld hl,hl_r
-        ld (hl_ip),hl
-        ld a,1
-        ld (hl_k),a
-        ret
-; HL = offset in the line at rp -> its address (over the gap)
-dm_adr: ld de,(rp)
-        add hl,de
-        ex de,hl                ; DE = rp + offset
-        ld bc,(gs)
-        or a
-        sbc hl,bc
-        jr z,.g
-        jr c,.g
-        ex de,hl                ; the line is after the gap
-        ret
-.g:     ex de,hl
-        or a
-        sbc hl,bc
-        jr c,.b
-        ld bc,(ge)
-.b:     add hl,bc
-        ret
+        ld ix,xdm_line
+; IX = a routine of the X segment (only when there is one)
+to_x:   push hl
+        ld hl,seg_x
+        jp fx
+to_x2:  push hl
+        ld hl,seg_x2
+        jp fx
 
 ; do_operator: do / dp in diff mode.  CF = done
 dop_chk:

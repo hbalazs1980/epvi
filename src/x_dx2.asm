@@ -435,8 +435,8 @@ is_pat: ds 64
 ; ---------------------------------------------------------------------
 ; the X segment (x_main.asm) is called from here: IX = its routine
 ; (NC when there is none)
-syn_row:
-        ld ix,xsyn_row          ; (after render_row)
+xx_rr:                          ; a text row (fast, then the syntax)
+        ld ix,xr_row
 dx_x:   push af                 ; (A is kept)
         ld a,(seg_x)
         or a

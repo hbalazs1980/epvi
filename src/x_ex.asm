@@ -883,6 +883,8 @@ subst_again:
 .rp2:
         ; replace: the new text first (& and \1 read the match, which is
         ; just after it), then the match goes
+        call sub_ins            ; (plain text: in one piece)
+        jr c,.del
         ld hl,sub_rep
         ld a,(rep_len)
         ld b,a

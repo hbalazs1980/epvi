@@ -267,13 +267,14 @@ adj_del:
         ld (dot_chg),a
         ld hl,marks
         ld b,NMARK
-.lp:    ld e,(hl)
-        inc hl
-        ld d,(hl)
-        ld a,d
-        and e
+.lp:    inc hl
+        ld a,(hl)               ; FFFF = no mark (positions < FC00)
         inc a
         jr z,.nx
+        ld d,(hl)
+        dec hl
+        ld e,(hl)
+        inc hl
         push hl
         ld hl,(adj_p)
         ex de,hl
@@ -335,6 +336,62 @@ copy_part:                      ; (moved from aux)
         ret
 
 
+; :s replacement without & or \: inserted in one piece.  CF = done
+sub_ins:
+        ld hl,sub_rep
+        ld a,(rep_len)
+        ld c,a
+        ld b,0
+        or a
+        scf
+        ret z
+        push bc
+        ld b,a
+.c:     ld a,(hl)
+        inc hl
+        cp 0x5C
+        jr z,.no
+        cp '&'
+        jr z,.no
+        djnz .c
+        pop bc
+        ld hl,sub_rep
+        call ins_block
+        scf
+        ret
+.no:    pop bc
+        or a
+        ret
+
+; search: DE = address, HL = bytes (> 0), C / B = the first character
+; (both cases) -> Z, DE = where it is; NZ = not in these bytes
+sk_scan:
+        ld a,c
+        cp b
+        jr nz,.two
+        push bc
+        ld b,h
+        ld c,l
+        ex de,hl
+        cpir
+        ex de,hl
+        pop bc
+        ret nz
+        dec de
+        ret
+.two:   ld a,(de)
+        cp c
+        ret z
+        cp b
+        ret z
+        inc de
+        dec hl
+        ld a,h
+        or l
+        jr nz,.two
+        inc a
+        ret
+
 ; HL = position, BC = inserted length
 adj_ins:                        ; (moved from aux)
         push ix
@@ -347,13 +404,14 @@ adj_ins:                        ; (moved from aux)
         ld (dot_chg),a
         ld hl,marks
         ld b,NMARK
-.lp:    ld e,(hl)
-        inc hl
-        ld d,(hl)
-        ld a,d
-        and e
+.lp:    inc hl
+        ld a,(hl)               ; FFFF = no mark (positions < FC00)
         inc a
         jr z,.nx
+        ld d,(hl)
+        dec hl
+        ld e,(hl)
+        inc hl
         push hl
         ld hl,(adj_p)
         ex de,hl
