@@ -1,0 +1,24 @@
+B
+T :e file:kh.asm{ENTER}
+wait 100
+T 7G$K
+wait 60
+S a
+T {ESC}
+wait 30
+T 4GK
+wait 60
+S b
+T {ESC}
+wait 30
+T 6G$hhK
+wait 60
+S c
+T {ESC}
+wait 30
+T 1GwK
+wait 60
+S d
+T {ESC}
+wait 30
+S e

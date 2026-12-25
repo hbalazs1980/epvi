@@ -107,4 +107,4 @@ asm          lefordítja a projektet
 asm -r       le is futtatja
 ```
 
-> A teljes leírás az EPZ80 kézikönyvében van: 29 lecke az alapoktól a Nick és Dave chipig, a debugger minden gombja és a saját `.COM` fájl készítése.
+> A teljes leírás az EPZ80 kézikönyvében van: leckék az alapoktól a Nick és Dave chipig, a debugger minden gombja és a saját `.COM` fájl készítése.

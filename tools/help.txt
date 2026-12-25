@@ -1,4 +1,4 @@
- EPVI 1.17.1 - vim-like editor for the Enterprise 128     (key: next page, ESC)
+ EPVI 1.18 - vim-like editor for the Enterprise 128     (key: next page, ESC)
 
  MOVE   h j k l / arrows   w b e W B E ge  words   0 ^ $ g_ |  in the line
         gg G  5G or :5   H M L   f F t T <ch> ; ,   { } paragraph  % bracket
@@ -47,5 +47,5 @@
          TAB on the : line completes commands, options, names   up/down: history
  PROGRAM gd gD definition  gO labels  :cn :cp :cc :cl errors (ERRORS.ERR)
          :renum [100 [10]]  BASIC   :recover  :swapfile off  :sy off  (256 KB)
- :tree file panel  63 KB up: :part N + -  gf open file  /a\{2,4}  (256 KB)
+ K help: Z80/EXOS/port  :tree files  :part N + -  gf open file  (256 KB)
  :help  page 2/2

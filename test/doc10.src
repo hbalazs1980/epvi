@@ -1,0 +1,6 @@
+B
+T :e file:kh.asm{ENTER}
+wait 100
+T 3GK
+wait 80
+S khelp

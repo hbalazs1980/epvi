@@ -1,4 +1,4 @@
-# EPVI 1.17.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.18 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -25,6 +25,18 @@ Akinek a vim a kezében van, azonnal tudja használni.
 6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 ---
+
+### Újdonságok az 1.18-ban
+
+* **Súgó a kurzor alatt (`K`):** egy Z80 utasításon (`ldir`, `djnz`...)
+  megmutatja az utasítás alakjait, hatását és a flageket, az `EXOS n` sor
+  számán az EXOS hívás regisztereit (0-34), egy port számán (`out
+  (0B4h),a`) a port bitjeit (Nick 80h-83h, Dave A0h-BFh). A leírás a
+  képernyő alján, kék sávban látszik, egy billentyű eltünteti. 256 KB-tól.
+  Lásd „Súgó a kurzor alatt (`K`)” a Programozás részben.
+* Helycsinálás: a bővítő kód egy második szegmenst kapott (szintén az
+  `EPVI.COM` végén), a fájlfa is oda költözött. A fájlfa egy könyvtárból
+  most 200 nevet mutat (eddig 109-et).
 
 ### Változás az 1.17.1-ben
 
@@ -471,7 +483,7 @@ kettővel kb. 25 KB, eggyel kb. 12 KB szöveget tárol.
 * **256 KB-tól** fut a diff, a `:sort`, a `:s///c`, a parancssori előzmények,
   az incsearch, a behajtás, a szintaxiskiemelés és az 1.15 újdonságai (`gd`,
   hibalista, BASIC sorszámok, swap fájl, vizuális `.`) és az 1.16 újdonságai
-  (nagy fájlok részekben, `\{n,m}`, `gf`) és az 1.17 fájlfája: a kódjuk saját
+  (nagy fájlok részekben, `\{n,m}`, `gf`), az 1.17 fájlfája és az 1.18 `K` súgója: a kódjuk saját
   szegmenseket kap. 128 KB-on ezek
   ezt írják: `E: needs 256 KB or more` (az előzmények és az incsearch
   egyszerűen nincsenek).
@@ -554,6 +566,7 @@ vagy `10G`.
 | `%` | a zárójel párja: `( ) [ ] { }` |
 | `gd` `gD` | a kurzor alatti szó definíciója (256 KB-tól, lásd Programozás) |
 | `gf` | a kurzor alatti fájlnév (`INCLUDE "x.inc"`) megnyitása (256 KB-tól, lásd Programozás) |
+| `K` | súgó a kurzor alatti Z80 utasításhoz, EXOS híváshoz vagy porthoz (256 KB-tól, lásd Programozás) |
 | `gO` | a címkék listája élő szűréssel (256 KB-tól, lásd Programozás) |
 | `` `a `` / `'a` | ugrás az `a` jelre / a sorára |
 | ` `` ` / `''` | vissza oda, ahonnan az utolsó nagy ugrás indult |
@@ -1054,7 +1067,7 @@ tartalma két szóközzel beljebb kezdődik.
   a window first (:only)`.
 * Egy könyvtár kibontásakor az EXDOS `DIR` parancsa fut (mint a `:e` fájl
   kiegészítésénél), ez floppyn egy-két másodperc. Egy könyvtárból legfeljebb
-  109 név, a fában összesen legfeljebb 250 sor látszik (`E: The tree is
+  200 név, a fában összesen legfeljebb 250 sor látszik (`E: The tree is
   full`). A panel egy saját 16 KB-os szegmenst kap.
 * Az emulátor `FILE:` eszközén nincs könyvtárlista: `E: No files (the tree
   needs a disk)`.
@@ -1216,6 +1229,25 @@ under cursor`, `E447: Can't find file "..."`.
 
 ![gf egy INCLUDE soron](kepek/gf.png)
 
+**Súgó a kurzor alatt (`K`).** A `K` a kurzor alatti szóhoz ad rövid
+leírást (angolul, mint az EPVI többi szövege), a képernyő alján, kék
+sávban. Egy billentyű eltünteti (ez a billentyű nem fut le parancsként).
+
+| A kurzor alatt | Amit mutat |
+|---|---|
+| Z80 utasítás (`ld`, `ldir`, `djnz`, `bit`, `sbc`...; mind a 68, az `sll` is) | az alakjai, a hatása, a flagek, néhol az ütemszám |
+| `EXOS` | az EXOS hívás módja (`RST 30h` + a szám, regiszterek) |
+| egy szám egy `EXOS` szót tartalmazó sorban (`EXOS 6`) | az EXOS hívás (0-11, 16-34): bemenő és visszaadott regiszterek |
+| bármely más szám (`out (0B4h),a`, `in a,(#B5)`, `PORTB5 equ 0xB5`) | a port (80h-83h Nick, A0h-AFh hang, B0h-B7h, BFh): a bitjei |
+
+A számok lehetnek tízesek (`180`), `0B4h`, `0xB4`, `#B4` vagy `$B4`
+alakúak. Ha nincs leírás: `E149: Sorry, no help for ...`, ha a kurzor nem
+szón áll: `E348: No string under cursor`. A leírások forrása az EXOS 2.1
+Műszaki Leírás és a Z80 utasításkészlet; a szövegük a forrásban a
+`tools/khelp.txt` fájlban van (a fordítás tömörítve teszi be).
+
+![K egy LDIR utasításon](kepek/khelp.png)
+
 **Többfájlos projekt.** Az EPBASH 1.15-től egy könyvtárban lévő
 `PROJECT.PRJ` sorolja fel a forrásfájlokat; a `:run` / `:debug` bármelyik
 fájlból (`.inc`-ből is) az egész projektet fordítja. Az EPVI ehhez a
@@ -1358,7 +1390,7 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
   kiemelés és a többi blokkművelet oszlopai a két sarokból jönnek.
 * Legfeljebb 2 ablak lehet (egymás alatt vagy egymás mellett).
 * A fájlfa panel (`:tree`) csak lemezen működik, egy könyvtárból legfeljebb
-  109 nevet, összesen legfeljebb 250 sort mutat, és a fájlokat csak
+  200 nevet, összesen legfeljebb 250 sort mutat, és a fájlokat csak
   megnyitja (átnevezni, törölni nem tud: ehhez ott az EPBASH `mc`).
 * Az operátor utáni `v` / `V` (a mozgás típusának kényszerítése, például
   `dVw`) nincs benne.
@@ -1444,6 +1476,10 @@ saját szegmensbe: előbb az EPBASH által átadott útvonalról, aztán az
 alapértelmezett lemezről (`EPVI.COM`), végül `FILE:EPVI.COM`-ból, és a
 verziószámmal ellenőrzi. A hívások a diff szegmensén keresztül mennek
 (`src/x_dx2.asm`); a `tools/segcheck.py` ezt a szegmenst is ellenőrzi.
+Az 1.18-tól egy második kiegészítő szegmens is van (`src/x2_main.asm`:
+`x_tree`, `x_khelp` és a `tools/mkkhelp.py`-vel készülő `src/khelp.inc`),
+`build/epvi_x2.bin`, az első után fűzve; a beolvasás a kettőt egyben,
+az 1. és 2. lapra olvassa. Az első szegmensből a `fx2` hívja.
 
 Az ugráslista, a `:set` értelmezése, a hexa Ctrl-A és a `:g` + `:normal`
 a bővített kódban van (`src/x_more4.asm`), a lemezes TAB-kiegészítés a súgó

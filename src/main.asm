@@ -134,10 +134,17 @@ NH          equ (FT-d_h)/10
 x_img:
         INCLUDE "x_main.asm"
 x_img_end:
-X_N         equ x_img_end-x_img
-X_OFF       equ com_end-0x00F0          ; its place in the file
         ASSERT x_img_end <= 0x10000
-        SAVEBIN "../build/epvi_x.bin",0xC000,X_N
+        BLOCK 0x10000-$,0               ; (the second one starts in page 2)
+        SAVEBIN "../build/epvi_x.bin",0xC000,0x4000
+        ORG 0xC000
+x2_img:
+        INCLUDE "x2_main.asm"
+x2_img_end:
+        ASSERT x2_img_end <= 0x10000
+        SAVEBIN "../build/epvi_x2.bin",0xC000,x2_img_end-x2_img
+X_N         equ 0x4000+x2_img_end-x2_img
+X_OFF       equ com_end-0x00F0          ; its place in the file
         ORG prog_end
         INCLUDE "vars.asm"
         ASSERT vars_end <= 0x3F40      ; (the stack: 192 bytes, about 60 used)

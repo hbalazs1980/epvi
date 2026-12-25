@@ -117,7 +117,8 @@ xv_pre: push bc
         push af
         call .go
         pop af
-        call tr_key             ; (ENTER in the file tree)
+        ld ix,tr_key            ; (ENTER in the file tree, K: second
+        call fx2                ; X segment)
         pop de
         pop bc
         ret

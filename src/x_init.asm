@@ -33,8 +33,11 @@ heap_init:
         ld (hl),0xFF
         ldir
         call sys_out
-        call .n                 ; the X segment: code from the end of
-        jr c,.nd                ; EPVI.COM
+        call .n                 ; the X segments: code from the end of
+        jr c,.nd                ; EPVI.COM (the second one first: X is
+        ld (seg_x2),a           ; only used when both are there)
+        call .n
+        jr c,.nd
         ld (seg_x),a
         call x_load
         jr nc,.nd
@@ -187,7 +190,9 @@ xl_try: call sys_in
         jr nz,.cl
         sbc hl,bc
         jr nz,.sk
-.rd:    ld a,CH_FILE
+.rd:    ld a,(seg_x2)           ; (the second one into page 2)
+        out (0xB2),a
+        ld a,CH_FILE
         ld de,0x4000
         ld bc,X_N
         EXOS 6

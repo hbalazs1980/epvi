@@ -1,0 +1,390 @@
+# K help texts: "@NAME" starts an entry (several names: @A @B), then up to
+# 6 lines of at most 78 characters.  Names: Z80 mnemonics, "!n" = EXOS
+# function n, "#hh" = port hh (hex, two digits).  tools/mkkhelp.py packs
+# them into src/khelp.inc (word dictionary, sorted index).
+@ADC
+ADC A,s   ADC HL,rr     (s = r, n, (HL), (IX+d), (IY+d); rr = BC DE HL SP)
+Add with carry: A = A + s + CY  /  HL = HL + rr + CY.
+Flags: S Z H P/V(overflow) N=0 C.
+@ADD
+ADD A,s   ADD HL,rr   ADD IX,rr   ADD IY,rr
+Add: A = A + s.  16-bit: HL = HL + rr (rr = BC DE HL SP; IX/IY + BC DE IX SP).
+Flags 8-bit: S Z H P/V(overflow) N=0 C.  16-bit: only H, N=0 and C change.
+@AND
+AND s     (s = r, n, (HL), (IX+d), (IY+d))
+Bitwise AND: A = A and s.  "AND n" keeps the bits set in n, clears the rest.
+Flags: S Z H=1 P/V(parity) N=0 C=0.
+@BIT
+BIT b,r   BIT b,(HL)   BIT b,(IX+d)   BIT b,(IY+d)      (b = 0..7)
+Tests bit b: Z = 1 when the bit is 0.  Nothing is changed.
+Flags: Z (P/V = Z, S = bit 7 tested), H=1 N=0, C unchanged.
+@CALL
+CALL nn   CALL cc,nn     (cc = NZ Z NC C PO PE P M)
+Pushes the address of the next instruction, then jumps to nn (if cc holds).
+Return with RET.  17 T-states (10 when cc fails).  Flags: unchanged.
+@CCF
+CCF   Complement carry: CY = not CY (the old CY goes into H).
+Flags: H = old C, N=0, C inverted; S Z P/V unchanged.
+@CP
+CP s      (s = r, n, (HL), (IX+d), (IY+d))
+Compare: A - s, only the flags change.  Z: A = s.  C: A < s (unsigned).
+Flags: S Z H P/V(overflow) N=1 C.   JR Z / JR C / JR NC after it.
+@CPD
+CPD   Compare A with (HL), then HL = HL - 1, BC = BC - 1.
+Flags: Z = 1 when A = (HL).  P/V = 0 when BC became 0.  C unchanged.
+@CPDR
+CPDR  Repeats CPD until A = (HL) (Z=1) or BC = 0 (P/V=0): search backwards.
+21 T-states for each byte, 16 for the last.  C unchanged.
+@CPI
+CPI   Compare A with (HL), then HL = HL + 1, BC = BC - 1.
+Flags: Z = 1 when A = (HL).  P/V = 0 when BC became 0.  C unchanged.
+@CPIR
+CPIR  Repeats CPI until A = (HL) (Z=1) or BC = 0 (P/V=0): search forwards.
+After a find HL points one past the byte.  21 T-states per byte, 16 last.
+@CPL
+CPL   Complement A: A = not A (all bits inverted, the one's complement).
+Flags: H=1 N=1, the others unchanged.  (NEG = two's complement.)
+@DAA
+DAA   Decimal adjust A after ADD/ADC/SUB/SBC on BCD numbers (2 digits).
+Uses the H, N and C flags.  Flags: S Z H P/V(parity) C (N unchanged).
+@DEC
+DEC r   DEC (HL)   DEC (IX+d)   DEC rr   DEC IX   DEC IY
+Decrement by one.  8-bit flags: S Z H P/V(overflow) N=1, C unchanged.
+16-bit (BC DE HL SP IX IY): no flags change: test with LD A,B / OR C.
+@DI
+DI    Disable maskable interrupts (IFF1 = IFF2 = 0).  NMI still works.
+On the Enterprise the EXOS needs interrupts: enable them again with EI.
+@DJNZ
+DJNZ e    B = B - 1; jump relative (-126..+129) if B is not 0.
+The loop counter instruction: B = 0 at the start loops 256 times.
+13 T-states when it jumps, 8 at the end.  Flags: unchanged.
+@EI
+EI    Enable maskable interrupts (IFF1 = IFF2 = 1) after the next instruction.
+EI / RETI or EI / RET ends an interrupt routine.
+@EX
+EX DE,HL   EX AF,AF'   EX (SP),HL   EX (SP),IX   EX (SP),IY
+Exchange the two register pairs (or a pair and the word at the top of stack).
+Flags: unchanged (except EX AF,AF' which swaps them).
+@EXX
+EXX   Exchange BC, DE, HL with BC', DE', HL' (the second register set).
+Fast saving in interrupt routines.  The EXOS keeps them.  Flags: unchanged.
+@HALT
+HALT  Waits (executing NOPs) until an interrupt or reset comes.
+With DI before it the machine stops.  Used to wait for the next frame.
+@IM
+IM 0   IM 1   IM 2    Interrupt mode.  The Enterprise uses IM 1:
+RST 38h on every interrupt (the EXOS interrupt routine).  IM 2: vectors.
+@IN
+IN A,(n)   IN r,(C)   IN (C)     Read a byte from an input port.
+IN A,(n): port n (A on the high address lines).  IN r,(C): port C (B high).
+Flags: IN A,(n) none; IN r,(C) S Z H=0 P/V(parity) N=0.  K on the port number.
+@IND
+IND   (HL) = IN (C), then HL = HL - 1, B = B - 1.   Flags: Z = 1 when B = 0.
+@INDR
+INDR  Repeats IND until B = 0: reads B bytes from port C backwards.
+@INI
+INI   (HL) = IN (C), then HL = HL + 1, B = B - 1.   Flags: Z = 1 when B = 0.
+@INIR
+INIR  Repeats INI until B = 0: reads B bytes from port C into (HL)...
+@INC
+INC r   INC (HL)   INC (IX+d)   INC rr   INC IX   INC IY
+Increment by one.  8-bit flags: S Z H P/V(overflow) N=0, C unchanged.
+16-bit (BC DE HL SP IX IY): no flags change.
+@JP
+JP nn   JP cc,nn   JP (HL)   JP (IX)   JP (IY)     (cc = NZ Z NC C PO PE P M)
+Jump to the absolute address nn (if cc holds); JP (HL) jumps to HL.
+10 T-states (JP (HL) 4).  Flags: unchanged.
+@JR
+JR e   JR NZ,e   JR Z,e   JR NC,e   JR C,e      (e = -126..+129 bytes)
+Relative jump: 2 bytes, but only NZ Z NC C and a short distance.
+12 T-states when it jumps, 7 when not.  Flags: unchanged.
+@LD
+LD r,s   LD rr,nn   LD rr,(nn)   LD (nn),rr   LD A,(BC)/(DE)/(nn)   LD SP,HL
+Load: copies the source (right) into the destination (left).
+(IX+d) and (IY+d) work where (HL) does.  LD (HL),n stores a constant.
+Flags: unchanged, except LD A,I and LD A,R: S Z H=0 P/V=IFF2 N=0.
+@LDD
+LDD   (DE) = (HL), then HL = HL - 1, DE = DE - 1, BC = BC - 1.
+Flags: H=0 N=0, P/V = 0 when BC became 0.  S Z C unchanged.
+@LDDR
+LDDR  Repeats LDD until BC = 0: copies BC bytes backwards (overlapping
+blocks upwards).  HL, DE = the last bytes.  21 T-states per byte, 16 last.
+@LDI
+LDI   (DE) = (HL), then HL = HL + 1, DE = DE + 1, BC = BC - 1.
+Flags: H=0 N=0, P/V = 0 when BC became 0.  S Z C unchanged.
+@LDIR
+LDIR  Repeats LDI until BC = 0: copies BC bytes from (HL) to (DE).
+Fill: LD (HL),n / LD D,H / LD E,L / INC DE / LDIR.  21 T-states per byte.
+BC = 0 at the start copies 65536 bytes.  Flags: H=0 N=0 P/V=0.
+@NEG
+NEG   A = 0 - A (two's complement: the sign changes).
+Flags: S Z H P/V(A was 80h) N=1 C(A was not 0).
+@NOP
+NOP   No operation (4 T-states).  Code 00h.
+@OR
+OR s      (s = r, n, (HL), (IX+d), (IY+d))
+Bitwise OR: A = A or s.  "OR A" tests A (Z, S) and clears C.
+Flags: S Z H=0 P/V(parity) N=0 C=0.
+@OTDR
+OTDR  Repeats OUTD until B = 0: writes B bytes to port C, HL backwards.
+@OTIR
+OTIR  Repeats OUTI until B = 0: writes B bytes from (HL)... to port C.
+@OUT
+OUT (n),A   OUT (C),r   OUT (C),0      Write a byte to an output port.
+Enterprise: Nick 80h-83h, sound A0h-AFh, paging B0h-B3h, B4h-B7h, BFh.
+Flags: unchanged.  Press K on the port number for its description.
+@OUTD
+OUTD  OUT (C),(HL), then HL = HL - 1, B = B - 1.  Flags: Z = 1 when B = 0.
+@OUTI
+OUTI  OUT (C),(HL), then HL = HL + 1, B = B - 1.  Flags: Z = 1 when B = 0.
+@POP
+POP rr    (rr = BC DE HL AF IX IY)
+Takes a word from the stack: low byte from (SP), high from (SP+1), SP += 2.
+POP AF sets all the flags.  Pair it with PUSH (last pushed, first popped).
+@PUSH
+PUSH rr   (rr = BC DE HL AF IX IY)
+SP -= 2, stores the pair at (SP): saves it (restore with POP).
+11 T-states (IX/IY 15).  Flags: unchanged.
+@RES
+RES b,r   RES b,(HL)   RES b,(IX+d)   RES b,(IY+d)     (b = 0..7)
+Resets (clears) bit b.  Flags: unchanged.
+@RET
+RET   RET cc     (cc = NZ Z NC C PO PE P M)
+Return from a subroutine: pops the address from the stack (if cc holds).
+10 T-states (cc: 11 / 5).  At the end of an EXOS 5 program: back to EXOS.
+@RETI
+RETI  Return from an interrupt (as RET, and signals the Z80 peripherals).
+@RETN
+RETN  Return from the non-maskable interrupt: IFF1 = IFF2, then RET.
+@RL
+RL s      (s = r, (HL), (IX+d), (IY+d))
+Rotate left through carry: CY <- bit 7 ... bit 0 <- old CY.
+Flags: S Z H=0 P/V(parity) N=0 C.
+@RLA
+RLA   Rotate A left through carry (as RL A, but faster and S Z P/V stay).
+Flags: H=0 N=0 C.
+@RLC
+RLC s     (s = r, (HL), (IX+d), (IY+d))
+Rotate left: bit 7 goes into bit 0 and into CY.
+Flags: S Z H=0 P/V(parity) N=0 C.
+@RLCA
+RLCA  Rotate A left, bit 7 into bit 0 and CY (S Z P/V unchanged).
+Flags: H=0 N=0 C.
+@RLD
+RLD   Rotate a BCD digit left between A and (HL): the low 4 bits of (HL) go
+up, the high 4 bits of (HL) go to A's low 4, A's low 4 go to (HL)'s low 4.
+Flags: S Z H=0 P/V(parity) N=0, C unchanged.
+@RR
+RR s      (s = r, (HL), (IX+d), (IY+d))
+Rotate right through carry: old CY -> bit 7 ... bit 0 -> CY.
+Flags: S Z H=0 P/V(parity) N=0 C.
+@RRA
+RRA   Rotate A right through carry (S Z P/V unchanged).  Flags: H=0 N=0 C.
+@RRC
+RRC s     (s = r, (HL), (IX+d), (IY+d))
+Rotate right: bit 0 goes into bit 7 and into CY.
+Flags: S Z H=0 P/V(parity) N=0 C.
+@RRCA
+RRCA  Rotate A right, bit 0 into bit 7 and CY (S Z P/V unchanged).
+Flags: H=0 N=0 C.
+@RRD
+RRD   Rotate a BCD digit right between A and (HL): A's low 4 bits go to the
+high 4 of (HL), the high 4 of (HL) to its low 4, its low 4 to A.
+Flags: S Z H=0 P/V(parity) N=0, C unchanged.
+@RST
+RST p     (p = 00h 08h 10h 18h 20h 28h 30h 38h)
+One-byte CALL to address p.  On the Enterprise RST 30h is the EXOS call
+(the next byte is the function, EXOS n), RST 38h the interrupt routine.
+@SBC
+SBC A,s   SBC HL,rr     (s = r, n, (HL), (IX+d), (IY+d); rr = BC DE HL SP)
+Subtract with carry: A = A - s - CY  /  HL = HL - rr - CY.
+16-bit compare: OR A (CY=0), SBC HL,DE.  Flags: S Z H P/V N=1 C.
+@SCF
+SCF   Set carry flag: CY = 1.  Flags: H=0 N=0 C=1.
+@SET
+SET b,r   SET b,(HL)   SET b,(IX+d)   SET b,(IY+d)     (b = 0..7)
+Sets bit b to 1.  Flags: unchanged.
+@SLA
+SLA s     Shift left arithmetic: CY <- bit 7, bit 0 = 0 (multiply by 2).
+Flags: S Z H=0 P/V(parity) N=0 C.
+@SLL @SLI @SL1
+SLL s     Undocumented: shift left, bit 0 = 1.  CY <- bit 7.
+Flags: S Z H=0 P/V(parity) N=0 C.
+@SRA
+SRA s     Shift right arithmetic: bit 7 stays, bit 0 -> CY (signed / 2).
+Flags: S Z H=0 P/V(parity) N=0 C.
+@SRL
+SRL s     Shift right logical: bit 7 = 0, bit 0 -> CY (unsigned / 2).
+Flags: S Z H=0 P/V(parity) N=0 C.
+@SUB
+SUB s     (s = r, n, (HL), (IX+d), (IY+d))
+Subtract: A = A - s.
+Flags: S Z H P/V(overflow) N=1 C(borrow).
+@XOR
+XOR s     (s = r, n, (HL), (IX+d), (IY+d))
+Bitwise exclusive OR: A = A xor s.  "XOR A" sets A = 0 (and Z=1, C=0).
+Flags: S Z H=0 P/V(parity) N=0 C=0.
+@EXOS
+EXOS n    The Enterprise system call: RST 30h followed by the byte n.
+Parameters in A, BC, DE; A = status on return (0 = OK, else error code).
+HL IX IY and the second set are kept.  Press K on n for the function.
+@!0
+EXOS 0: System reset.  C = flags: b4 = free channel RAM, reinitialise the
+devices; b5 = also relink the devices and extensions; b6 = free the user's
+segments; b7 = cold reset (as switching off and on).  Interrupts disabled.
+@!1
+EXOS 1: Open channel.  A = channel number (not 255), DE -> device/file name
+(length byte first, e.g. 9,"TAPE:FILE"; syntax [DEVICE[-unit]:][name]).
+Returns A = status.  The file must exist (else EXOS 2 creates it).
+@!2
+EXOS 2: Create channel.  A = channel number, DE -> device/file name.
+As EXOS 1, but a file is created (an error if it already exists).
+Returns A = status.
+@!3
+EXOS 3: Close channel.  A = channel number (not 255).
+Flushes the buffers and frees the channel's RAM.  Returns A = status.
+@!4
+EXOS 4: Destroy channel.  A = channel number.
+As close, but on a file device the file is deleted.  Returns A = status.
+@!5
+EXOS 5: Read character.  A = channel number.
+Returns A = status, B = the character (waits until one is ready).
+Keyboard: channel 69h in BASIC; .EOF (E4h) at the end of a file.
+@!6
+EXOS 6: Read block.  A = channel, BC = byte count, DE = buffer address.
+Returns A = status, BC = bytes not read, DE = the address after the last.
+The block may cross segment boundaries (0..65535 bytes).
+@!7
+EXOS 7: Write character.  A = channel number, B = the character.
+Returns A = status.  Video and editor channels understand ESC sequences.
+@!8
+EXOS 8: Write block.  A = channel, BC = byte count, DE = buffer address.
+Returns A = status, BC = bytes not written, DE = the address after the last.
+@!9
+EXOS 9: Read channel status.  A = channel number.
+Returns A = status, C = 00h a character is ready, FFh end of file, 01h not.
+@!10
+EXOS 10: Set and read channel status.  A = channel, C = flags to write,
+DE -> 16-byte block (bytes 0..3 = file pointer, 4..7 = file size,
+8 = protection).  Returns A = status, C = the flags read.
+@!11
+EXOS 11: Special function.  A = channel, B = subfunction, C, DE = parameters.
+VIDEO: B=1 DISP (show page), 2 SIZE, 3 ADDR, 4 FONT.  KEYBOARD: 8 FKEY,
+9 JOY.  EDITOR: 24 MARG.  Returns A = status, C, DE = results.
+@!16
+EXOS 16: EXOS variable.  B = 0 read, 1 write, 2 toggle; C = variable number;
+D = new value (write).  Returns A = status, D = the value.
+3 DEF_TYPE, 5 TIMER, 7 CLICK_KEY, 10 RATE_KEY, 14 MUTE_SND, 22 MODE_VID,
+23 COLR_VID, 24 X_SIZ_VID, 25 Y_SIZ_VID, 26 ST_FLAG, 27 BORD_VID, 28 BIAS_VID.
+@!17
+EXOS 17: Capture channel.  A = main channel, C = secondary (FFh = stop).
+Reads from the main channel come from the secondary one.  Returns A = status.
+@!18
+EXOS 18: Redirect channel.  A = main channel, C = secondary (FFh = stop).
+Writes to the main channel go to the secondary one.  Returns A = status.
+@!19
+EXOS 19: Set default device name.  DE -> device name (without the colon),
+C = type: 0 = not a file device, 1 = file device.  Returns A = status.
+@!20
+EXOS 20: Return system status.  DE -> 8-byte block: 0 shared segment,
+1 free segments, 2 user segments, 3 device segments, 4 system segments,
+5 working RAM segments...  Returns A = 0, B = version (21h).
+@!21
+EXOS 21: Link device.  DE -> device descriptor (its TYPE field) in RAM,
+BC = RAM needed by the device.  Returns A = status.
+@!22
+EXOS 22: Read EXOS boundary.  Returns A = status, C = shared segment (0 =
+none), DE = EXOS boundary in it (0..3FFFh).
+@!23
+EXOS 23: Set user boundary.  DE = new user boundary (0..3FFFh) in the shared
+segment.  Returns A = status (.ISEG, .IBOUND errors).
+@!24
+EXOS 24: Allocate segment.  Returns A = status, C = the segment number, DE =
+the EXOS boundary in it.  A = 7Fh: the shared segment was given (warning).
+@!25
+EXOS 25: Free segment.  C = segment number.  Returns A = status.
+@!26
+EXOS 26: Scan system extensions.  DE -> command string (length byte first),
+passed to every ROM / RAM extension (e.g. "ERASE NAME" in EXDOS).
+Returns A = status (.NOSTR F0h: nobody knew the command).
+@!27
+EXOS 27: Allocate channel buffer: only for devices, while opening a channel.
+DE = size in one segment, BC = other size.  Returns IX -> buffer.
+@!28
+EXOS 28: Explain error code.  A = the error code, DE -> 64-byte buffer.
+Returns the text there (length byte first), A = 0.
+@!29
+EXOS 29: Load module.  A = channel to load from, DE -> 16-byte module
+header.  Returns A = status (.ASCII: B = first character; .ITYPE: B = type).
+@!30
+EXOS 30: Load relocatable module.  A = channel, DE = load address.
+Returns A = status.
+@!31
+EXOS 31: Set time.  C = hours, D = minutes, E = seconds (BCD).
+Returns A = status (.ITIME EBh: invalid value).
+@!32
+EXOS 32: Read time.  Returns A = status, C = hours, D = minutes, E = seconds
+(all BCD, e.g. 23h = 23).
+@!33
+EXOS 33: Set date.  C = year 0..99, D = month 1..12, E = day 1..31 (BCD).
+Returns A = status.
+@!34
+EXOS 34: Read date.  Returns A = status, C = year, D = month, E = day (BCD).
+@#80
+Port 80h (Nick, write) FIXBIAS: b0-b4 = the top 5 bits of palette colours
+8..15 (their low 3 bits are the colour number).  b5-b6 external colour
+priority.  b7 = VC1 output: switches the internal speaker.  Also 84h 88h 8Ch.
+@#81
+Port 81h (Nick, write) BORDER: the colour of the border.  A colour byte is
+b7..b0 = G2 R2 B1 G1 R1 B0 G0 R0 (8 reds, 8 greens, 4 blues).  Also 85h..8Dh.
+@#82
+Port 82h (Nick, write) LPL: line parameter table address bits A4..A11
+(A0..A3 are always 0: the table starts on a 16-byte boundary).
+@#83
+Port 83h (Nick, write) LPH: b0-b3 = LPT address A12..A15; b6 = 1 normal
+(0 stops the line counter clock); b7 = 1 normal, 0 = reload the LPT address
+(write b6=1 b7=0, then b6=1 b7=1 to restart the display list).
+@#A0 @#A2 @#A4
+Ports A0h / A2h / A4h (Dave, write): tone channel 0 / 1 / 2 period, low byte
+(12-bit down counter).  Frequency = 125000 / (n + 1) Hz.
+@#A1 @#A3 @#A5
+Ports A1h / A3h / A5h (Dave, write): tone channel 0 / 1 / 2: b0-b3 = period
+high 4 bits; b4-b5 distortion (0 pure, 1 4-bit, 2 5-bit, 3 7-bit polynomial);
+b6 = high-pass filter (clock: next channel); b7 = ring modulator.
+@#A6
+Port A6h (Dave, write) noise: b0-b1 clock (0 31.25 kHz, 1-3 tone 0-2);
+b2-b3 polynomial length (17/15/11/9 bits); b4 swap 17- and 7-bit counters;
+b5 low-pass (tone 2), b6 high-pass (tone 0), b7 ring modulator (tone 1).
+@#A7
+Port A7h (Dave, write) sync and interrupt: b0-b2 = hold tone 0/1/2; b3 / b4 =
+left / right output is the D/A (value from A8h / ACh); b5-b6 interrupt rate:
+0 = 1 kHz, 1 = 50 Hz, 2 = tone 0, 3 = tone 1.
+@#A8 @#A9 @#AA @#AB
+Ports A8h-ABh (Dave, write): LEFT volume, b0-b5 (0..63) of tone 0 / tone 1 /
+tone 2 / noise.  A8h is the left D/A value when port A7h b3 = 1.
+@#AC @#AD @#AE @#AF
+Ports ACh-AFh (Dave, write): RIGHT volume, b0-b5 (0..63) of tone 0 / tone 1
+/ tone 2 / noise.  ACh is the right D/A value when port A7h b4 = 1.
+@#B0 @#B1 @#B2 @#B3
+Ports B0h-B3h (Dave, read/write): paging.  The segment (0..255) seen in
+page 0 (0000-3FFFh) / 1 (4000-7FFFh) / 2 (8000-BFFFh) / 3 (C000-FFFFh).
+Low numbers are ROM, the video RAM is FCh-FFh, a 128K machine adds F8h-FBh.
+@#B4
+Port B4h (Dave) interrupts.  Write: b0 enable 1 kHz/50 Hz/tone, b1 clear its
+latch; b2 enable 1 Hz, b3 clear; b4 enable INT1 (video), b5 clear; b6 enable
+INT2, b7 clear.  Read: b0 b2 b4 b6 = the signals, b1 b3 b5 b7 = latches set.
+@#B5
+Port B5h.  Write: b0-b3 = keyboard row (0..9), b4 printer strobe, b5 tape
+sound feedback, b6 / b7 tape remote 1 / 2.  Read: the selected keyboard row
+(a bit is 0 while its key is pressed).  The EXOS keeps it in PORTB5.
+@#B6
+Port B6h.  Write: printer data (8 bits).  Read: b0-b2 joystick / extra keys
+(with the row selected in B5h), b4 serial data in, b5 serial status in,
+b6 tape level, b7 tape data in.
+@#B7
+Port B7h (write): serial / network: b0 = data out, b1 = status out
+(inverted, open collector).  The inputs are port B6h b4 and b5.
+@#BF
+Port BFh (Dave, write) configuration: b0 = internal RAM 0 = 64K, 1 = 16K;
+b1 = clock 0 = 8 MHz, 1 = 12 MHz; b2-b3 wait states: 00 every memory access
+(not video RAM), 01 only M1, 1x none.

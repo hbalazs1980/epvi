@@ -7,22 +7,22 @@
 TR_MAX  equ 250                 ; lines of the tree (in a segment of its
                                 ; own, mapped in page 2 when used)
 TE      equ 16                  ; entry: level, flags (1 dir, 2 open), name
-TT_MAX  equ QF_BUF/14           ; names of one directory (in qf_buf: the
-                                ; error list is read again each time)
+TT_MAX  equ 200                 ; names of one directory (after the tree
+                                ; in its segment)
 TTE     equ 14
 
 tr_n:   db 0                    ; entries
 tr_rt:  ds 64                   ; the root (zero-terminated, \ at the end)
 tr_seg: db 0                    ; the tree's segment
 tr_tn:  db 0                    ; names read
-tr_tmp  equ qf_buf              ; flag, name (13) each
+tr_tmp  equ 0x8000+TR_MAX*TE    ; flag, name (13) each (tree segment)
 tr_e1   equ iobuf               ; an entry copied out (tr_show)
 tr_pl   equ iobuf+16            ; tr_path: the entries above (12)
 m_trn   equ tr_nm+1
 m_trnd: db 'E: No files (the tree needs a disk)',0
 m_trfu: db 'E: The tree is full',0
 m_tr2:  db 'E: Close a window first (:only)',0
-m_trw:  db 'E: The tree is not a file',0
+m_trmem: db 'E: Not enough memory',0
 
 ; Z = the current buffer is the tree
 tr_is:  ld hl,fname
@@ -38,7 +38,9 @@ tr_is:  ld hl,fname
 tr_nm:  db 6,'[tree]',0
 
 ; from fd_pre (A = key): ENTER in the tree.  A = 0 then (done)
-tr_key: cp K_ENTER
+tr_key: cp 'K'                  ; K: help for the word under the cursor
+        jr z,.k
+        cp K_ENTER
         ret nz
         push af
         call tr_is
@@ -47,9 +49,11 @@ tr_key: cp K_ENTER
         ret
 .t:     pop af
         call tr_enter
-        xor a
+.z:     xor a
         ld (nkey),a
         ret
+.k:     call kh_key
+        jr .z
 
 ; :tree [dir]
 tr_cmd: call tr_is              ; in the tree: it goes
@@ -140,7 +144,7 @@ tr_cmd: call tr_is              ; in the tree: it goes
         ld (hl),0
 .go:    call tr_mem
         jr nc,.mo
-        ld hl,m_pmem
+        ld hl,m_trmem
         jp set_msg
 .mo:    ld hl,no_arg_z          ; :vsplit (no name), then [tree] on the left
         ld (ex_arg),hl
@@ -233,8 +237,11 @@ tr_cps: ld b,0
 
 ; linebuf (B long) = a directory: its names sorted (directories first)
 ; into tr_ent at index A, with level C.  CF = the tree is full
-tr_list:
-        push af
+tr_list:                        ; (its names are read into the tree's
+        call tr_map             ; segment)
+        call tr_l2
+        jp tr_unm
+tr_l2:  push af
         push bc
         xor a
         ld (tr_tn),a
@@ -245,6 +252,7 @@ tr_list:
         ld hl,linebuf
         ld ix,dk_get            ; (help segment: DIR into a file, read it)
         call far3
+        call tr_map             ; (it uses page 2)
         pop de
         pop bc
         jr c,.end
@@ -287,6 +295,7 @@ tr_list:
         jr .rd
 .end:   ld ix,dk_close          ; (aux: the list file goes)
         call far_a
+        call tr_map
         call tr_sort
         pop bc                  ; C = level
         pop af                  ; A = index

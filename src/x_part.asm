@@ -25,8 +25,9 @@ pm_by:  ds 3                    ; (24 bits)
 
 ; from xi_idle: CF = the buffer is the file in parts (no swap file)
 pm_idle:
-        call tr_vs              ; the split column (file tree)
-        call tr_is              ; the file tree: never changed, no swap
+        ld ix,tr_vs             ; the split column (file tree)
+        call fx2
+        call tr_is1             ; the file tree: never changed, no swap
         jr nz,.nt
         xor a
         ld (modified),a
@@ -635,7 +636,7 @@ pm_cmd: call pm_is
 ; (DE kept); CF: Z = written (message), NZ = error (message)
 pm_wr:  push hl                  ; the tree is not written
         push de
-        call tr_is
+        call tr_is1
         pop de
         pop hl
         jr nz,.nt
@@ -891,3 +892,25 @@ m_pmem: db 'E: Not enough memory for the parts',0
 m_pmem2: db 'E: Not enough memory: the buffer has no name now',0
 m_pnot: db 'E: Not a file in parts',0
 m_prng: db 'E: No such part',0
+
+; ---------------------------------------------------------------------
+; the second X segment (file tree, K help): IX = its routine
+fx2:    push hl
+        ld hl,seg_x2
+        jp fx
+tr_cmdx:
+        ld ix,tr_cmd            ; :tree
+        jr fx2
+; Z = the current buffer is the file tree (as tr_is over there)
+tr_is1: ld hl,fname
+        ld de,tr_nm1
+        ld b,7
+.l:     ld a,(de)
+        cp (hl)
+        ret nz
+        inc hl
+        inc de
+        djnz .l
+        ret
+tr_nm1: db 6,'[tree]'
+m_trw:  db 'E: The tree is not a file',0
