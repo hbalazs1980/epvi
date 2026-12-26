@@ -10,7 +10,7 @@ Akinek a vim a kezében van, azonnal tudja használni.
 
 ## Tartalom
 
-1. Indítás (valódi gépen, emulátorban, német gépen)
+1. Indítás (valódi gépen és emulátorban)
 2. A képernyő
 3. Módok
 4. Teljes funkciólista: mozgás, görgetés, beszúrás, szerkesztés, operátorok,
@@ -22,7 +22,8 @@ Akinek a vim a kezében van, azonnal tudja használni.
    programozás (`gd`, `gf`, hibalista, többfájlos projekt, BASIC sorszámok),
    swap fájl, nagy fájlok részekben, beállítások
 5. Tudnivalók és korlátok
-6. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
+6. Német Enterprise 128
+7. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 A változások verziónként (rövid táblázat, utána a részletek) rögtön itt
 következnek, a kézikönyvben a függelékben vannak.
@@ -36,7 +37,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
-| 1.19.2 | 2026-12-26 | javítás: nem omlik össze, ha a fájl végén lévő bővítő kódot nem találja (például más néven indítva) |
+| 1.19.2 | 2026-12-26 | javítás: nem omlik össze, ha a fájl végén lévő bővítő kódot nem találja (például más néven indítva); a kézikönyvben külön fejezet a német gépről |
 | 1.19.1 | 2026-12-26 | német Enterprise 128-on is: a kapcsos és szögletes zárójel, a visszaper, a cső, a tilde és a kukac angol alakban látszik (nem umlautként), német billentyűzettel tesztelve; angol gépen a `#` nem `£` |
 | 1.19 | 2026-12-25 | gyorsabb képernyő: gépelés, `j` `k`, `Ctrl-F` kb. kétszer gyorsabb; `:s` és keresés gyorsabb; javítás: sorszám a tördelt sor után |
 | 1.18.1 | 2026-12-25 | verziónkénti funkciólista a README-ben és a kézikönyvben |
@@ -75,6 +76,9 @@ tábla után jönnek, a legújabbal kezdve.
   rajzolás ugyanis akkor is a bővítő szegmensbe ugrott, ha az üres maradt.
   Most ilyenkor a régi rajzolás fut, és a program a bővített funkciók nélkül
   működik, mint korábban. (Az EPBASH szál vette észre a shellből indítva.)
+* A német géppel kapcsolatos tudnivalók külön fejezetbe kerültek
+  (6. fejezet, „Német Enterprise 128”): mivel próbáltuk, a jelek a képernyőn,
+  jel- és billentyűtáblázat, Z és Y, a programban eltérő billentyűk.
 
 ### Javítás az 1.19.1-ben
 
@@ -88,7 +92,7 @@ tábla után jönnek, a legújabbal kezdve.
 * Kipróbálva a német gépek ep128emu-beli ROM-jaival: EXOS 2.1 + BRD
   bővítő (128 KB), EXOS 2.3.2 + BRD (256 KB), német EXOS 2.4 (1 MB), lemezről
   is (német EXDOS). A billentyűzet a német kiosztás szerint működik, és
-  minden jel begépelhető (lásd 1. fejezet, „Német gépen”). A funkciótesztek
+  minden jel begépelhető (lásd 6. fejezet, „Német Enterprise 128”). A funkciótesztek
   és a vim-összevetés (1018 eset) német billentyűzettel ugyanazt adják, mint
   az angol gépen.
 * A program működése egyébként nem változott.
@@ -257,7 +261,7 @@ induláskor egy saját szegmensbe töltődik; továbbra is egyetlen fájl kell).
   státuszsorban. Az új `:debug` (`:deb`) a forrást az EPZ80 oktató és
   debugger programba tölti léptetéshez, onnan kilépve vissza az EPVI-be.
   Mindkettőhöz az EPBASH 1.12 kell. Lásd a 4. fejezet `:run` részét.
-* A kézikönyvben új 6. fejezet: „Programírás: EPVI, shell és EPZ80 együtt”,
+* A kézikönyvben új fejezet: „Programírás: EPVI, shell és EPZ80 együtt”,
   egy teljes példával (ugyanez az EPBASH és az EPZ80 kézikönyvében is).
 * Új `:echo szöveg` (`:ec`): a szöveget a státuszsorba írja.
 * Shell nélkül a hibaüzenet most `E: needs EPBASH` (a `:debug`-nál is).
@@ -266,7 +270,7 @@ induláskor egy saját szegmensbe töltődik; továbbra is egyetlen fájl kell).
 
 * **PDF kézikönyv:** a `docs.sh` most egy teljes kézikönyvet is készít
   (`epvi_kezikonyv.pdf`, kb. 36 oldal): első lépések, az összes funkció a
-  használattal, 26 képernyőkép, tudnivalók, változások. Lásd a 6. fejezet
+  használattal, 26 képernyőkép, tudnivalók, változások. Lásd a 7. fejezet
   végét.
 * Mélyteszt: újabb kb. 300 véletlen és 110 célzott próba a vim 9.1-gyel
   összevetve (behajtás, `:s///c`, előzmények, nagy ugrások). Javítások:
@@ -578,33 +582,8 @@ előtag nem kell.
 
 ### Német gépen
 
-Az EPVI a német Enterprise 128-on (német EXOS vagy BRD bővítő ROM) is
-ugyanúgy működik. A billentyűzetet az EXOS olvassa, ezért a német kiosztás
-érvényes: a `Z` és az `Y` a felirata szerint működik, a `Ctrl-Y` és a
-`Ctrl-Z` is. A programozáshoz kellő jelek így gépelhetők:
-
-| Jel | Gomb | Jel | Gomb |
-|---|---|---|---|
-| `{` | `ä` | `[` | `Shift-ä` (`Ä`) |
-| `}` | `ü` | `]` | `Shift-ü` (`Ü`) |
-| `\|` | `ö` | `\` | `Shift-ö` (`Ö`) |
-| `~` | `ß` | `@` | `Shift-3` (`§`) |
-| `^` | `Shift-#` | `` ` `` | `Shift-´` |
-| `:` | `Shift-.` | `;` | `Shift-,` |
-| `/` | `Shift-7` | `=` | `Shift-0` |
-| `<` `>` | az `Y` melletti gomb (magában `>`, Shifttel `<`) | `-` `_` | a pont melletti gomb |
-
-A jelek mindig angol alakjukkal látszanak (`{`, nem `ä`), mert vim
-parancsokhoz, reguláris kifejezésekhez és programokhoz ez kell. Egy
-német szöveg umlautjai ezért a képernyőn `{ | } ~ [ \ ]` jelként jelennek
-meg; a fájlba ugyanaz a bájt kerül, mint amit a német gép többi programja ír.
-
-A `Ctrl`-lal együtt lenyomott jelgombok az angol gép kódjait adják (ez az
-EXOS tulajdonsága). A `Ctrl-^` (váltás az előző pufferre) ezért a `ß`
-melletti `´` gombbal megy: `Ctrl-´`.
-
-A magyar EXOS (2.4) betűkészlete az ASCII részen (32–127) az angollal
-azonos, ott ez a kérdés nem merül fel.
+A német Enterprise 128-on is ugyanúgy fut; a tudnivalók a 6. fejezetben
+(„Német Enterprise 128”) vannak.
 
 ### Memória
 
@@ -1070,7 +1049,7 @@ a memória (a használatot az EPZ80 kézikönyve írja le). Kilépéskor az EPZ8
 visszaadja a sort, ahol tartottál (fordítási hibánál a hibás sort), és a
 shell ott nyitja meg újra az EPVI-t. A teljes munkamenetet egy példán
 (`docs/kozos.md`, „Programírás: EPVI, shell és EPZ80 együtt”) az EPVI
-kézikönyvének 6. fejezete mutatja be; ugyanez a fejezet az EPBASH és az
+kézikönyvében külön fejezet mutatja be; ugyanez a fejezet az EPBASH és az
 EPZ80 kézikönyvében is benne van.
 
 Shell nélkül a `:run` és a `:debug` is ezt írja: `E: needs EPBASH`, nem
@@ -1574,7 +1553,78 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
   32 KB fölötti, háromszegmenses) pufferekhez nem. Az írása közben leütött
   billentyűk nem vesznek el (256 bájtonként olvassa a billentyűzetet).
 
-## 6. Forrás, fordítás és tesztek
+## 6. Német Enterprise 128
+
+Az EPVI a német Enterprise 128-on (német EXOS vagy BRD bővítő ROM) is
+ugyanúgy működik, mint az angolon. Ebben a fejezetben az van, amiben a
+német gép más.
+
+### Mivel próbáltuk
+
+Emulátorban (ep128emu), az emulátor saját német ROM-készleteivel, valódi
+német gépen nem:
+
+| EXOS | Bővítő | Memória |
+|---|---|---|
+| EXOS 2.1 | BRD a 4. szegmensben, BASIC az 5.-ben | 128 KB |
+| EXOS 2.3.2 | BRD a 4. szegmensben | 256 KB |
+| német EXOS 2.4 | BRD a 43. szegmensben | 1 MB |
+
+Lemezről is (német EXDOS 1.4). A 21 funkcióteszt mindegyik készleten
+átment, a vim-összevetés 1018 esete a német EXOS 2.4-en ugyanazt adta, mint
+az angol gépen, és a lemezes tesztek képei egyeztek az angoléval.
+
+### A jelek a képernyőn
+
+Az EPVI induláskor a gép betűkészletét veszi át. A német betűkészletben a
+`@ [ \ ] { | } ~` helyén `§ Ä Ö Ü ä ö ü ß` van. Ezeket (és a `#`-et meg a
+fordított aposztrófot) az EPVI a saját, angol alakjával rajzolja, mert vim
+parancsokhoz, reguláris kifejezésekhez és programokhoz ez kell (az 1.19.1-től).
+
+Ennek következménye: egy német szöveg umlautjai a képernyőn
+`{ | } ~ [ \ ]` jelként jelennek meg. A fájlba ugyanaz a bájt kerül, mint
+amit a német gép többi programja ír, tehát a szöveg nem romlik el.
+
+### Jelek és billentyűk
+
+A billentyűzetet az EXOS olvassa, ezért a német kiosztás érvényes. A
+programozáshoz kellő jelek így gépelhetők:
+
+| Jel | Gomb | Jel | Gomb |
+|---|---|---|---|
+| `{` | `ä` | `[` | `Shift-ä` (`Ä`) |
+| `}` | `ü` | `]` | `Shift-ü` (`Ü`) |
+| `\|` | `ö` | `\` | `Shift-ö` (`Ö`) |
+| `~` | `ß` | `@` | `Shift-3` (`§`) |
+| `^` | `Shift-#` | fordított aposztróf | `Shift-´` |
+| `:` | `Shift-.` | `;` | `Shift-,` |
+| `/` | `Shift-7` | `=` | `Shift-0` |
+| `<` `>` | az `Y` melletti gomb (magában `>`, Shifttel `<`) | `-` `_` | a pont melletti gomb |
+
+### Z és Y
+
+A `Z` és az `Y` a felirata szerint működik, `Ctrl`-lal együtt is: a
+`Ctrl-Y` (egy sorral fel görget) a német `Y` gombbal megy, ami az angol
+gépen a `Z` helyén van.
+
+### A programban eltérő billentyűk
+
+* A `Ctrl`-lal együtt lenyomott jelgombok az angol gép kódjait adják (ez az
+  EXOS tulajdonsága). A `Ctrl-^` (váltás az előző pufferre) ezért a `ß`
+  melletti `´` gombbal megy: `Ctrl-´`.
+* A betűs `Ctrl` parancsok (`Ctrl-F`, `Ctrl-B`, `Ctrl-D`, `Ctrl-U`,
+  `Ctrl-R`, `Ctrl-W`, `Ctrl-V`, `Ctrl-A`, `Ctrl-X` stb.) a felirat szerinti
+  betűvel mennek.
+* A `{` és `}` (bekezdésnyi ugrás) az `ä` és `ü` gomb, a `~` (kis- és
+  nagybetű csere) a `ß`, a `[[` `]]` `[(` stb. a `Shift-ä` és `Shift-ü`.
+* A többi gomb (kurzorgombok, ESC, TAB, DEL, ERASE, funkciógombok) ugyanaz.
+
+### Magyar EXOS
+
+A magyar EXOS (2.4) betűkészlete az ASCII részen (32–127) az angollal
+azonos, ott ez a kérdés nem merül fel.
+
+## 7. Forrás, fordítás és tesztek
 
 A forrás a mellékelt `epvi.bundle` git bundle-ben van:
 
@@ -1660,7 +1710,7 @@ A `docs.sh` három nyomtatható PDF-et készít a repó forrásaiból:
 
 | Forrás | Elkészült PDF | Tartalma |
 |---|---|---|
-| `README.md` 1–6. fejezete, `docs/kezikonyv_eleje.md`, `docs/kepek/*.png` (a `tools/mkmanual.py` rakja össze) | `build/docs/epvi_kezikonyv.pdf` | **a kézikönyv** (kb. 36 oldal): első lépések, indítás, képernyő, módok, a teljes funkciólista a használattal és képernyőképekkel, tudnivalók és korlátok, függelékben a változások. A borítón a forrás build száma és git azonosítója. |
+| `README.md` 1–7. fejezete, `docs/kezikonyv_eleje.md`, `docs/kepek/*.png` (a `tools/mkmanual.py` rakja össze) | `build/docs/epvi_kezikonyv.pdf` | **a kézikönyv** (kb. 36 oldal): első lépések, indítás, képernyő, módok, a teljes funkciólista a használattal és képernyőképekkel, tudnivalók és korlátok, függelékben a változások. A borítón a forrás build száma és git azonosítója. |
 | `docs/regex_puska.html` | `build/docs/EPVI_regex_puska.pdf` | a keresés és a csere reguláris kifejezései két oldalon (`/`, `?`, `:s`, csoportok, példák) |
 | `docs/epvi_gyorstalpalo.html` | `build/docs/epvi_gyorstalpalo.pdf` | vim / EPVI gyorstalpaló két oldalon: módok, mozgás, szerkesztés, kijelölés, keresés, regiszterek, makrók, ablakok |
 
