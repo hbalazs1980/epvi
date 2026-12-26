@@ -1,6 +1,8 @@
 #include <cstdlib>
 // Headless Enterprise 128 runner on top of ep128emu libs.
 // usage: ephl romdir workdir script [outprefix]
+// env: EP_RAM (KB), EP_EXOS (EXOS ROM file), EP_ROMS (file:seg,... instead of
+// BASIC in segment 4), EP_DISK (720K image) + EP_EXDOS (EXDOS ROM file)
 #include "ep128emu.hpp"
 #include "display.hpp"
 #include "soundio.hpp"
@@ -81,12 +83,19 @@ int main(int argc, char **argv) {
   audio.setParameters(0, 44100.0f);
   Ep128::Ep128VM vm(disp, audio);
   { const char *er = std::getenv("EP_RAM"); vm.resetMemoryConfiguration(er ? std::atoi(er) : 1024); }
-  std::string exos = romdir + "/exos24uk.rom";
-  for (int i=0;i<4;i++) vm.loadROMSegment(i, exos.c_str(), i*16384);
-  std::string basic = romdir + "/basic21.rom"; vm.loadROMSegment(4, basic.c_str(), 0);
+  std::string exos = romdir + "/" + (std::getenv("EP_EXOS")?std::getenv("EP_EXOS"):"exos24uk.rom");
+  { FILE *fp=std::fopen(exos.c_str(),"rb"); long n=65536; if(fp){std::fseek(fp,0,SEEK_END); n=std::ftell(fp); std::fclose(fp);} for (int i=0;i<n/16384;i++) vm.loadROMSegment(i, exos.c_str(), i*16384); }
+  if (const char *xr = std::getenv("EP_ROMS")) { std::string a(xr); size_t p0=0;
+    while (p0 < a.size()) { size_t c=a.find(',',p0); if (c==std::string::npos) c=a.size();
+      std::string it=a.substr(p0,c-p0); size_t k=it.find(':'); std::string f=romdir+"/"+it.substr(0,k);
+      int sg=std::strtol(it.substr(k+1).c_str(),0,16); vm.loadROMSegment(sg,f.c_str(),0);
+      FILE *fp=std::fopen(f.c_str(),"rb"); if(fp){std::fseek(fp,0,SEEK_END); long n=std::ftell(fp); std::fclose(fp);
+        for(long o=16384;o<n;o+=16384) vm.loadROMSegment(sg+o/16384,f.c_str(),o);}
+      p0=c+1; } }
+  else { std::string basic = romdir + "/basic21.rom"; vm.loadROMSegment(4, basic.c_str(), 0); }
   std::string fio = romdir + "/epfileio.rom"; if (!std::getenv("EP_NOFIO")) vm.loadROMSegment(0x10, fio.c_str(), 0);
   if (const char *dk = std::getenv("EP_DISK")) {   // EXDOS + a 720K disk image
-    std::string ex = romdir + "/exdos14isdos10uk.rom";
+    std::string ex = romdir + "/" + (std::getenv("EP_EXDOS")?std::getenv("EP_EXDOS"):"exdos14isdos10uk.rom");
     vm.loadROMSegment(0x20, ex.c_str(), 0); vm.loadROMSegment(0x21, ex.c_str(), 16384);
     vm.setDiskImageFile(0, dk, 80, 2, 9);
   }

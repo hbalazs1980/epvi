@@ -114,10 +114,12 @@ A3N         equ aux3_end-aux3_start
 init_start:
         INCLUDE "x_init.asm"
 init_end:
+        INCLUDE "x_ascgl.inc"
         ENT
         ASSERT init_start >= YANK_B
         ASSERT init_end <= YANK_E
-com_end     equ a3_load+A3N+init_end-init_start
+        ASSERT asc_end <= DOT_B
+com_end     equ a3_load+A3N+asc_end-init_start
 dtx         equ aux3_end                ; NP x (startA, endA, startB, endB)
 d_lb        equ iobuf                   ; a B line (256)
 d_h         equ dtx+NP*4                ; hunks: a0, an, b0, bn, pair index

@@ -286,16 +286,27 @@ fc_read:
         ld a,c
         cp 32
         jr nz,.ctl
-        ; '~' as vim shows it (the EXOS font has another glyph there)
-        ld hl,font+'~'
-        ld de,tilde_gl
-        ld b,9
-.tl:    ld a,(de)
-        ld (hl),a
-        inc de
-        inc h
-        djnz .tl
+        ; ASCII glyphs where national EXOS fonts differ (UK: '#' is a
+        ; pound sign; German: umlauts on @ [ \ ] ` { | } ~)
+        ld hl,asc_gl
+.ag:    ld a,(hl)
+        or a
+        jr z,.agd
+        inc hl
+        ld de,font
+        ld e,a
+        ld b,7
+.ar:    ld a,(hl)
+        ld (de),a
+        inc hl
+        inc d
+        djnz .ar
+        xor a                   ; (scan lines 7, 8: empty)
+        ld (de),a
+        inc d
+        ld (de),a
+        jr .ag
+.agd:
         call scr_done
         ld ix,syn_font          ; (big machines: syntax glyphs)
         jp farDx
-tilde_gl:   db 0,0,0,0x32,0x4C,0,0,0,0

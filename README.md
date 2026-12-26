@@ -1,4 +1,4 @@
-# EPVI 1.19 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.19.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -10,7 +10,7 @@ Akinek a vim a kezében van, azonnal tudja használni.
 
 ## Tartalom
 
-1. Indítás (valódi gépen és emulátorban)
+1. Indítás (valódi gépen, emulátorban, német gépen)
 2. A képernyő
 3. Módok
 4. Teljes funkciólista: mozgás, görgetés, beszúrás, szerkesztés, operátorok,
@@ -36,6 +36,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.19.1 | 2026-12-26 | német Enterprise 128-on is: a kapcsos és szögletes zárójel, a visszaper, a cső, a tilde és a kukac angol alakban látszik (nem umlautként), német billentyűzettel tesztelve; angol gépen a `#` nem `£` |
 | 1.19 | 2026-12-25 | gyorsabb képernyő: gépelés, `j` `k`, `Ctrl-F` kb. kétszer gyorsabb; `:s` és keresés gyorsabb; javítás: sorszám a tördelt sor után |
 | 1.18.1 | 2026-12-25 | verziónkénti funkciólista a README-ben és a kézikönyvben |
 | 1.18 | 2026-12-25 | `K` súgó a kurzor alatt (Z80 utasítás, EXOS hívás, port); második bővítő szegmens, a fájlfa 200 nevet mutat |
@@ -64,6 +65,23 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Javítás az 1.19.1-ben
+
+* **Német gépen olvasható a forráskód.** Az EPVI a betűket induláskor a
+  gép saját betűkészletéből veszi át. A német gépen ebben a `@ [ \ ] { | } ~`
+  helyén `§ Ä Ö Ü ä ö ü ß` van, így a kapcsos és szögletes zárójel, a
+  visszaper és a cső umlautnak látszott. Mostantól ezt a tíz jelet
+  (`#`, `@`, `[`, `\`, `]`, a fordított aposztróf, `{`, `|`, `}`, `~`) az EPVI a saját, angol alakjával rajzolja,
+  minden gépen. Az angol gépen ez annyit jelent, hogy a `#` végre `#`,
+  nem `£`.
+* Kipróbálva a német gépek ep128emu-beli ROM-jaival: EXOS 2.1 + BRD
+  bővítő (128 KB), EXOS 2.3.2 + BRD (256 KB), német EXOS 2.4 (1 MB), lemezről
+  is (német EXDOS). A billentyűzet a német kiosztás szerint működik, és
+  minden jel begépelhető (lásd 1. fejezet, „Német gépen”). A funkciótesztek
+  és a vim-összevetés (1018 eset) német billentyűzettel ugyanazt adják, mint
+  az angol gépen.
+* A program működése egyébként nem változott.
 
 ### Újdonságok az 1.19-ben
 
@@ -547,6 +565,36 @@ Az emulátorban mindig írd a fájlnév elé, hogy `FILE:`, például
 `:e FILE:proba.txt` vagy `:w FILE:proba.txt`. Enélkül az alapértelmezett
 eszközt, a kazettát használná a gép. A valódi gépen az SD kártyáról ez az
 előtag nem kell.
+
+### Német gépen
+
+Az EPVI a német Enterprise 128-on (német EXOS vagy BRD bővítő ROM) is
+ugyanúgy működik. A billentyűzetet az EXOS olvassa, ezért a német kiosztás
+érvényes: a `Z` és az `Y` a felirata szerint működik, a `Ctrl-Y` és a
+`Ctrl-Z` is. A programozáshoz kellő jelek így gépelhetők:
+
+| Jel | Gomb | Jel | Gomb |
+|---|---|---|---|
+| `{` | `ä` | `[` | `Shift-ä` (`Ä`) |
+| `}` | `ü` | `]` | `Shift-ü` (`Ü`) |
+| `\|` | `ö` | `\` | `Shift-ö` (`Ö`) |
+| `~` | `ß` | `@` | `Shift-3` (`§`) |
+| `^` | `Shift-#` | `` ` `` | `Shift-´` |
+| `:` | `Shift-.` | `;` | `Shift-,` |
+| `/` | `Shift-7` | `=` | `Shift-0` |
+| `<` `>` | az `Y` melletti gomb (magában `>`, Shifttel `<`) | `-` `_` | a pont melletti gomb |
+
+A jelek mindig angol alakjukkal látszanak (`{`, nem `ä`), mert vim
+parancsokhoz, reguláris kifejezésekhez és programokhoz ez kell. Egy
+német szöveg umlautjai ezért a képernyőn `{ | } ~ [ \ ]` jelként jelennek
+meg; a fájlba ugyanaz a bájt kerül, mint amit a német gép többi programja ír.
+
+A `Ctrl`-lal együtt lenyomott jelgombok az angol gép kódjait adják (ez az
+EXOS tulajdonsága). A `Ctrl-^` (váltás az előző pufferre) ezért a `ß`
+melletti `´` gombbal megy: `Ctrl-´`.
+
+A magyar EXOS (2.4) betűkészlete az ASCII részen (32–127) az angollal
+azonos, ott ez a kérdés nem merül fel.
 
 ### Memória
 
@@ -1586,7 +1634,13 @@ rajzolja, de a másik ablak felét a képernyő másolatából veszi át
 
 A `test/` mappában vannak az emulátoros tesztek (`t*.src`, az elvárt
 kimenetek a `test/expect` mappában). A futtatásukhoz a `tools/run.sh` és a
-`tools/check.sh` kell.
+`tools/check.sh` kell. Német géppel (1.19.1-től): a `test/ephl.cpp` futtató
+`EP_EXOS` (EXOS ROM fájl), `EP_ROMS` (`fájl:szegmens,...`, a BASIC helyett)
+és `EP_EXDOS` (EXDOS ROM) környezeti változót ismer, a `tools/gen.py`
+`EP_KB=de` mellett a német billentyűzet gombjait nyomja (a `Ctrl`-os jelek
+angol helyen), az `EP_BOOTW` a betöltés előtti várakozás (képkocka), a
+`tools/run.sh` a `HARN` változóban kapja a futtatót. Például:
+`EP_KB=de EP_EXOS=exos21.rom EP_ROMS=brd.rom:04,basic21.rom:05 EP_RAM=128 tools/check.sh t40`.
 
 ### Dokumentáció generálása: `docs.sh`
 
