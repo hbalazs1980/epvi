@@ -1,0 +1,28 @@
+B
+wait 10
+S qs1
+T :e file:lista.txt{ENTER}
+wait 30
+T iBevasarlas{ENTER}{ENTER}alma 2 kg{ENTER}kenyer 1{ENTER}tej 2 liter{ENTER}alma 1 kg, piros{ENTER}sajt 20 dkg
+wait 10
+S qs2
+T {ESC}ggjjw
+wait 5
+T cw3{ESC}
+wait 10
+S qs3
+T jddp
+wait 10
+S qs4
+T gg/alma{ENTER}
+wait 20
+S qs5
+T :%s/alma/korte/g{ENTER}
+wait 20
+S qs6
+T :w{ENTER}
+wait 40
+S qs7
+T :vsp file:hello.c{ENTER}
+wait 60
+S qs8

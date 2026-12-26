@@ -4,7 +4,10 @@
 Sources:
   README.md               chapters 1-5 (the full feature list) and the
                           change history (appendix)
-  docs/kezikonyv_eleje.md the first chapter (getting started, with pictures)
+  docs/gyors_kezdes.md    chapter 1: quick start, eight steps with pictures
+  docs/kezikonyv_eleje.md chapter 2: first steps (modes, basic keys)
+  PAGES=file.json         heading id -> page (docs.sh: from a first print),
+                          printed in the table of contents
   docs/kepek/*.png        the screenshots (made by test/doc*.src)
   FIGS below              which picture goes after which heading
 
@@ -262,7 +265,11 @@ figcaption{font-size:8.5pt;color:#444;margin-top:1mm}
 .toc div{margin:.8mm 0}
 .toc .l2{font-weight:bold;margin-top:2.5mm}
 .toc .l3{padding-left:7mm}
-.toc a{color:#111;text-decoration:none}
+.toc a{color:#111;text-decoration:none;display:flex;align-items:baseline}
+.toc .t{flex:0 1 auto}
+.toc .d{flex:1 1 auto;border-bottom:1px dotted #999;margin:0 1.5mm;min-width:5mm}
+.toc .p{flex:0 0 auto;text-align:right;min-width:7mm}
+.toc .l3 .p{font-weight:normal}
 .box{background:#eef7f1;border-left:3px solid #0a6a3d;padding:2mm 3mm;margin:2mm 0}
 """
 
@@ -274,13 +281,15 @@ def main():
     build = os.environ.get('EPVI_ID', '')
     eleje = open(os.path.join(ROOT, 'docs', 'kezikonyv_eleje.md'), encoding='utf-8').read().split('\n')
 
+    gyors = open(os.path.join(ROOT, 'docs', 'gyors_kezdes.md'), encoding='utf-8').read().split('\n')
     d = Doc()
+    d.convert(gyors)
     d.convert(eleje)
-    # the README chapters move one number up (chapter 1 = getting started)
-    # after the feature list comes the common chapter (docs/kozos.md, the
-    # same in the EPVI, EPBASH and EPZ80 manuals): README 5-6 move two up
+    # the README chapters move two numbers up (1 = quick start, 2 = first
+    # steps); after the feature list comes the common chapter (docs/kozos.md,
+    # the same in the EPVI, EPBASH and EPZ80 manuals): README 5- move three up
     def renum(k):
-        return k + 1 if k <= 4 else k + 2
+        return k + 2 if k <= 4 else k + 3
     def refs(ln):
         return re.sub(r'\b(\d)\. fejezet', lambda m: '%d. fejezet' % renum(int(m.group(1))), ln)
     kozos = open(os.path.join(ROOT, 'docs', 'kozos.md'), encoding='utf-8').read().split('\n')
@@ -301,7 +310,7 @@ def main():
     kz = []
     for ln in kozos:
         if ln.startswith('# '):
-            ln = '## 6. ' + ln[2:]
+            ln = '## 7. ' + ln[2:]
         elif ln.startswith('## '):
             ln = '#' + ln
         kz.append(ln)
@@ -312,10 +321,15 @@ def main():
     d.toc.append((2, 'Függelék: funkciólista és változások verziónként', 'valt'))
     d.convert(changes)
 
+    pages = {}
+    if os.environ.get('PAGES'):
+        import json
+        pages = json.load(open(os.environ['PAGES']))
     toc = ['<div class="toc"><h2>Tartalom</h2>']
     for lvl, text, sid in d.toc:
         t = re.sub(r'\*\*|`', '', text)
-        toc.append('<div class="l%d"><a href="#%s">%s</a></div>' % (lvl, sid, html.escape(t)))
+        toc.append('<div class="l%d"><a href="#%s"><span class="t">%s</span><span class="d"></span><span class="p">%s</span></a></div>'
+                   % (lvl, sid, html.escape(t), pages.get(sid, '')))
     toc.append('</div>')
 
     cover = ('<div class="cover"><h1>EPVI</h1><div class="sub">vim-szerű szövegszerkesztő Enterprise 128-ra'

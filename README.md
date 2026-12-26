@@ -37,7 +37,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
-| 1.19.2 | 2026-12-26 | javítás: nem omlik össze, ha a fájl végén lévő bővítő kódot nem találja (például más néven indítva); a kézikönyvben külön fejezet a német gépről |
+| 1.19.2 | 2026-12-26 | javítás: nem omlik össze, ha a fájl végén lévő bővítő kódot nem találja (például más néven indítva); a kézikönyvben külön fejezet a német gépről, gyors kezdés fejezet képekkel, kattintható tartalomjegyzék oldalszámokkal |
 | 1.19.1 | 2026-12-26 | német Enterprise 128-on is: a kapcsos és szögletes zárójel, a visszaper, a cső, a tilde és a kukac angol alakban látszik (nem umlautként), német billentyűzettel tesztelve; angol gépen a `#` nem `£` |
 | 1.19 | 2026-12-25 | gyorsabb képernyő: gépelés, `j` `k`, `Ctrl-F` kb. kétszer gyorsabb; `:s` és keresés gyorsabb; javítás: sorszám a tördelt sor után |
 | 1.18.1 | 2026-12-25 | verziónkénti funkciólista a README-ben és a kézikönyvben |
@@ -79,6 +79,11 @@ tábla után jönnek, a legújabbal kezdve.
 * A német géppel kapcsolatos tudnivalók külön fejezetbe kerültek
   (6. fejezet, „Német Enterprise 128”): mivel próbáltuk, a jelek a képernyőn,
   jel- és billentyűtáblázat, Z és Y, a programban eltérő billentyűk.
+* A kézikönyv új első fejezete a gyors kezdés: nyolc lépésben, képekkel
+  végigvezet a legfontosabb funkciókon (gépelés, javítás, sor törlése és
+  beillesztése, keresés, csere, mentés, két fájl egymás mellett). A
+  tartalomjegyzékben oldalszámok vannak, és a címre vagy az oldalszámra
+  kattintva a PDF odaugrik.
 
 ### Javítás az 1.19.1-ben
 
@@ -330,8 +335,8 @@ Négy új funkció (256 KB memóriától, mint a diff és a `:sort`):
 * **Behajtás (folding):** `zf` + mozgás (`zfj`, `zf2j`, `zfG`)
   vagy vizuális módban `zf` behajtja a sorokat; `zo` / `zc` / `za` kinyitja /
   becsukja / átváltja, `zR` / `zM` mindet kinyitja / becsukja, `zd` / `zE`
-  törli. A becsukott rész egy sor: `+--  5 lines: szöveg-----`. Részletek a
-  4. fejezetben.
+  törli. A becsukott rész egy sor: `+--  5 lines: szöveg-----`. Részletek a 4.
+  fejezetben.
 
 Hely kellett hozzájuk, ezért átrendeztem a memóriát: a diff, a `:sort` és az
 új funkciók kódja saját szegmensben fut, az egyszer futó indító kód a
@@ -1710,7 +1715,7 @@ A `docs.sh` három nyomtatható PDF-et készít a repó forrásaiból:
 
 | Forrás | Elkészült PDF | Tartalma |
 |---|---|---|
-| `README.md` 1–7. fejezete, `docs/kezikonyv_eleje.md`, `docs/kepek/*.png` (a `tools/mkmanual.py` rakja össze) | `build/docs/epvi_kezikonyv.pdf` | **a kézikönyv** (kb. 36 oldal): első lépések, indítás, képernyő, módok, a teljes funkciólista a használattal és képernyőképekkel, tudnivalók és korlátok, függelékben a változások. A borítón a forrás build száma és git azonosítója. |
+| a `README.md` fejezetei, `docs/gyors_kezdes.md`, `docs/kezikonyv_eleje.md`, `docs/kozos.md`, `docs/kepek/*.png` (a `tools/mkmanual.py` rakja össze, a `tools/pdfpages.py` olvassa ki az oldalszámokat) | `build/docs/epvi_kezikonyv.pdf` | **a kézikönyv** (kb. 63 oldal): kattintható tartalomjegyzék oldalszámokkal, gyors kezdés nyolc lépésben képekkel, első lépések, indítás, képernyő, módok, a teljes funkciólista a használattal és képernyőképekkel, tudnivalók és korlátok, függelékben a változások. A borítón a forrás build száma és git azonosítója. |
 | `docs/regex_puska.html` | `build/docs/EPVI_regex_puska.pdf` | a keresés és a csere reguláris kifejezései két oldalon (`/`, `?`, `:s`, csoportok, példák) |
 | `docs/epvi_gyorstalpalo.html` | `build/docs/epvi_gyorstalpalo.pdf` | vim / EPVI gyorstalpaló két oldalon: módok, mozgás, szerkesztés, kijelölés, keresés, regiszterek, makrók, ablakok |
 
@@ -1729,6 +1734,11 @@ nyomtatással; a szkript magától keresi a `google-chrome`,
 böngészőt a `BROWSER=...` változóval adhatsz meg, például
 `BROWSER=chromium ./docs.sh`. A szép betűkhöz a DejaVu betűkészlet kell
 (Manjarón `ttf-dejavu`, Debianon és Ubuntun `fonts-dejavu`).
+A kézikönyvet a szkript kétszer nyomtatja: az első PDF-ből a
+`tools/pdfpages.py` (python3 + `pypdf`) kiolvassa, melyik cím melyik oldalon
+van, a második nyomtatás ezeket az oldalszámokat írja a tartalomjegyzékbe
+(a címek és az oldalszámok kattinthatók), végül ellenőrzi, hogy semmi nem
+csúszott el.
 
 Összevetés a valódi vimmel: `python3 tools/vdiff.py test/vdiff/c2.txt [nevek]`
 ugyanazokat a billentyűket lefuttatja az EPVI-ben (emulátorban) és a vimben,
