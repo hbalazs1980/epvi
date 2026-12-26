@@ -323,7 +323,8 @@ blit_row:
         jp scr_done             ; page 3 is the aux segment outside drawing
 blit_row0:
         push af
-        ld a,(seg_x2)           ; big machines: the fast blit (x_blit.asm)
+        ld a,(seg_x)            ; big machines: the fast blit (x_blit.asm;
+                                ; seg_x is 0 unless both X segments loaded)
         or a
         jr z,.old
         pop af
