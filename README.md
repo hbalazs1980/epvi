@@ -21,9 +21,10 @@ Akinek a vim a kezében van, azonnal tudja használni.
    (diff), behajtás (folding), parancssori előzmények, szintaxiskiemelés,
    programozás (`gd`, `gf`, hibalista, többfájlos projekt, BASIC sorszámok),
    swap fájl, nagy fájlok részekben, beállítások
-5. Tudnivalók és korlátok
-6. Német Enterprise 128
-7. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
+5. Többfájlos projektek: létrehozás és használat, lépésenként képekkel
+6. Tudnivalók és korlátok
+7. Német Enterprise 128
+8. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 A változások verziónként (rövid táblázat, utána a részletek) rögtön itt
 következnek, a kézikönyvben a függelékben vannak.
@@ -37,7 +38,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
-| 1.19.2 | 2026-12-26 | javítás: nem omlik össze, ha a fájl végén lévő bővítő kódot nem találja (például más néven indítva); a kézikönyvben külön fejezet a német gépről, gyors kezdés fejezet képekkel, kattintható tartalomjegyzék oldalszámokkal |
+| 1.19.2 | 2026-12-26 | javítás: nem omlik össze, ha a fájl végén lévő bővítő kódot nem találja (például más néven indítva); a kézikönyvben külön fejezet a német gépről, gyors kezdés fejezet képekkel, kattintható tartalomjegyzék oldalszámokkal; külön fejezet a többfájlos projektekről, lépésenként képekkel |
 | 1.19.1 | 2026-12-26 | német Enterprise 128-on is: a kapcsos és szögletes zárójel, a visszaper, a cső, a tilde és a kukac angol alakban látszik (nem umlautként), német billentyűzettel tesztelve; angol gépen a `#` nem `£` |
 | 1.19 | 2026-12-25 | gyorsabb képernyő: gépelés, `j` `k`, `Ctrl-F` kb. kétszer gyorsabb; `:s` és keresés gyorsabb; javítás: sorszám a tördelt sor után |
 | 1.18.1 | 2026-12-25 | verziónkénti funkciólista a README-ben és a kézikönyvben |
@@ -77,13 +78,18 @@ tábla után jönnek, a legújabbal kezdve.
   Most ilyenkor a régi rajzolás fut, és a program a bővített funkciók nélkül
   működik, mint korábban. (Az EPBASH szál vette észre a shellből indítva.)
 * A német géppel kapcsolatos tudnivalók külön fejezetbe kerültek
-  (6. fejezet, „Német Enterprise 128”): mivel próbáltuk, a jelek a képernyőn,
+  (7. fejezet, „Német Enterprise 128”): mivel próbáltuk, a jelek a képernyőn,
   jel- és billentyűtáblázat, Z és Y, a programban eltérő billentyűk.
 * A kézikönyv új első fejezete a gyors kezdés: nyolc lépésben, képekkel
   végigvezet a legfontosabb funkciókon (gépelés, javítás, sor törlése és
   beillesztése, keresés, csere, mentés, két fájl egymás mellett). A
   tartalomjegyzékben oldalszámok vannak, és a címre vagy az oldalszámra
   kattintva a PDF odaugrik.
+* Új fejezet a többfájlos projektekről (5. fejezet, „Többfájlos
+  projektek”): mire jó a `PROJECT.PRJ`, hogyan kell megírni, fordítás és
+  futtatás bármelyik fájlból, hiba egy másik fájlban (`:cl`, `:cn`), `gf`,
+  `:tree`, `:debug`, `asm -r` a shellben, egy háromfájlos példán, tíz
+  képpel.
 
 ### Javítás az 1.19.1-ben
 
@@ -97,7 +103,7 @@ tábla után jönnek, a legújabbal kezdve.
 * Kipróbálva a német gépek ep128emu-beli ROM-jaival: EXOS 2.1 + BRD
   bővítő (128 KB), EXOS 2.3.2 + BRD (256 KB), német EXOS 2.4 (1 MB), lemezről
   is (német EXDOS). A billentyűzet a német kiosztás szerint működik, és
-  minden jel begépelhető (lásd 6. fejezet, „Német Enterprise 128”). A funkciótesztek
+  minden jel begépelhető (lásd 7. fejezet, „Német Enterprise 128”). A funkciótesztek
   és a vim-összevetés (1018 eset) német billentyűzettel ugyanazt adják, mint
   az angol gépen.
 * A program működése egyébként nem változott.
@@ -587,7 +593,7 @@ előtag nem kell.
 
 ### Német gépen
 
-A német Enterprise 128-on is ugyanúgy fut; a tudnivalók a 6. fejezetben
+A német Enterprise 128-on is ugyanúgy fut; a tudnivalók a 7. fejezetben
 („Német Enterprise 128”) vannak.
 
 ### Memória
@@ -1374,6 +1380,8 @@ fájlból (`.inc`-ből is) az egész projektet fordítja. Az EPVI ehhez a
 megnyitott fájl útvonalát küldi, mint eddig; a hibák után a `:cn` / `:cp`
 átlép abba a fájlba, amelyikben a hiba van (ha az aktuális puffer
 módosult, az a háttérben megmarad, mint a `:e`-nél egy másik pufferben).
+A projekt létrehozását és használatát az 5. fejezet mutatja be
+lépésenként, képekkel.
 
 **BASIC sorszámok.** `.bas` fájlban:
 
@@ -1475,7 +1483,198 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
 
 ![Súgó 1. oldal](kepek/help1.png)
 
-## 5. Tudnivalók és korlátok
+## 5. Többfájlos projektek
+
+Egy nagyobb programot érdemes több fájlba szétszedni: egy fájlba a
+főprogram, egy másikba a kiíró rutinok, egy harmadikba a közös állandók.
+Így minden fájl rövid és áttekinthető marad, és egy jól sikerült rutint
+másik programban is fel lehet használni. Ehhez az EPVI mellett az EPBASH
+shell kell (1.15 vagy újabb), mert ő fordít; a fejezet képei az EPBASH
+1.18-cal készültek, 1 MB memóriával.
+
+A projekt lényege egyetlen szöveges fájl, a `PROJECT.PRJ`. Ez sorolja fel,
+mely fájlokból áll a program. Ha egy könyvtárban van ilyen fájl, akkor
+az ottani bármelyik assembly fájlban kiadott `:run` vagy `:debug` az egész
+projektet fordítja, nem csak az éppen nyitott fájlt.
+
+### Mire jó, mi történik nélküle?
+
+A példa egy csillagrajzoló program három fájlban, a `CSILLAG` könyvtárban:
+
+| Fájl | Mi van benne |
+|---|---|
+| `main.asm` | a főprogram: sorról sorra egyre több csillagot rajzol |
+| `kiir.asm` | két rutin: `kiir` egy karaktert ír ki, `ujsor` sort emel |
+| `defs.inc` | közös állandók: hány sor legyen, és mi a csillag kódja |
+
+A `main.asm` meghívja a `kiir` rutint, de az a `kiir.asm`-ben van. Ha még
+nincs `PROJECT.PRJ`, a `:run` csak a `main.asm`-et fordítja le, és a
+fordító nem találja a `kiir` címkét:
+
+![Projekt nélkül a :run csak egy fájlt fordít: undefined label](kepek/pj0.png)
+
+A státuszsorban ez áll: `7: undefined label`, a kurzor a 7. soron, a
+`CALL kiir`-en van. A program nem hibás, csak a fordító nem tudja, hogy a
+`kiir.asm` is hozzá tartozik. Ezt mondja meg neki a `PROJECT.PRJ`.
+
+### 1. lépés: a fájlok egy könyvtárban
+
+A shellben lépj be a könyvtárba, és nézd meg, mi van benne:
+
+```
+cd csillag
+ls -l
+```
+
+![A projekt könyvtára, még PROJECT.PRJ nélkül](kepek/pj1.png)
+
+A fájlokat bármelyik szerkesztővel megírhatod; az EPVI-ben `epvi main.asm`,
+mentés `:w`. A kis- és nagybetű a fájlnevekben mindegy.
+
+### 2. lépés: a PROJECT.PRJ megírása
+
+Nyisd meg az EPVI-ben a még nem létező fájlt:
+
+```
+epvi project.prj
+```
+
+Az `i` gombbal kezdj írni, és írd be soronként a forrásfájlokat abban a
+sorrendben, ahogy a fordítónak fel kell dolgoznia őket. Az első a
+főprogram legyen, mert annak az elején van az `ORG`:
+
+```
+; csillagok: harom forrasfajl egy programban
+out=csillag.com
+main.asm
+kiir.asm
+```
+
+![A PROJECT.PRJ beírása az EPVI-ben](kepek/pj2.png)
+
+Végül ESC, és `:w` menti. A fájl szabályai:
+
+* Soronként egy fájlnév, a `PROJECT.PRJ` könyvtárához képest. Alkönyvtár
+  is lehet: `inc/defs.inc`; a `/` és a `\` egyformán jó.
+* A `;` vagy `#` jellel kezdődő sor megjegyzés, az üres sor kimarad.
+* `out=név`: a kész program neve. Ha nincs ilyen sor, az első fájl neve
+  `.com` végződéssel (itt `main.com`).
+* `list=név`: ha megadod, a fordító ide írja a fordítási listát (cím, kód
+  és forrássor egymás mellett).
+* Legfeljebb 40 fájl, egy sor legfeljebb 80 karakter.
+
+Az `INCLUDE`-dal behúzott fájlokat (itt a `defs.inc`-t) nem kell
+felsorolni: a fordító ott olvassa be őket, ahol az `INCLUDE` sor áll.
+
+### 3. lépés: a fájlok közötti kapcsolat
+
+A `main.asm` eleje az állandókat húzza be, a többi a főprogram:
+
+![A főprogram: INCLUDE "defs.inc", CALL kiir](kepek/pj3.png)
+
+A `CALL kiir` és a `CALL ujsor` egy másik fájl címkéjére mutat. A
+projektben minden fájl címkéi közösek, ezért ezt semmivel nem kell
+jelölni. A `SOROK` és a `CSILLAG` a `defs.inc`-ben van; ha a `SOROK EQU 5`
+helyére `SOROK EQU 8`-at írsz, nyolc sor lesz.
+
+Két kényelmes lépés a fájlok között:
+
+* **`gf`** (go to file) egy `INCLUDE "defs.inc"` sorban megnyitja a
+  `defs.inc`-et, egy `PROJECT.PRJ` sorban pedig a sorban álló fájlt. A
+  `Ctrl-^` visszavisz az előző fájlba.
+
+  ![gf az INCLUDE soron: megnyílt a defs.inc](kepek/pj8.png)
+
+* **`:tree`** bal oldalt megmutatja a könyvtár fájljait. A `/` keres a
+  listában, az ENTER megnyitja a fájlt jobb oldalt, a `Ctrl-w Ctrl-w`
+  átvált a panel és a szöveg között (a 4. fejezet „Fájlfa panel” része írja
+  le).
+
+  ![A fájlfa panel: a kiir.asm megnyitva](kepek/pj4.png)
+
+Minden megnyitott fájl külön pufferben marad; a `:ls` felsorolja őket, a
+`:bn` / `:bp` vált közöttük, a `:vsplit` kettőt mutat egymás mellett.
+
+### 4. lépés: fordítás és futtatás bármelyik fájlból
+
+Most már bármelyik fájlban állsz (a fenti képen a `kiir.asm`-ben), a
+`:run` az egész projektet fordítja. Az EPVI menti a fájlt, és szól a
+shellnek; a shell megkeresi a `PROJECT.PRJ`-t, lefordítja a felsorolt
+fájlokat, és elindítja a kész `csillag.com`-ot:
+
+![A program fut: öt sor csillag](kepek/pj5.png)
+
+Egy gombnyomásra visszakerülsz az EPVI-be, ugyanabba a fájlba és sorba.
+A `csillag.com` a `PROJECT.PRJ` mellé kerül, a shellből is elindítható:
+
+![A könyvtár a fordítás után: megjelent a csillag.com](kepek/pj12.png)
+
+A `PROJECT.PRJ`-t először a nyitott fájl saját könyvtárában keresi a
+shell, ha ott nincs, egy szinttel feljebb. Így egy `inc` alkönyvtárban
+lévő fájlból is működik a `:run`, ha a `PROJECT.PRJ` a szülő
+könyvtárban van. A projekt az `.asm`, `.z80`, `.s` és `.inc` fájlokra
+vonatkozik; egy `.bas` vagy `.sh` fájl `:run`-ja nem nézi.
+
+### 5. lépés: hiba egy másik fájlban
+
+Tegyük fel, hogy a `kiir.asm` 3. sorában elírás van (`EXOZ 7` az `EXOS 7`
+helyett), és te a `main.asm`-ben adod ki a `:run`-t. A fordító megáll, a
+shell pedig azonnal a hibás fájlt nyitja meg, a hibás sorra állva; az
+üzenet a státuszsorban van:
+
+![Hiba a kiir.asm 3. sorában: az EPVI odaugrott](kepek/pj6.png)
+
+A hibák egy `ERRORS.ERR` nevű fájlba kerülnek a `PROJECT.PRJ` mellé,
+soronként `fájl:sor: üzenet` alakban, teljes útvonallal. Az EPVI ebből
+dolgozik:
+
+| Parancs | Mit csinál |
+|---|---|
+| `:cl` | felsorolja a hibákat |
+| `:cn` / `:cp` | a következő / előző hiba; ha az másik fájlban van, azt nyitja meg |
+| `:cc` | újra az aktuális hiba |
+| `:cfirst` / `:clast` | az első / utolsó hiba |
+
+![A :cl listája: egy hiba a kiir.asm 3. sorában](kepek/pj7.png)
+
+Ha nincs több hiba, a `:cn` ezt írja: `E553: No more items`. A fordító
+sokszor már az első hibánál megáll, ilyenkor egy sor van a listában:
+javítsd ki (`:s/EXOZ/EXOS/`, `:w`), és add ki újra a `:run`-t. A hibátlan
+`:run` törli az `ERRORS.ERR`-t, és elindul a program.
+
+Ha egy fájl módosult, és a `:cn` egy másik fájlba visz, a módosított
+puffer a háttérben megmarad, ahogy a `:e`-nél; a `:w` vagy a `:wa`
+menti.
+
+### 6. lépés: lépésenkénti hibakeresés
+
+A `:debug` ugyanúgy az egész projektet fordítja, és az EPZ80 debuggert
+indítja a kurzor során. Az EPZ80 maga is megkeresi a `PROJECT.PRJ`-t, így
+lépés közben a forrás minden fájlját ismeri. Az **E** gomb visszavisz az EPVI-be, abba a fájlba és sorba,
+ahol a program éppen áll. A teljes menetet, képekkel, a „Programírás:
+EPVI, shell és EPZ80 együtt” fejezet írja le egy egyfájlos példán; a projekt ebben semmit nem változtat.
+
+### A shellből
+
+A shellben a projekt könyvtárában fájlnév nélkül is lehet fordítani:
+
+| Parancs | Mit csinál |
+|---|---|
+| `asm` | lefordítja a projektet (a `PROJECT.PRJ` szerint) |
+| `asm -r` | lefordítja és el is indítja |
+| `epvi project.prj` | a projekt fájllistájának szerkesztése; egy sorban `gf` megnyitja a fájlt |
+
+### Összefoglalás
+
+1. Tedd a forrásfájlokat egy könyvtárba.
+2. Írj melléjük egy `PROJECT.PRJ`-t: soronként egy forrásfájl, a
+   főprogrammal kezdve, és ha kell, `out=` a program nevével.
+3. Az `INCLUDE`-dal behúzott fájlokat ne sorold fel.
+4. Bármelyik fájlban `:run` (fordít és futtat) vagy `:debug` (EPZ80).
+5. Hiba esetén az EPVI a hibás fájlt nyitja meg; `:cl`, `:cn`, `:cp`.
+6. Fájlok között: `gf`, `Ctrl-^`, `:tree`, `:ls`, `:bn`.
+
+## 6. Tudnivalók és korlátok
 
 * A CR LF sorvégű (DOS) fájlok sorvége megmarad, mentéskor visszakerül. A
   fájl végére mentéskor mindig kerül sorvég (az üres pufferből üres fájl lesz).
@@ -1558,7 +1757,7 @@ TAB-ot vagy legfeljebb `sw` szóközt vesz el.
   32 KB fölötti, háromszegmenses) pufferekhez nem. Az írása közben leütött
   billentyűk nem vesznek el (256 bájtonként olvassa a billentyűzetet).
 
-## 6. Német Enterprise 128
+## 7. Német Enterprise 128
 
 Az EPVI a német Enterprise 128-on (német EXOS vagy BRD bővítő ROM) is
 ugyanúgy működik, mint az angolon. Ebben a fejezetben az van, amiben a
@@ -1629,7 +1828,7 @@ gépen a `Z` helyén van.
 A magyar EXOS (2.4) betűkészlete az ASCII részen (32–127) az angollal
 azonos, ott ez a kérdés nem merül fel.
 
-## 7. Forrás, fordítás és tesztek
+## 8. Forrás, fordítás és tesztek
 
 A forrás a mellékelt `epvi.bundle` git bundle-ben van:
 
@@ -1715,7 +1914,7 @@ A `docs.sh` három nyomtatható PDF-et készít a repó forrásaiból:
 
 | Forrás | Elkészült PDF | Tartalma |
 |---|---|---|
-| a `README.md` fejezetei, `docs/gyors_kezdes.md`, `docs/kezikonyv_eleje.md`, `docs/kozos.md`, `docs/kepek/*.png` (a `tools/mkmanual.py` rakja össze, a `tools/pdfpages.py` olvassa ki az oldalszámokat) | `build/docs/epvi_kezikonyv.pdf` | **a kézikönyv** (kb. 63 oldal): kattintható tartalomjegyzék oldalszámokkal, gyors kezdés nyolc lépésben képekkel, első lépések, indítás, képernyő, módok, a teljes funkciólista a használattal és képernyőképekkel, tudnivalók és korlátok, függelékben a változások. A borítón a forrás build száma és git azonosítója. |
+| a `README.md` fejezetei, `docs/gyors_kezdes.md`, `docs/kezikonyv_eleje.md`, `docs/kozos.md`, `docs/kepek/*.png` (a `tools/mkmanual.py` rakja össze, a `tools/pdfpages.py` olvassa ki az oldalszámokat) | `build/docs/epvi_kezikonyv.pdf` | **a kézikönyv** (kb. 70 oldal): kattintható tartalomjegyzék oldalszámokkal, gyors kezdés nyolc lépésben képekkel, első lépések, indítás, képernyő, módok, a teljes funkciólista a használattal és képernyőképekkel, többfájlos projektek lépésenként képekkel (a képek a `test/doc12.src` és `doc12b.src` lemezes shell-futásából), tudnivalók és korlátok, függelékben a változások. A borítón a forrás build száma és git azonosítója. |
 | `docs/regex_puska.html` | `build/docs/EPVI_regex_puska.pdf` | a keresés és a csere reguláris kifejezései két oldalon (`/`, `?`, `:s`, csoportok, példák) |
 | `docs/epvi_gyorstalpalo.html` | `build/docs/epvi_gyorstalpalo.pdf` | vim / EPVI gyorstalpaló két oldalon: módok, mozgás, szerkesztés, kijelölés, keresés, regiszterek, makrók, ablakok |
 

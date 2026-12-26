@@ -11,8 +11,9 @@ A kézikönyv felépítése: az 1. fejezet nyolc lépésben, képekkel végigvez
 legfontosabb funkciókon (gyors kezdés), ez a 2. fejezet az alapokat foglalja
 össze táblázatokban. A 3–5. fejezet az indítást, a képernyőt és a módokat
 írja le, a 6. fejezet a teljes funkciólista, a 7. a programírás az EPVI, az
-EPBASH shell és az EPZ80 debugger együttes használatával, a 8. a tudnivalók
-és korlátok, a 9. a német Enterprise 128, a 10. a fordítás és a tesztek
+EPBASH shell és az EPZ80 debugger együttes használatával, a 8. a többfájlos
+projektek létrehozása és használata lépésenként, a 9. a tudnivalók és
+korlátok, a 10. a német Enterprise 128, a 11. a fordítás és a tesztek
 (fejlesztőknek). A függelék verziónként sorolja fel a funkciókat: előbb egy
 rövid táblázat, utána a részletes változások.
 

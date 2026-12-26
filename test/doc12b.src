@@ -1,0 +1,10 @@
+wait 2500
+T           
+wait 12000
+T cd csillag{ENTER}
+wait 200
+T epvi main.asm{ENTER}
+wait 1500
+T :run{ENTER}
+wait 5000
+S pj0

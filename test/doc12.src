@@ -1,0 +1,63 @@
+wait 2500
+T           
+wait 12000
+T cd csillag{ENTER}
+wait 200
+T ls -l{ENTER}
+wait 400
+S pj1
+T epvi project.prj{ENTER}
+wait 1500
+T i; csillagok: harom forrasfajl egy programban{ENTER}out=csillag.com{ENTER}main.asm{ENTER}kiir.asm
+wait 30
+S pj2
+T {ESC}:w{ENTER}
+wait 300
+T :e main.asm{ENTER}
+wait 300
+S pj3
+T :tree{ENTER}
+wait 1500
+T /KIIR{ENTER}{ENTER}
+wait 800
+S pj4
+T :run{ENTER}
+wait 4500
+S pj5
+T  
+wait 2500
+T 3G:s/EXOS/EXOZ/{ENTER}:w{ENTER}
+wait 300
+T :e main.asm{ENTER}
+wait 300
+T :run{ENTER}
+wait 5000
+S pj6
+T :cl{ENTER}
+wait 100
+S pj7
+T {ENTER}:s/EXOZ/EXOS/{ENTER}:w{ENTER}
+wait 300
+T :e main.asm{ENTER}
+wait 300
+T 2Ggf
+wait 400
+S pj8
+T :e main.asm{ENTER}
+wait 300
+T 7G:deb{ENTER}
+wait 6000
+S pj9
+T E
+wait 3000
+S pj10
+T :qa!{ENTER}
+wait 2500
+T asm -r{ENTER}
+wait 3000
+S pj11
+T  
+wait 1500
+T ls{ENTER}
+wait 400
+S pj12
