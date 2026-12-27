@@ -95,7 +95,7 @@ tábla után jönnek, a legújabbal kezdve.
   `.bas` fájlban a `:debug` BASIC soron az EPBA-t, `CODE` vagy `USR` soron
   az EPZ80-at indítja, és a változók, az `USR` értéke és a memória
   oda-vissza velük megy. Egy kétrutinos példán, 15 képpel. Az EPVI-ben
-  ehhez nem kellett új kód; az EPBA és az EPBASH új változata kell hozzá.
+  ehhez nem kellett új kód; az EPBASH 1.19 (benne az EPBA 1.0) kell hozzá.
 
 ### Javítás az 1.19.1-ben
 
@@ -1337,7 +1337,7 @@ ugrik, ESC vissza.
 **Hibalista (`:cn` `:cp` `:cc` `:cl`).** Az EPBASH (1.13-tól) `asm`
 fordítója az EPVI `:run` parancsa után a forrás mellé az `ERRORS.ERR`
 fájlba írja a hibákat (soronként `fájl:sor: üzenet`, legfeljebb 10), sikeres
-fordításnál törli. Az EPVI az aktuális fájl könyvtárából olvassa, és ha ott
+fordításnál törli (az EPBASH 1.19-től a shellben kiadott `asm` is). Az EPVI az aktuális fájl könyvtárából olvassa, és ha ott
 nincs, az egy szinttel feljebb lévőből (többfájlos projekt: a hibafájl a
 `PROJECT.PRJ` mellett van, a hibás fájl útvonala benne teljes):
 
@@ -1699,8 +1699,11 @@ A fejezet képei emulátorban készültek, SD kártyáról, 640 KB memóriával.
 
 ### Mi kell hozzá?
 
-* Az **EPBASH** shell olyan változata, amely ismeri az EPBA-t (az 1.18
-  utáni változatok). A shellt kell elsőként elindítani, abból az EPVI-t.
+* Az **EPBASH** 1.19 vagy újabb (ebben van az EPBA 1.0 is, az
+  `epbash_1.19_sdkartya.zip` csomagban). A shellt kell elsőként
+  elindítani, abból az EPVI-t. Az SD kártya `DEMO` könyvtárában egy
+  rövidebb próba is van: a `KOD.BAS` 50. során a `:debug` az EPZ80-at
+  nyitja meg.
 * A `BIN` könyvtárban az `EPVI.COM`, az `EPBA.COM` és `EPBA.DAT`, valamint
   az `EPZ80.COM` és `EPZ80.DAT` (EPZ80 1.7.2 vagy újabb). Mind ugyanazon
   a lemezen vagy partíción legyen, mint a `BASH.COM`.
