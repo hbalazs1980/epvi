@@ -22,9 +22,10 @@ Akinek a vim a kezében van, azonnal tudja használni.
    programozás (`gd`, `gf`, hibalista, többfájlos projekt, BASIC sorszámok),
    swap fájl, nagy fájlok részekben, beállítások
 5. Többfájlos projektek: létrehozás és használat, lépésenként képekkel
-6. Tudnivalók és korlátok
-7. Német Enterprise 128
-8. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
+6. Hibakeresés: BASIC és gépi kód együtt (EPVI, EPBA, EPZ80), képekkel
+7. Tudnivalók és korlátok
+8. Német Enterprise 128
+9. Forrás, fordítás, dokumentáció (`docs.sh`) és tesztek
 
 A változások verziónként (rövid táblázat, utána a részletek) rögtön itt
 következnek, a kézikönyvben a függelékben vannak.
@@ -38,7 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
-| 1.19.2 | 2026-12-26 | javítás: nem omlik össze, ha a fájl végén lévő bővítő kódot nem találja (például más néven indítva); a kézikönyvben külön fejezet a német gépről, gyors kezdés fejezet képekkel, kattintható tartalomjegyzék oldalszámokkal; külön fejezet a többfájlos projektekről, lépésenként képekkel |
+| 1.19.2 | 2026-12-26 | javítás: nem omlik össze, ha a fájl végén lévő bővítő kódot nem találja (például más néven indítva); a kézikönyvben külön fejezet a német gépről, gyors kezdés fejezet képekkel, kattintható tartalomjegyzék oldalszámokkal; külön fejezet a többfájlos projektekről, és a BASIC és gépi kód együttes hibakereséséről (EPBA, EPZ80), lépésenként képekkel |
 | 1.19.1 | 2026-12-26 | német Enterprise 128-on is: a kapcsos és szögletes zárójel, a visszaper, a cső, a tilde és a kukac angol alakban látszik (nem umlautként), német billentyűzettel tesztelve; angol gépen a `#` nem `£` |
 | 1.19 | 2026-12-25 | gyorsabb képernyő: gépelés, `j` `k`, `Ctrl-F` kb. kétszer gyorsabb; `:s` és keresés gyorsabb; javítás: sorszám a tördelt sor után |
 | 1.18.1 | 2026-12-25 | verziónkénti funkciólista a README-ben és a kézikönyvben |
@@ -78,7 +79,7 @@ tábla után jönnek, a legújabbal kezdve.
   Most ilyenkor a régi rajzolás fut, és a program a bővített funkciók nélkül
   működik, mint korábban. (Az EPBASH szál vette észre a shellből indítva.)
 * A német géppel kapcsolatos tudnivalók külön fejezetbe kerültek
-  (7. fejezet, „Német Enterprise 128”): mivel próbáltuk, a jelek a képernyőn,
+  (8. fejezet, „Német Enterprise 128”): mivel próbáltuk, a jelek a képernyőn,
   jel- és billentyűtáblázat, Z és Y, a programban eltérő billentyűk.
 * A kézikönyv új első fejezete a gyors kezdés: nyolc lépésben, képekkel
   végigvezet a legfontosabb funkciókon (gépelés, javítás, sor törlése és
@@ -90,6 +91,11 @@ tábla után jönnek, a legújabbal kezdve.
   futtatás bármelyik fájlból, hiba egy másik fájlban (`:cl`, `:cn`), `gf`,
   `:tree`, `:debug`, `asm -r` a shellben, egy háromfájlos példán, tíz
   képpel.
+* Új fejezet: „Hibakeresés: BASIC és gépi kód együtt” (6. fejezet). Egy
+  `.bas` fájlban a `:debug` BASIC soron az EPBA-t, `CODE` vagy `USR` soron
+  az EPZ80-at indítja, és a változók, az `USR` értéke és a memória
+  oda-vissza velük megy. Egy kétrutinos példán, 15 képpel. Az EPVI-ben
+  ehhez nem kellett új kód; az EPBA és az EPBASH új változata kell hozzá.
 
 ### Javítás az 1.19.1-ben
 
@@ -103,7 +109,7 @@ tábla után jönnek, a legújabbal kezdve.
 * Kipróbálva a német gépek ep128emu-beli ROM-jaival: EXOS 2.1 + BRD
   bővítő (128 KB), EXOS 2.3.2 + BRD (256 KB), német EXOS 2.4 (1 MB), lemezről
   is (német EXDOS). A billentyűzet a német kiosztás szerint működik, és
-  minden jel begépelhető (lásd 7. fejezet, „Német Enterprise 128”). A funkciótesztek
+  minden jel begépelhető (lásd 8. fejezet, „Német Enterprise 128”). A funkciótesztek
   és a vim-összevetés (1018 eset) német billentyűzettel ugyanazt adják, mint
   az angol gépen.
 * A program működése egyébként nem változott.
@@ -593,7 +599,7 @@ előtag nem kell.
 
 ### Német gépen
 
-A német Enterprise 128-on is ugyanúgy fut; a tudnivalók a 7. fejezetben
+A német Enterprise 128-on is ugyanúgy fut; a tudnivalók a 8. fejezetben
 („Német Enterprise 128”) vannak.
 
 ### Memória
@@ -1062,6 +1068,11 @@ shell ott nyitja meg újra az EPVI-t. A teljes munkamenetet egy példán
 (`docs/kozos.md`, „Programírás: EPVI, shell és EPZ80 együtt”) az EPVI
 kézikönyvében külön fejezet mutatja be; ugyanez a fejezet az EPBASH és az
 EPZ80 kézikönyvében is benne van.
+
+Egy `.bas` fájlban a `:debug` BASIC soron az EPBA debuggert indítja, egy
+`CODE` vagy `USR` soron a program a hívásig fut, és az EPZ80 nyílik meg a
+gépi kóddal; az állapot oda-vissza velük megy. Ezt a 6. fejezet írja le
+lépésenként, képekkel.
 
 Shell nélkül a `:run` és a `:debug` is ezt írja: `E: needs EPBASH`, nem
 ment és nem lép ki. A shell felé az EPVI ugyanazt az átadó helyet használja, mint a
@@ -1674,7 +1685,209 @@ A shellben a projekt könyvtárában fájlnév nélkül is lehet fordítani:
 5. Hiba esetén az EPVI a hibás fájlt nyitja meg; `:cl`, `:cn`, `:cp`.
 6. Fájlok között: `gf`, `Ctrl-^`, `:tree`, `:ls`, `:bn`.
 
-## 6. Tudnivalók és korlátok
+## 6. Hibakeresés: BASIC és gépi kód együtt
+
+Sok Enterprise 128-as BASIC program tartalmaz egy kis gépi kódot is: a
+`CODE` sorok a memóriába teszik, az `USR` hívja meg. Az ilyen program
+hibáját eddig nehéz volt megtalálni, mert a BASIC részt és a gépi kódot
+más-más eszköz mutatja. Az EPVI `:debug` parancsa most mindkettőt
+kezeli: a BASIC sorokat az **EPBA** (IS-BASIC oktató és debugger) lépteti,
+a gépi kódot az **EPZ80**, és a program állapota velük megy oda-vissza.
+Ebből a fejezetből megtanulod, hogyan.
+
+A fejezet képei emulátorban készültek, SD kártyáról, 640 KB memóriával.
+
+### Mi kell hozzá?
+
+* Az **EPBASH** shell olyan változata, amely ismeri az EPBA-t (az 1.18
+  utáni változatok). A shellt kell elsőként elindítani, abból az EPVI-t.
+* A `BIN` könyvtárban az `EPVI.COM`, az `EPBA.COM` és `EPBA.DAT`, valamint
+  az `EPZ80.COM` és `EPZ80.DAT` (EPZ80 1.7.2 vagy újabb). Mind ugyanazon
+  a lemezen vagy partíción legyen, mint a `BASH.COM`.
+* A `.bas` fájl **szöveges** legyen, ahogy az EPVI-ben írod, vagy ahogy a
+  BASIC `LIST "fájl"` parancsa kiírja. A tokenizált (`SAVE`-vel mentett)
+  programot az EPVI nem tudja szövegként megnyitni.
+* A lemezen kb. 35 KB szabad hely: a programok ennyi átmeneti fájlon
+  (`EPBA.ASM`, `EPBA.CTX`, `EPBA.OUT`) adják át egymásnak az állapotot. Ezeket
+  az EPBA a végén törli. Ha nincs elég hely, az EPBA kiírja, és magában
+  folytatja.
+
+Egy szabály mindent eldönt: **a `:debug` arra a sorra vonatkozik, amelyiken
+a kurzor áll.** BASIC soron az EPBA indul, gépi kódos soron (egy `CODE`
+sor, vagy egy sor `USR` hívással) az EPZ80. Ezt nem neked kell
+megmondani, az EPBA ismeri fel.
+
+### A példaprogram
+
+```
+10 PROGRAM "KOD.BAS"
+20 ALLOCATE 100
+30 CODE KETSZER=HEX$("29,22,40,13,C9")
+40 CODE M=HEX$("3E,07,85,6F,C9")
+50 LET S=0
+60 FOR I=1 TO 3
+70 LET S=S+USR(KETSZER,I)
+80 NEXT I
+90 PRINT S;USR(M,1)
+100 LET V=PEEK(4928)
+110 PRINT V
+```
+
+Két kis gépi kódos rutin van benne. A `KETSZER` megduplázza a kapott
+számot (`ADD HL,HL`), és az eredményt a 4928-as (1340h) címre is
+beírja; az `M` 7-et ad hozzá. A ciklus háromszor hívja a `KETSZER`-t, a
+végén `S` = 2 + 4 + 6 = 12. A 100. sor kiolvassa, mit írt a gépi kód a
+memóriába.
+
+### 1. BASIC sor léptetése: EPBA
+
+Nyisd meg a programot (`epvi kod.bas`), állj egy BASIC sorra, például az 5.
+sorra (`5G`, ez a `LET S=0`), és add ki a `:debug`-ot:
+
+![A kurzor az 5. soron, egy BASIC soron](kepek/kb1.png)
+
+Az EPVI elmenti a fájlt, és átadja az EPBA-nak. Az EPBA a program első
+során áll, és kijelöli azt a sort, ahonnan a `:debug`-ot kérted. A **G**
+odáig futtatja a programot, az **F5** soronként lép, az **F6** átlép, az
+**F7** futtat:
+
+![Az EPBA a program elején, a kijelölt sor az 50-es](kepek/kb2.png)
+
+Minden lépésnél az EPBA el is magyarázza, mit csinál a sor. Két **F5**
+után a `CODE` sornál tart: ez teszi a memóriába a gépi kódot.
+
+![Az EPBA a CODE soron, magyarázattal](kepek/kb3.png)
+
+Az **E** gomb visszavisz az EPVI-be, arra a sorra, ahol az EPBA állt.
+
+### 2. Gépi kódos sor: EPZ80
+
+Most állj a 7. sorra, a `LET S=S+USR(KETSZER,I)`-re, és add ki itt a
+`:debug`-ot:
+
+![A kurzor az USR hívás során](kepek/kb4.png)
+
+Az EPBA a háttérben, a képernyőn semmit nem mutatva lefuttatja a
+programot az első `USR` hívásig. Ott megáll, és a gépi kódot
+átadja az EPZ80-nak, a valódi állapotban: a `CODE` sorok már a memóriában
+vannak, a HL-ben a BASIC által átadott szám (az `I` = 1), a memória az,
+amit a program addig csinált:
+
+![Az EPZ80 a KETSZER rutin elején: HL = 1](kepek/kb5.png)
+
+Az EPZ80-ban a forrás egy rendes assembly program (`EPBA.ASM`), amelyet
+az EPBA fejtett vissza a memóriából, címkékkel, megjegyzésben a BASIC
+sorszámokkal. Az **F5** utasításonként lép, közben látszanak a
+regiszterek, a jelzőbitek és a memória. Két lépés után a HL már 2, és az
+`LD (1340h),HL` a memóriába is beírta:
+
+![Két lépés után: HL = 2, a memóriában is](kepek/kb6.png)
+
+A `RET` után a kód véget ért, a PC 0000h lesz (a verem tetejére az EPBA
+ezt a visszatérési címet tette):
+
+![A RET után: a kód lefutott](kepek/kb7.png)
+
+### 3. Vissza az EPVI-be, és tovább az EPBA-val
+
+Az EPZ80-ban az **E** az EPVI-be visz, a hívás **utáni** sorra (itt a 8.
+sorra, a `NEXT I`-re):
+
+![Vissza az EPVI-ben, a 8. soron](kepek/kb8.png)
+
+Itt add ki újra a `:debug`-ot. Az EPBA onnan folytatja, ahol a gépi kód
+véget ért: a változók megvannak (`I` = 1), az `USR` értéke az, amit az
+EPZ80-ban léptetett kód adott (`S` = 2), és a memóriában is ott van, amit
+a kód írt:
+
+![Az EPBA ott folytatja: S = 2, I = 1](kepek/kb9.png)
+
+Ez úgy működik, hogy az EPBA gyorsan újra lefuttatja a programot a
+hívásig, és ott a gépi kód helyett az EPZ80 eredményét teszi be (a HL-t
+és a megváltozott memóriát). A program szövege közben nem változhat; ha
+mégis megváltozott, lásd alább.
+
+### 4. Az EPBA-ból közvetlenül a gépi kódba
+
+Ha az EPBA egy `USR` hívást tartalmazó sorhoz ér, az alsó sorban ez áll:
+**A a gépi kódba**:
+
+![Az EPBA az USR soron: A a gépi kódba](kepek/kb10.png)
+
+Az **A** megnyitja a hívást az EPZ80-ban, ugyanúgy, mint az EPVI-ből, csak
+most `I` = 2, ezért a HL is 2:
+
+![Az EPZ80 az EPBA-ból: HL = 2](kepek/kb11.png)
+
+Ilyenkor az EPZ80 **E** gombja az EPBA-ba tér vissza (nem az EPVI-be), a
+hívás utáni sorra, a kód eredményével (`S` = 6):
+
+![Vissza az EPBA-ban: S = 6, I = 2](kepek/kb12.png)
+
+A második rutin, az `M` ugyanígy léptethető: az EPVI-ben a 9. soron
+`:debug`, az EPZ80-ban **F5**-tel végig, **E**, majd a 10. soron
+`:debug`. A program saját képernyője is megmarad (a `12  8` a 90.
+sor kiírása):
+
+![A második rutin után: a program kiírása is látszik](kepek/kb14.png)
+
+A program végén a 100. sor kiolvassa a memóriát. A `V` = 6: ezt a
+`KETSZER` írta oda a harmadik hívásban.
+
+![A program vége: V = 6, amit a gépi kód írt](kepek/kb15.png)
+
+### Ha közben átírod a programot
+
+Ha az EPVI-ben megváltoztatod a `.bas` fájlt, a régi állapot már nem
+érvényes, hiszen más program fut. Ilyenkor a következő `:debug`-nál az
+EPBA elölről kezdi a programot, az első soron áll, és kijelöli a kért
+sort; a régi átmeneti fájlokat törli:
+
+![Átírt program után: az EPBA elölről kezdi](kepek/kb16.png)
+
+Az `EPBA.ASM` csak egy átmeneti másolat. Amit az EPZ80-ban ebben a
+forrásban átírsz, az nem kerül vissza a `.bas` fájlba (a fájl eleje ezt
+ki is írja). A gépi kódot a `CODE` sorokban javítsd.
+
+### Gombok röviden
+
+| Hol | Gomb | Mit csinál |
+|---|---|---|
+| EPVI | `:debug` BASIC soron | EPBA, a program elejéről, a kért sor kijelölve |
+| EPVI | `:debug` `CODE` vagy `USR` soron | a program elfut a hívásig, utána EPZ80 |
+| EPBA | **F5** / **F6** / **F7** | lépés / átlépés / futás |
+| EPBA | **G** | futás a kijelölt sorig |
+| EPBA | **A** | egy `USR` soron: be a gépi kódba (EPZ80) |
+| EPBA | **E** | vissza az EPVI-be, az aktuális sorra |
+| EPZ80 | **F5** / **F6** / **F7** | lépés / átlépés / futás |
+| EPZ80 | **E** | vissza oda, ahonnan jöttél (EPVI: a hívás utáni sor; EPBA: ugyanígy) |
+| EPZ80 | **ESC** | vissza eredmény nélkül: a következő `:debug` a hívás előtt áll meg |
+
+Ha az EPZ80-ból a kód vége előtt lépsz vissza (**E** a `RET` előtt, vagy
+**ESC**), az EPBA a hívás sora elé áll, és kiírja ezt. Ott az **F5**
+egyszerűen lefuttatja a kódot, az **A** újra megnyitja az EPZ80-ban.
+
+### Korlátok
+
+* Csak a memória 0. lapja (16 KB) megy át a két program között: a `CODE`
+  és az `ALLOCATE` ide teszi a kódot. A 0000h–00FFh rész egyik irányban
+  sem változik.
+* A BASIC állapotát az EPBA a program újrafuttatásával állítja vissza.
+  Amit ez nem tud megismételni: közben kívülről változó fájlok, az óra, a
+  billentyűk pillanatnyi állapota (a `JOY` és az `INKEY$` értékét az EPBA
+  feljegyzi, azokat visszajátssza).
+* Az EPZ80-ban a BASIC képernyője nem látszik; a gépi kódban nyitott EXOS
+  csatornák visszatéréskor bezárulnak.
+* Ha a program a hívás előtt adatot kér (`INPUT`), a kérdés megjelenik, és
+  a válasz után megy tovább a hívásig. Ha a program a hívás előtt véget
+  ér, az EPBA maga jelenik meg, és megmondja, miért nem jutott el odáig.
+* 128 KB-on is működik, de lassabb, és egy nagyobb (például grafikus)
+  program második lapja már nem fér el: ezt az EPBA kiírja.
+
+Az EPBA saját kézikönyve a BASIC részt, az EPZ80 kézikönyve a gépi kódos
+debuggert írja le részletesen; mindkettő erre a fejezetre hivatkozik.
+
+## 7. Tudnivalók és korlátok
 
 * A CR LF sorvégű (DOS) fájlok sorvége megmarad, mentéskor visszakerül. A
   fájl végére mentéskor mindig kerül sorvég (az üres pufferből üres fájl lesz).
@@ -1757,7 +1970,7 @@ A shellben a projekt könyvtárában fájlnév nélkül is lehet fordítani:
   32 KB fölötti, háromszegmenses) pufferekhez nem. Az írása közben leütött
   billentyűk nem vesznek el (256 bájtonként olvassa a billentyűzetet).
 
-## 7. Német Enterprise 128
+## 8. Német Enterprise 128
 
 Az EPVI a német Enterprise 128-on (német EXOS vagy BRD bővítő ROM) is
 ugyanúgy működik, mint az angolon. Ebben a fejezetben az van, amiben a
@@ -1828,7 +2041,7 @@ gépen a `Z` helyén van.
 A magyar EXOS (2.4) betűkészlete az ASCII részen (32–127) az angollal
 azonos, ott ez a kérdés nem merül fel.
 
-## 8. Forrás, fordítás és tesztek
+## 9. Forrás, fordítás és tesztek
 
 A forrás a mellékelt `epvi.bundle` git bundle-ben van:
 
@@ -1914,7 +2127,7 @@ A `docs.sh` három nyomtatható PDF-et készít a repó forrásaiból:
 
 | Forrás | Elkészült PDF | Tartalma |
 |---|---|---|
-| a `README.md` fejezetei, `docs/gyors_kezdes.md`, `docs/kezikonyv_eleje.md`, `docs/kozos.md`, `docs/kepek/*.png` (a `tools/mkmanual.py` rakja össze, a `tools/pdfpages.py` olvassa ki az oldalszámokat) | `build/docs/epvi_kezikonyv.pdf` | **a kézikönyv** (kb. 70 oldal): kattintható tartalomjegyzék oldalszámokkal, gyors kezdés nyolc lépésben képekkel, első lépések, indítás, képernyő, módok, a teljes funkciólista a használattal és képernyőképekkel, többfájlos projektek lépésenként képekkel (a képek a `test/doc12.src` és `doc12b.src` lemezes shell-futásából), tudnivalók és korlátok, függelékben a változások. A borítón a forrás build száma és git azonosítója. |
+| a `README.md` fejezetei, `docs/gyors_kezdes.md`, `docs/kezikonyv_eleje.md`, `docs/kozos.md`, `docs/kepek/*.png` (a `tools/mkmanual.py` rakja össze, a `tools/pdfpages.py` olvassa ki az oldalszámokat) | `build/docs/epvi_kezikonyv.pdf` | **a kézikönyv** (kb. 80 oldal): kattintható tartalomjegyzék oldalszámokkal, gyors kezdés nyolc lépésben képekkel, első lépések, indítás, képernyő, módok, a teljes funkciólista a használattal és képernyőképekkel, többfájlos projektek lépésenként képekkel (a képek a `test/doc12.src` és `doc12b.src` lemezes shell-futásából), BASIC és gépi kód együttes hibakeresése (a képek az EPBA `test/kortest.py` SD kártyás futtatójával, `test/doc13.py`), tudnivalók és korlátok, függelékben a változások. A borítón a forrás build száma és git azonosítója. |
 | `docs/regex_puska.html` | `build/docs/EPVI_regex_puska.pdf` | a keresés és a csere reguláris kifejezései két oldalon (`/`, `?`, `:s`, csoportok, példák) |
 | `docs/epvi_gyorstalpalo.html` | `build/docs/epvi_gyorstalpalo.pdf` | vim / EPVI gyorstalpaló két oldalon: módok, mozgás, szerkesztés, kijelölés, keresés, regiszterek, makrók, ablakok |
 
