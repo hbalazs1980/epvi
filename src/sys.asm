@@ -218,37 +218,29 @@ video_open:
 ; 1-3, then read the 9 scan lines of every cell.  font = 9 planes of 256
 font_capture:
         call sys_in
-        ld a,32
-        ld (fc_ch),a
-        ld c,0                  ; row
-.row:   push bc
-        ld a,c
-        add a,0x21
-        ld (esc_pos+2),a
-        ld a,0x20+1
-        ld (esc_pos+3),a
-        ld a,CH_VID
-        ld de,esc_pos
-        ld bc,4
-        EXOS 8
+        ld hl,iobuf             ; 3 x (ESC = row col + the row's codes):
+        ld a,32                 ; one EXOS 8 call (224 EXOS 7 calls took
+        ld c,0x21               ; about 0.9 s)
+.row:   ld (hl),27
+        inc hl
+        ld (hl),'='
+        inc hl
+        ld (hl),c
+        inc hl
+        ld (hl),0x21
+        inc hl
         ld b,80
-.ch:    push bc
-        ld a,(fc_ch)
-        ld b,a
+.ch:    ld (hl),a
+        inc hl
         inc a
-        ld (fc_ch),a
-        ld a,CH_VID
-        EXOS 7
-        pop bc
-        ld a,(fc_ch)
-        or a
         jr z,.dn
         djnz .ch
-.dn:    pop bc
         inc c
-        ld a,(fc_ch)
-        or a
-        jr nz,.row
+        jr .row
+.dn:    ld de,iobuf
+        ld bc,3*4+224
+        ld a,CH_VID
+        EXOS 8
         call sys_out
         ld ix,fc_read           ; (one-time code in the yank area)
         jp far3

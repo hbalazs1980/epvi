@@ -40,7 +40,6 @@ dot_num:    ds 8            ; (page 0: replayed from here)
 bufv_end:
         INCLUDE "x_vars.asm"
 vbase:      dw 0
-fc_ch:      db 0
 
 top_phys:   dw 0
 cur_row:    dw 0

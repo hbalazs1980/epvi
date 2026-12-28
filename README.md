@@ -1,4 +1,4 @@
-# EPVI 1.20.3 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.20.4 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.20.4 | 2026-12-28 | gyorsabb indulás: a betűkészlet beolvasása egyetlen EXOS hívással |
 | 1.20.3 | 2026-12-28 | javítás: a `:help` bezárása után a fájlfa panel és az egymás melletti ablak is újrarajzolódik |
 | 1.20.2 | 2026-12-28 | javítás: a szűk belsejű betűk (D, B, O, C, 0, 8 és társaik) a kiemelt szavakban rendes alakjukban látszanak, így nem téveszthetők össze |
 | 1.20.1 | 2026-12-28 | javítás: a kiemelt (vastag) D, B, O, 0 és 8 nem tömör négyzet, például a `DB` olvasható |
@@ -73,6 +74,14 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Gyorsítás az 1.20.4-ben
+
+* Induláskor az EPVI kiírja a képernyőre a 32–255 kódú karaktereket, hogy
+  kiolvassa a gép betűkészletét (így a német és a többi nemzeti EXOS
+  betűi is jók). Eddig ez 224 külön EXOS hívás volt, most egyetlen
+  blokkírás. Emulátorban, 512 KB-on a `epvi fájl` parancstól a kész
+  képernyőig 3,6 helyett 3,4 másodperc. (Az EPBASH szál mérése alapján.)
 
 ### Javítás az 1.20.3-ban
 
