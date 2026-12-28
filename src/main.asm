@@ -81,7 +81,9 @@ aux_start:
         db "EPVI-AUX"           ; start-up finds the segment by this
         INCLUDE "aux.asm"
 aux_img_end:
+        IF $ < 0x10000
         BLOCK 0x10000-$,0       ; the image fills its segment
+        ENDIF
         ENT
         ; the second segment (page 2 at load): help pages, yank register
         ORG 0x8000

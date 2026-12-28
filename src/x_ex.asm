@@ -1275,19 +1275,21 @@ ex_help:
         call hp_dc
         jr nz,.ch
 .eol:   call hdr_done          ; page 2 back
+        push hl
         ld a,0xFF
         ld (row_curs),a
         ld a,(hrow)
+        push af
         cp TROWS
         ld a,CM_TEXT
         jr nz,.m
         ld a,CM_STAT
 .m:     ld (row_mask),a
-        push hl
-        ld a,(hrow)
+        pop af
+        push af
         call blit_row
+        pop af
         pop hl
-        ld a,(hrow)
         inc a
         cp SROWS
         jr nz,.row
@@ -1295,7 +1297,7 @@ ex_help:
         call wait_key
         pop hl
         cp K_ESC
-        ret z
+        jp z,force_redraw  ; (a :tree panel or a split would keep it)
         ld a,(seg_yk)
         out (0xB2),a
         ld a,(hl)
