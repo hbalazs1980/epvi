@@ -472,33 +472,65 @@ xsyn_font:
         or 0x80
         ld (hl),a               ; in the comment colour
         res 7,l
-        ld a,l
-        call sy_bm
-        cp l
-        jr z,.nb
-        ld e,l
-        ld l,a
-        ld a,c                  ; bold: one pixel wider, where a gap of
-        add a,a                 ; two stays (D B O 0 8 were solid boxes):
-        ld b,a                  ; bit x is set when x+1 is and x-1, x-2
-        add a,a                 ; are not
-        or b
-        cpl
-        ld b,a
-        ld a,c
-        srl a
-        and b
-        or c
-        and 0x7E
-        ld (hl),a
-        ld l,e
-.nb:    inc l
+        inc l
         ld a,l
         cp 0x7F
         jr nz,.c
         inc h
         pop bc
         djnz .pl
+        ; bold: one pixel wider.  A letter whose inside would close up or
+        ; get a gap of one pixel (D B O 0 8) keeps its normal shape
+        ld l,0x20
+.bc:    ld a,l
+        call sy_bm
+        cp l
+        jr z,.bn
+        ld e,a                  ; E = its bold code
+        ld ixh,0
+        ld h,high (font-0x4000)
+        ld b,9
+.ck:    ld c,(hl)               ; bit x clear, x+1 set, x-1 or x-2 set?
+        ld a,c
+        add a,a
+        ld d,a
+        add a,a
+        or d
+        ld d,a
+        ld a,c
+        cpl
+        and d
+        ld d,a
+        ld a,c
+        srl a
+        and d
+        and 0x7E
+        ld d,a
+        ld a,ixh
+        or d
+        ld ixh,a
+        inc h
+        djnz .ck
+        ld h,high (font-0x4000)
+        ld b,9
+.wr:    ld c,(hl)
+        ld a,ixh
+        or a
+        ld a,c
+        jr nz,.st
+        srl a
+        or c
+        and 0x7E
+.st:    ld d,l
+        ld l,e
+        ld (hl),a
+        ld l,d
+        inc h
+        djnz .wr
+.bn:    inc l
+        ld a,l
+        cp 0x7F
+        jr nz,.bc
         pop af
         out (0xB2),a
         ret
