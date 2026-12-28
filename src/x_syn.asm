@@ -478,11 +478,19 @@ xsyn_font:
         jr z,.nb
         ld e,l
         ld l,a
+        ld a,c                  ; bold: one pixel wider, where a gap of
+        add a,a                 ; two stays (D B O 0 8 were solid boxes):
+        ld b,a                  ; bit x is set when x+1 is and x-1, x-2
+        add a,a                 ; are not
+        or b
+        cpl
+        ld b,a
         ld a,c
         srl a
+        and b
         or c
         and 0x7E
-        ld (hl),a               ; bold: one pixel wider
+        ld (hl),a
         ld l,e
 .nb:    inc l
         ld a,l

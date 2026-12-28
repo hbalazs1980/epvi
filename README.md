@@ -1,4 +1,4 @@
-# EPVI 1.20 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.20.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.20.1 | 2026-12-28 | javítás: a kiemelt (vastag) D, B, O, 0 és 8 nem tömör négyzet, például a `DB` olvasható |
 | 1.20 | 2026-12-28 | gyorsabb nagy fájlokon (1 MB-os gépen, 60 KB): `:s` legfeljebb háromszor, `:>` kétszer, a keresés két és félszer gyorsabb, `:g` negyedével; javítás: ha a csere közben betelik a memória, a `:s` nem töröl szöveget, és nem akad meg |
 | 1.19.2 | 2026-12-26 | javítás: nem omlik össze, ha a fájl végén lévő bővítő kódot nem találja (például más néven indítva); a kézikönyvben külön fejezet a német gépről, gyors kezdés fejezet képekkel, kattintható tartalomjegyzék oldalszámokkal; külön fejezet a többfájlos projektekről, és a BASIC és gépi kód együttes hibakereséséről (EPBA, EPZ80), lépésenként képekkel |
 | 1.19.1 | 2026-12-26 | német Enterprise 128-on is: a kapcsos és szögletes zárójel, a visszaper, a cső, a tilde és a kukac angol alakban látszik (nem umlautként), német billentyűzettel tesztelve; angol gépen a `#` nem `£` |
@@ -70,6 +71,14 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Javítás az 1.20.1-ben
+
+* A szintaxiskiemelés vastag betűi közül a szűk belsejű betűk (D, B, O,
+  0, 8) tömör négyzetnek látszottak, így például a `DB` két üres
+  négyzet volt. A vastagítás most a betű belsejében két képpontnyi rést
+  meghagy. (Az EPZ80 szál vette észre a videója felvételekor.) A kézikönyv
+  régebbi képein még a korábbi vastag betűk látszanak.
 
 ### Újdonságok az 1.20-ban
 
