@@ -245,11 +245,6 @@ ge_once:   call cur_pos
         pop bc
         pop hl
         ret
-rs_bl:  cp ' '                  ; Z = A is a blank
-        ret z
-        cp K_TAB
-        ret
-
 ; gJ: join without changing blanks
 x_gJ:   call count1
         dec hl

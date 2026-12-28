@@ -453,10 +453,12 @@ x_hlcell:
 ; / ? n N: Z = a match at s_p.  Forward, when there is none, s_p moves on
 ; to just before the next possible start (not past the end or s_start)
 x_smatch:
-        call srch_win           ; (big buffer: the window there)
         ld a,(hl_any)
         or a
-        jp nz,match_at
+        jr z,.lit
+        call srch_win           ; (big buffer: the window there; with a
+        jp match_at             ; first character it is read in place)
+.lit:
         ld bc,(hl_cb)
         ld hl,(s_p)
         call char_at
@@ -467,7 +469,7 @@ x_smatch:
         jp z,match_at
 .no:    ld a,(s_dir)
         or a
-        jp nz,sk_back
+        jp nz,sk_bw
         ld hl,(s_len)
         ld a,(s_wrap)
         or a
@@ -486,7 +488,7 @@ x_smatch:
         ld (sk_n),hl
         ld hl,(sk_p)
         call v_addrw
-        jr c,.e                 ; outside the window: next time
+        jr c,.far               ; outside the window
         ld (sk_a),hl
         ex de,hl
         ld hl,(gs)
@@ -514,7 +516,12 @@ x_smatch:
         add hl,de
         ld (sk_p),hl
 .e:     ld hl,(sk_p)
-        dec hl
+.e2:    dec hl
         ld (s_p),hl
 .nz:    or 1
         ret
+.far:   ld ix,x2_skf            ; big machines: read there, the gap stays
+        call x2c
+        jr z,.e                 ; (none: next time)
+        jr c,.e2
+        jr .r                   ; the window again

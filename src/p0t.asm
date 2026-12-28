@@ -434,3 +434,17 @@ adj_ins:                        ; (moved from aux)
         ld hl,(adj_p)
         ld (marks+MK_DOT*2),hl
         ret
+
+; :s from aux: whole lines in the second X segment (x_sfast.asm)
+sf_hook:
+        xor a                   ; (the old code: when the text is full,
+        ld (buf_full),a         ; a match stays)
+        ld ix,s2_sf
+; IX = a routine of the second X segment, if there is one (else Z; the
+; routine returns NZ)
+x2c:    ld a,(seg_x)
+        or a
+        ret z
+        push hl
+        ld hl,seg_x2
+        jp fx

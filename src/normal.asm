@@ -1064,5 +1064,4 @@ insert_mode2:
         ld (mode),a
         call at_bol
         call nz,left1
-        call set_want
-        ret
+        jp set_want

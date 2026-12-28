@@ -11,7 +11,7 @@ x_buf_first:
         call segs_get
         ret c
         ld (bt_s),hl
-        jp buf_new_init
+        jr buf_new_init
 
 ; HL = segments from the pool (L = page 1, H = page 2 or FF): 2 if
 ; possible.  CF = the pool is empty
@@ -81,8 +81,7 @@ buf_new_init:
         xor a
         ld (no_undo),a
         ld (fname),a
-        call undo_reset
-        ret
+        jp undo_reset
 
 ; map seg_t into pages 1-2, set hdr, ub, tend and the undo limits
 buf_layout:
@@ -323,7 +322,7 @@ buf_create:
         inc a
         djnz .sl
         ld hl,m_nobuf
-        jp err_msg
+        jr err_msg
 .free:  pop af
         ld (new_slot),a
         ; memory: from the pool, else a 2 segment buffer shrinks
@@ -358,7 +357,7 @@ buf_create:
         ld a,(shr_back)
         call buf_visit
         ld hl,m_nomem
-        jp err_msg
+        jr err_msg
 .got:   pop af
         pop bc
         ld a,(shr_back)

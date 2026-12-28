@@ -189,7 +189,9 @@ a_logi: push de
 
 ; HL = position (search): a big buffer moves the gap there when it is
 ; outside the window or near its edge (the search puts the cursor back)
+srch_win:                       ; (x_smatch, sk_bw: s_p)
 pos_win:
+        ld hl,(s_p)
         ld a,(vbig)
         or a
         ret z
@@ -224,10 +226,6 @@ pos_win:
         ret z
         ex de,hl
         jp goto_pos
-; x_smatch: the same for s_p
-srch_win:
-        ld hl,(s_p)
-        jr pos_win
 
 ; ---------------------------------------------------------------------
 ; copy between virtual addresses (pages 1-2 are used, the window is
@@ -544,10 +542,10 @@ gap_open:
 .pn:    or a
         sbc hl,de
         ret c                   ; (CF: full)
-        ld hl,(vm_k)
+        ld hl,(vm_k)            ; open what is left
         ld a,h
         or l
-        ret z
+        jr nz,.go
 .big:   or a                    ; (already big enough)
         ret
 .go:    call v_after            ; HL = vge, DE = vend, BC = length
@@ -1237,6 +1235,9 @@ lg_back:
 ; x_smatch backwards (? N): BC = the two forms of the first character,
 ; s_p was tested.  s_p moves to just after the previous position with
 ; that character (s_step steps onto it), not past the limit.  NZ
+sk_bw:  push bc                  ; (big buffer: the window there)
+        call srch_win
+        pop bc
 sk_back:
         ld a,(s_wrap)
         or a

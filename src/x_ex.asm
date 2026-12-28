@@ -93,7 +93,7 @@ x_ex_cmd:
         ld (ex_arg),hl
         ld ix,ex_find           ; (help segment)
         call far3
-        jp c,ex_unknown
+        jr c,ex_unknown
         ex de,hl
         jp (hl)
 .ind:   ld (op_key),a
@@ -107,7 +107,6 @@ ex_unknown:
         ret c
         ld hl,m_notcmd
         jp set_msg
-ex_nop: ret
 
 ; no range given: the current line
 ex_dflt:
@@ -458,15 +457,15 @@ ex_tm:  ld (tm_move),a
         call tm_copy
         jr nc,.moved
         call del_back           ; (no room: the LF goes too)
-        jp tm_full
+        jr tm_full
 .mid:   ld hl,(tm_dest)
         inc hl
         call goto_line
         call tm_copy
-        jp c,tm_full
+        jr c,tm_full
         ld a,LF
         call ins_char
-        jp c,tm_full
+        jr c,tm_full
 .moved: ld a,(tm_move)
         or a
         jr z,.cur
@@ -639,7 +638,7 @@ ex_g2:  ld (g_inv),a
 .lp:    call pk
         ld hl,(g_l)
         call gn_find
-        jp c,.done
+        jr c,.done
         ; run the command on this line
         ld hl,(g_n)
         inc hl
@@ -683,7 +682,7 @@ ex_g2:  ld (g_inv),a
 .nx:    ld hl,(g_l)
         inc hl
         ld (g_l),hl
-        jp .lp
+        jr .lp
 .done:  ld hl,(g_n)
         ld a,h
         or l
@@ -820,6 +819,7 @@ subst_again:
         ld (sub_last),hl
         ld hl,(ex_l1)
         call goto_line
+        call sf_hook            ; (big machines: whole lines over there)
 .line:  call pk
         call line_start
 .scan:  ld a,(hl_any)           ; a known first character: skip to it
@@ -870,7 +870,7 @@ subst_again:
         call farD
         or a
         jr z,.rp2
-        ld bc,(m_len)           ; skipped: over it, not counted
+.skp:   ld bc,(m_len)           ; skipped: over it, not counted
         ld a,b
         or c
         call nz,move_right_n
@@ -929,7 +929,10 @@ subst_again:
 .nx:    inc hl
         dec b
         jr .ins
-.del:   ld bc,(m_len)
+.del:   ld a,(buf_full)         ; the new text did not fit: the match
+        or a                    ; stays
+        jr nz,.skp
+        ld bc,(m_len)
         ld a,b
         or c
         call nz,del_n

@@ -14,7 +14,7 @@ LG_ROWS equ TROWS-1             ; result rows; then a title and the prompt
 x_leader:
         call get_key
         cp 'g'
-        jp z,x_grep
+        jr z,x_grep
         ret
 
 ; :grep [pattern]

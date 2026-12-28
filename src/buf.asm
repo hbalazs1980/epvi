@@ -523,10 +523,13 @@ line_start:
         jr line_start
 
 line_end:
-        call at_eol
+        ld ix,x2_le             ; (big machines: in blocks)
+        call x2c
+        ret c                   ; (Z, as below)
+.lp:    call at_eol
         ret z
         call right1
-        jr line_end
+        jr .lp
 
 ; first non-blank of the line
 first_nb:

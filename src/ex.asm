@@ -269,7 +269,7 @@ ex_e:
         jr nz,.nm
         ld a,(fname)            ; :e! with no name: reload
         or a
-        jp z,no_name
+        jr z,no_name
         ld hl,fname
         ld de,argname
         ld c,a

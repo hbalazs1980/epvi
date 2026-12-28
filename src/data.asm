@@ -15,7 +15,6 @@ et_v:       db 0            ; expandtab
 dk_open:    db 0            ; TAB disk names: the list file is open,
 dk_n:       db 0            ;   names read from it,
 dk_dl:      dw 0            ;   length of the word's dir part,
-dk_w:       dw 0            ;   the word,
 dk_dc:      db 0            ;   DEF_CHAN saved
 dk_fn:      ds 64           ;   the list file's name (length first)
 

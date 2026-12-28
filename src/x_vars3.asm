@@ -48,7 +48,6 @@ hl_on:      db 0
 hl_cb:      dw 0
 hl_lit:     db 0
 hl_atg:     db 0
-hl_cap:     db 0
 hl_pp:      dw 0
 hl_k:       db 0
 hl_nx:      dw 0xFFFF

@@ -78,7 +78,6 @@ rp:         dw 0
 rline:      dw 0
 rrow:       db 0
 r_eof:      db 0
-rvcol:      dw 0
 rskip:      dw 0
 disp_top:   dw 0
 rowtab:     ds SROWS*2
@@ -195,7 +194,6 @@ s_start:    dw 0
 s_p:        dw 0
 s_wrap:     db 0
 s_cnt:      dw 0
-sub_all:    db 0
 sub_g:      db 0
 sub_n:      dw 0
 sub_end:    dw 0

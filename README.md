@@ -1,4 +1,4 @@
-# EPVI 1.19.2 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.20 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.20 | 2026-12-28 | gyorsabb nagy fájlokon (1 MB-os gépen, 60 KB): `:s` legfeljebb háromszor, `:>` kétszer, a keresés két és félszer gyorsabb, `:g` negyedével; javítás: ha a csere közben betelik a memória, a `:s` nem töröl szöveget, és nem akad meg |
 | 1.19.2 | 2026-12-26 | javítás: nem omlik össze, ha a fájl végén lévő bővítő kódot nem találja (például más néven indítva); a kézikönyvben külön fejezet a német gépről, gyors kezdés fejezet képekkel, kattintható tartalomjegyzék oldalszámokkal; külön fejezet a többfájlos projektekről, és a BASIC és gépi kód együttes hibakereséséről (EPBA, EPZ80), lépésenként képekkel |
 | 1.19.1 | 2026-12-26 | német Enterprise 128-on is: a kapcsos és szögletes zárójel, a visszaper, a cső, a tilde és a kukac angol alakban látszik (nem umlautként), német billentyűzettel tesztelve; angol gépen a `#` nem `£` |
 | 1.19 | 2026-12-25 | gyorsabb képernyő: gépelés, `j` `k`, `Ctrl-F` kb. kétszer gyorsabb; `:s` és keresés gyorsabb; javítás: sorszám a tördelt sor után |
@@ -69,6 +70,50 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Újdonságok az 1.20-ban
+
+Gyorsítás nagy fájlokra, a funkciók nem változtak. Egy 60 KB-os,
+1341 soros fájlon mérve, 1 MB-os gépen, az emulátorban, a parancs
+elküldésétől a kép elkészültéig:
+
+| Művelet | 1.19.2 | 1.20 |
+|---|---|---|
+| `:%s/e/E/g` (7040 csere) | 42 s | 14 s |
+| `:%s/nick/NICK/g` (812 csere) | 13 s | 8 s |
+| `:%>` (minden sor beljebb) | 21 s | 9 s |
+| `:g/nick/d` (600 sor törlése) | 26 s | 20 s |
+| `:v/nick/d` | 29 s | 23 s |
+| hiányzó szöveg keresése (`/zzqq`) | 3,2 s | 1,3 s |
+
+* **Csere soronként.** 256 KB-tól a `:s` egy sor összes cseréjét előbb
+  összegyűjti, és a sort egy lépésben írja át (egy beszúrás és egy törlés),
+  nem találatonként. A nagy fájlban ugyanis minden szerkesztés a szöveg
+  egy részének mozgatásával jár. A jelek (`ma`, `'a`) a helyükön maradnak,
+  a visszavonás (`u`) és az újra (`Ctrl-R`) ugyanúgy működik. A `:s///c`,
+  `:s///n` és a `\1`–`\9` csoportos csere a régi úton megy.
+* **Sorok végére ugrás blokkokban.** A sor végét (`$`, `A`, `o`, `:>`,
+  `:<`, `:g` és sok más parancs belül) egy gyors gépi utasítás keresi meg,
+  nem karakterenként lépve. Ettől lett kétszer gyorsabb a `:>`.
+* **Keresés a szöveg mozgatása nélkül.** A nagy fájl két szegmense látszik
+  egyszerre a memóriában. Eddig a keresés a látott részt a fájlon végig
+  tolta, majd vissza. Most a többi szegmenst csak beolvassa, és a kurzor
+  csak a találathoz ugrik. Egyszerű szövegnél a teljes egyezést is ott
+  nézi meg, így akkor sem kell a szöveget mozgatni, ha az első betű
+  gyakori.
+* **Javítás: betelt memória csere közben.** Ha a csereszöveg nem fért el,
+  az eddigi változatok a talált szöveget mégis törölték (például
+  `:%s/e/&&&&/g` után „Line” helyett „Lin” maradt), egy másik esetben a
+  csere nem ért véget. Most a csere ott megáll, a már kész sorok
+  maradnak, a többi sor változatlan, és semmi nem vész el.
+* 128 KB-on a csere és a keresés ugyanolyan gyors, mint eddig (ott nincs
+  bővítő szegmens), a memória betelésének javítása ott is megvan.
+* Ellenőrzés: az 1018 esetes vim-összevetés 128 és 1024 KB-on ugyanazt
+  adja, mint az 1.19.2, a 21 funkcióteszt hibátlan. A cserét 20 féle
+  `:s` parancson (`&`, `^`, `$`, üres találat, tartomány, jelek,
+  visszavonás) a 12 KB-os és a 60 KB-os fájlon is összevetettük az előző
+  változattal, a keresést 16 esetben (előre, hátra, körbe, kis- és
+  nagybetű, regex).
 
 ### Javítás az 1.19.2-ben
 

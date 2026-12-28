@@ -122,8 +122,7 @@ render_text:
 
 rr_syn: ld ix,xx_rr              ; (big machines: fast, with the colours)
         call farDx
-        ret c
-        jp render_row
+        ret c                   ; (else on into render_row)
 ; render one row from rp into linebuf; sets row_mask, row_curs
 render_row:
         ld hl,linebuf
