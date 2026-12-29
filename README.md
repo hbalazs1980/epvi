@@ -1,4 +1,4 @@
-# EPVI 1.20.4 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.20.5 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.20.5 | 2026-12-29 | a 23h kód ismét a gép saját jelével látszik (angol és magyar gépen `£`), mint az Enterprise 128 többi programjában |
 | 1.20.4 | 2026-12-28 | gyorsabb indulás: a betűkészlet beolvasása egyetlen EXOS hívással |
 | 1.20.3 | 2026-12-28 | javítás: a `:help` bezárása után a fájlfa panel és az egymás melletti ablak is újrarajzolódik |
 | 1.20.2 | 2026-12-28 | javítás: a szűk belsejű betűk (D, B, O, C, 0, 8 és társaik) a kiemelt szavakban rendes alakjukban látszanak, így nem téveszthetők össze |
@@ -74,6 +75,15 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Változás az 1.20.5-ben
+
+* Kérésre: az Enterprise 128-on minden program ugyanúgy mutassa a
+  23h kódot, ahogy a gép betűkészlete, tehát az angol és a magyar gépen
+  `£`-ként. Az 1.19.1 óta az EPVI ezt `#`-ként rajzolta, most ismét a gép
+  saját jelét használja (a német gépen ez `#`). A SHIFT+3 ugyanezt a kódot
+  írja be, a `#`-et használó vim parancsok (`#` keresés, `:b#`, `:e #`) a
+  `£` billentyűvel ugyanúgy működnek. Linuxon a bájt `#`-ként látszik.
 
 ### Gyorsítás az 1.20.4-ben
 
@@ -2077,9 +2087,17 @@ az angol gépen, és a lemezes tesztek képei egyeztek az angoléval.
 ### A jelek a képernyőn
 
 Az EPVI induláskor a gép betűkészletét veszi át. A német betűkészletben a
-`@ [ \ ] { | } ~` helyén `§ Ä Ö Ü ä ö ü ß` van. Ezeket (és a `#`-et meg a
-fordított aposztrófot) az EPVI a saját, angol alakjával rajzolja, mert vim
+`@ [ \ ] { | } ~` helyén `§ Ä Ö Ü ä ö ü ß` van. Ezeket (és a fordított
+aposztrófot) az EPVI a saját, angol alakjával rajzolja, mert vim
 parancsokhoz, reguláris kifejezésekhez és programokhoz ez kell (az 1.19.1-től).
+
+A 23h kódot az 1.20.5-től ismét a gép saját jelével rajzolja: az angol és a
+magyar gépen ez a `£`, a német gépen a `#`. Az Enterprise 128 minden
+programja (IS-BASIC, EPBASH, EPZ80, EPBA) így mutatja, ezért ugyanaz a
+fájl mindenhol ugyanúgy néz ki. A SHIFT+3 ezt a kódot írja be. Linuxon
+ugyanez a bájt `#`-ként látszik. A vim parancsai ugyanúgy működnek: a `£`
+billentyű a `#` keresés, `:b£` a másik puffer, egy `£`-tal kezdődő sor
+egy shell-szkriptben megjegyzés.
 
 Ennek következménye: egy német szöveg umlautjai a képernyőn
 `{ | } ~ [ \ ]` jelként jelennek meg. A fájlba ugyanaz a bájt kerül, mint
