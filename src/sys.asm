@@ -309,7 +309,10 @@ wait_key:
         call poll_keys
         call fifo_get
         ret nc
-        call sys_in
+        ld ix,xj_wait           ; (X: also the external joysticks)
+        call x1c
+        ret nc
+kb5:    call sys_in             ; (B = the key)
         ld a,CH_KBD
         EXOS 5
         call sys_out
@@ -336,10 +339,7 @@ poll_keys:
         ld a,c
         or a
         jr nz,.dn
-        call sys_in
-        ld a,CH_KBD
-        EXOS 5
-        call sys_out
+        call kb5
         ld a,(kq_n)
         ld e,a
         inc a

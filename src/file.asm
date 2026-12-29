@@ -25,13 +25,16 @@ file_insert:
         ld a,1
         ld (fi_opened),a
 .blk:   call pk
+        ld ix,xf_rd             ; (big machines: UTF-8 letters)
+        call x2c
+        jr c,.got
         call sys_in
         ld a,CH_FILE
         ld de,iobuf
         ld bc,IOBUF_N
         EXOS 6
         call sys_out
-        ld (fi_st),a
+.got:   ld (fi_st),a
         ; bytes read = IOBUF_N - BC
         ld hl,IOBUF_N
         or a
@@ -277,6 +280,8 @@ file_write:
 ; A = character -> iobuf (DE), LF -> CR LF if the file had CR LF.
 ; NZ = write error (A)
 wr_char:
+        cp 0x80
+        jr nc,wr_hi
         cp LF
         jr nz,.put
         ld a,(file_crlf)
@@ -300,6 +305,13 @@ wr_char:
         jr z,wr_flush
         xor a                   ; Z = ok
         ret
+wr_hi:  ld c,a                  ; 80h and up: UTF-8 (big machines)
+        ld a,(seg_x)
+        or a
+        ld a,c
+        jr z,wr_char.put
+        ld ix,xw_hi
+        jp x2c
 wr_flush:
         push hl
         ld h,d

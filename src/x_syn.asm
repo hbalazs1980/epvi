@@ -169,24 +169,27 @@ xsyn_row:
         dec d
         jr nz,.run
         jp .lp
-.com:   ld a,(hl)               ; a comment: to the end of the row
-        cp ' '
-        jr c,.c1
-        cp 0x7F
-        jr nc,.c1
-        or 0x80
-        ld (hl),a
-.c1:    inc hl
+.com:   call sy_c1              ; a comment: to the end of the row
+        inc hl
         djnz .com
         ret
 
-; (HL) = its comment glyph
+; (HL) = its comment glyph (not for the signs whose places hold the
+; accented letters: x_utf.asm)
 sy_c1:  ld a,(hl)
         cp ' '
         ret c
         cp 0x7F
         ret nc
         or 0x80
+        push hl
+        push bc
+        ld hl,ut_cd1
+        ld bc,18
+        cpir
+        pop bc
+        pop hl
+        ret z
         ld (hl),a
         ret
 ; C: a row whose first non-blank is a lone * (" * text", " */") starts
@@ -479,6 +482,7 @@ xsyn_font:
         inc h
         pop bc
         djnz .pl
+        call xu_gl              ; the accented letters
         ; bold: one pixel wider.  A letter whose inside would close up or
         ; get a gap of one pixel (D B O 0 8) keeps its normal shape
         ld l,0x20
@@ -546,6 +550,78 @@ xsyn_font:
         or a
         jr nz,.s
         djnz .g
+        ret
+
+; the accented letters (x_utf.asm): their places, base letters, marks
+ut_cd1: db 0xFB,0xFC,0xFD,0xFE,0xE0,0xDE,0xDC,0xDB,0xDD
+        db 0xC0,0xAB,0xA6,0xBC,0xBE,0xA5,0xA4,0xDF,0xBD
+ut_bs:  db 'aeiooouuuAEIOOOUUU'
+ut_mk:  db 0,0,0,0,2,4,0,2,4    ; acute, umlaut, double acute: in ut_top
+ut_top: db 0x0C,0x18,0x66,0x00,0x36,0x6C
+ut_cut: db 0,0,0,2,3,4,6,7,7    ; a capital: its rows below the mark
+xu_b:   db 0
+xu_c:   db 0
+xu_m:   db 0
+; the glyphs of the accented letters (page 2 = the font's segment)
+xu_gl:  ld c,0
+.i:     ld a,c
+        ld hl,ut_bs
+        call xu_t
+        ld (xu_b),a
+        ld a,c
+        ld hl,ut_cd1
+        call xu_t
+        ld (xu_c),a
+        ld a,c
+        cp 9
+        jr c,.m
+        sub 9
+.m:     ld hl,ut_mk
+        call xu_t
+        ld (xu_m),a
+        ld b,0                  ; the row
+.r:     ld a,b
+        cp 2
+        jr nc,.f
+        ld a,(xu_m)             ; the mark
+        add a,b
+        ld hl,ut_top
+        call xu_t
+        jr .w
+.f:     ld a,c
+        cp 9
+        ld a,b
+        jr c,.lo
+        ld hl,ut_cut
+        call xu_t
+.lo:    add a,high (font-0x4000)
+        ld h,a
+        ld a,(xu_b)
+        ld l,a
+        ld a,(hl)
+.w:     ld e,a
+        ld a,b
+        add a,high (font-0x4000)
+        ld h,a
+        ld a,(xu_c)
+        ld l,a
+        ld (hl),e
+        inc b
+        ld a,b
+        cp 9
+        jr nz,.r
+        inc c
+        ld a,c
+        cp 18
+        jr nz,.i
+        ret
+; A = (HL + A)
+xu_t:   add a,l
+        ld l,a
+        adc a,h
+        sub l
+        ld h,a
+        ld a,(hl)
         ret
 
 sy_off: db 0
@@ -772,3 +848,92 @@ br_ok:  db 0
 br_line: dw 0
 br_col: dw 0
 br_p:   dw 0
+
+; ---------------------------------------------------------------------
+; insert mode, ALT + a vowel (A = its key): an accented letter, as in
+; the EPBASH editor.  The same key again: the next letter of the vowel
+; (o: ó ö ő, u: ú ü ű), then the capitals
+xi_k:   db 0x81,0x85,0x89,0x8F,0x95     ; ALT + a e i o u
+xi_f:   db 0,1,2,3,6                    ; its first letter in ut_cd1
+xi_m:   db 1,1,1,3,3                    ; how many letters it has
+xi_lk:  db 0                            ; the last such key
+xi_lp:  dw 0                            ; the cursor after its letter
+xi_acc: ld hl,xi_k
+        ld bc,5
+        cpir
+        ret nz                          ; another ALT key: nothing
+        ld a,4
+        sub c
+        ld c,a                          ; C = the vowel
+        ld hl,xi_lk
+        ld b,(hl)
+        ld (hl),a                       ; (remembered: its index)
+        ld a,b
+        cp c
+        jr nz,.new
+        call cur_pos
+        ld de,(xi_lp)
+        or a
+        sbc hl,de
+        jr nz,.new
+        call prev_char                  ; the letter before the cursor:
+        ld hl,ut_cd1                    ; one of this vowel's?
+        ld b,18
+.f:     cp (hl)
+        jr z,.fo
+        inc hl
+        djnz .f
+        jr .new
+.fo:    ld a,18
+        sub b                           ; A = its index (0-17)
+        ld e,0
+        cp 9
+        jr c,.lo
+        sub 9
+        ld e,9
+.lo:    ld b,a
+        ld hl,xi_f
+        call xu_c2                      ; D = first of the vowel
+        ld d,a
+        ld a,b
+        sub d
+        jr c,.new
+        ld b,a
+        ld hl,xi_m
+        call xu_c2
+        cp b
+        jr z,.new
+        jr c,.new
+        inc b                           ; the next one (round)
+        ld a,b
+        cp (hl)
+        jr c,.nx
+        ld a,e                          ; after the last: the capitals
+        xor 9                           ; (and back), as in EPBASH
+        ld e,a
+        xor a
+.nx:    add a,d
+        add a,e
+        push af
+        ld ix,del_back                  ; (the undo log: from the aux code)
+        call far_a
+        pop af
+        jr .put
+.new:   ld hl,xi_f
+        call xu_c2
+.put:   ld hl,ut_cd1
+        call xu_t
+        ld ix,ins_char
+        call far_a
+        call cur_pos
+        ld (xi_lp),hl
+        ret
+; HL = table, C = index -> A = (HL+C), HL = its place
+xu_c2:  ld a,c
+        add a,l
+        ld l,a
+        adc a,h
+        sub l
+        ld h,a
+        ld a,(hl)
+        ret

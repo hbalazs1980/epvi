@@ -1,4 +1,4 @@
-# EPVI 1.20.5 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.21 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.21 | 2026-12-29 | magyar ékezetes betűk: UTF-8 fájlok olvasása és írása, gépelés ALT + magánhangzóval; a külső joystickok mozgatják a kurzort (mint az EPBASH-ban) |
 | 1.20.5 | 2026-12-29 | a 23h kód ismét a gép saját jelével látszik (angol és magyar gépen `£`), mint az Enterprise 128 többi programjában |
 | 1.20.4 | 2026-12-28 | gyorsabb indulás: a betűkészlet beolvasása egyetlen EXOS hívással |
 | 1.20.3 | 2026-12-28 | javítás: a `:help` bezárása után a fájlfa panel és az egymás melletti ablak is újrarajzolódik |
@@ -75,6 +76,24 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Újdonságok az 1.21-ben
+
+* Kérésre: az **ékezetes betűk**. Az EPINFO exportja és a Linuxon írt
+  szövegek UTF-8 kódolásúak, eddig az EPVI ezeket két furcsa jelként
+  mutatta. Most a kilenc magyar kisbetű és a kilenc nagybetű (á é í ó ö ő
+  ú ü ű, Á É Í Ó Ö Ő Ú Ü Ű) a helyén látszik, és mentéskor ugyanúgy UTF-8
+  kódolással kerül vissza a fájlba, tehát a fájl Linuxon is jó marad.
+  Részletek: „Ékezetes betűk” rész.
+* **Gépelés:** beszúró módban ALT + magánhangzó, ugyanúgy, mint az EPBASH
+  szerkesztőiben. Ugyanazt a billentyűt újra nyomva a következő változat
+  jön, a sor végén a nagybetűk: ALT+o: ó, ö, ő, Ó, Ö, Ő.
+* Kérésre: a **külső joystickok** (a gép hátulján lévő két csatlakozó)
+  is működnek, az EPBASH 1.24.1-gyel azonos kiosztással: az irányok a
+  nyilak, a gomb elengedve ENTER, a gomb + fel / le lapoz. Részletek:
+  „Külső joystick” rész. A gép beépített botkormánya eddig is a nyilakkal
+  volt azonos.
+* Mindkettő 256 KB-tól működik (a bővítő kódban van).
 
 ### Változás az 1.20.5-ben
 
@@ -829,6 +848,7 @@ Beszúró módban ezek működnek:
 | `Ctrl-U` | a sorban most beírt szöveg törlése; ha nincs ilyen, törlés a sor elejéig (a sor elején összefűz) |
 | `Ctrl-T` / `Ctrl-D` | a sor behúzása / a behúzás csökkentése |
 | `Ctrl-R "` / `Ctrl-R a` | a névtelen / az `a` regiszter tartalmának beszúrása |
+| ALT + magánhangzó | ékezetes betű (ismételve a következő: ó, ö, ő, majd a nagybetűk), lásd az „Ékezetes betűk” részt |
 | `Ctrl-N` / `Ctrl-P` | szókiegészítés: a kurzor előtti szókezdet folytatása a szövegben előre / hátra talált szavakkal. Újabb `Ctrl-N` / `Ctrl-P`: a következő jelölt, a végén visszaáll az eredeti. |
 | ESC | vissza normál módba |
 
@@ -1560,6 +1580,66 @@ változott. A parancssor használata közben nem ír.
   eszközén a swap fájl megmarad.
 
 ![Swap fájl a megnyitáskor](kepek/swap.png)
+
+### Ékezetes betűk
+
+256 KB-tól az EPVI ismeri a magyar ékezetes betűket. A fájlban UTF-8
+kódolással vannak, ahogy a Linux, a Windows és az EPINFO exportja is írja
+őket, a képernyőn pedig egy-egy betűként látszanak:
+
+![Ékezetes levél az EPVI-ben](kepek/ekezet.png)
+
+**Gépelés** beszúró módban (`i`, `a`, `o` után): ALT + a magánhangzó.
+Ugyanazt a billentyűt újra lenyomva a kurzor előtti betű a következő
+változatra cserélődik, a sor után a nagybetűk jönnek, aztán elölről:
+
+| Billentyű | Egyszer | Újra | Újra | Újra | Újra | Újra |
+|---|---|---|---|---|---|---|
+| ALT+a | á | Á | á | | | |
+| ALT+e | é | É | é | | | |
+| ALT+i | í | Í | í | | | |
+| ALT+o | ó | ö | ő | Ó | Ö | Ő |
+| ALT+u | ú | ü | ű | Ú | Ü | Ű |
+
+Ez ugyanaz a kiosztás, mint az EPBASH parancssorában és szerkesztőiben. A
+gép ALT billentyűje az emulátorban a jobb oldali Alt (AltGr).
+
+Tudnivalók:
+
+* Mentéskor az ékezetes betű két bájtként (UTF-8) kerül a fájlba, például
+  az á `C3 A1`. Ugyanazt kapod vissza, amit beolvastál.
+* Ha egy fájlban más, nem ASCII bájt is van (például más nyelv betűi vagy
+  egy bináris fájl), az EPVI a teljes fájlt változtatás nélkül, bájtonként
+  tölti be és menti vissza, ékezetek nélkül.
+* Az ékezetes betű a szövegben egy karakter: az `x` egyben törli, a `l`
+  egyben lép át rajta, a sor hossza és az oszlop szerint számol.
+* A parancssorban (`:`, `/`) és a felülíró módban (`R`) nem lehet
+  ékezetes betűt gépelni, csak beszúró módban.
+* 128 KB-on a fájl bájtonként töltődik be: az ékezetes betű két jelként
+  látszik, de mentéskor így is változatlanul kerül vissza.
+* A 9 pontsoros betűkben a jel közvetlenül a betű fölött van, az ü és az
+  ű, az ö és az ő a vonások irányáról ismerhető fel (két pont, illetve két
+  ferde vonás).
+
+### Külső joystick
+
+256 KB-tól a gép hátulján lévő két joystick-csatlakozóra dugott joystick
+billentyűként működik, ugyanúgy, mint az EPBASH 1.24.1-ben:
+
+| Joystick | Hatás |
+|---|---|
+| fel, le, balra, jobbra | a nyilak (lenyomva tartva ismétel) |
+| a gomb (elengedéskor) | ENTER |
+| gomb + fel / gomb + le | lapozás felfelé / lefelé (SHIFT + nyíl, mint `Ctrl-B` / `Ctrl-F`) |
+| gomb + balra | ESC |
+| gomb + jobbra | TAB |
+| második / harmadik gomb | ESC / TAB |
+
+A két joystick egyformán működik. Ha egyszerre két ellentétes irány
+látszik (ilyet csak egér ad), az EPVI nem vesz róla tudomást. A gép
+billentyűzetén lévő botkormány eddig is a nyilakkal volt azonos, ezt az
+EXOS intézi. Emulátorban (ep128emu) a joystick a beállított
+billentyűkkel vagy egy valódi játékvezérlővel próbálható ki.
 
 ### Beállítások
 

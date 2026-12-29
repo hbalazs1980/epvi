@@ -442,6 +442,13 @@ sf_hook:
         ld ix,s2_sf
 ; IX = a routine of the second X segment, if there is one (else Z; the
 ; routine returns NZ)
+x1c:    push hl                 ; the same for the first X segment (A kept)
+        ld hl,seg_x
+        inc (hl)
+        dec (hl)
+        jp nz,fx
+        pop hl
+        ret
 x2c:    ld a,(seg_x)
         or a
         ret z

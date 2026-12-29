@@ -151,4 +151,4 @@ X_N         equ 0x4000+x2_img_end-x2_img
 X_OFF       equ com_end-0x00F0          ; its place in the file
         ORG prog_end
         INCLUDE "vars.asm"
-        ASSERT vars_end <= 0x3F40      ; (the stack: 192 bytes, about 60 used)
+        ASSERT vars_end <= 0x3F60      ; (the stack: 160 bytes, about 60 used)

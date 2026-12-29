@@ -6,3 +6,4 @@
         INCLUDE "x_khelp.asm"
         INCLUDE "x_blit.asm"
         INCLUDE "x_sfast.asm"
+        INCLUDE "x_utf.asm"

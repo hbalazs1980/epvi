@@ -18,7 +18,6 @@ seg_t:      ds 2            ; text segments (pages 1, 2; FF = none)
 useg:       db 0            ; the undo log's own segment (0: in the text segments)
 vbig:       db 0            ; big buffer: its text segments (3-4), else 0
 wseg:       db 0            ; big buffer: the window (vsegs[wseg], vsegs[wseg+1])
-vsegs:      ds 4            ; big buffer: the text segments
 tbv:        dw 0            ; CPU address of text position 0 (mod 64K)
 tendv:      dw 0            ; CPU address of the text end (tend: clamped)
 hdr:        dw 0            ; header address (end of the last segment)
@@ -36,7 +35,6 @@ marks:      ds NMARK*2
 jl_n:       db 0            ; (after marks) jump list entries,
 jl_i:       db 0            ;   the current one
 fname:      ds 64
-dot_num:    ds 8            ; (page 0: replayed from here)
 bufv_end:
         INCLUDE "x_vars.asm"
 vbase:      dw 0
@@ -51,7 +49,6 @@ vs_side:    db 0            ;   1/2 = left/right half of a vertical split
 vs_c:       db COLS/2       ; vertical split: first column of the right window
 dg_on:      db 0            ; diff mode
 dg_buf:     ds 2            ; its buffers (left, right)
-dg_sig:     ds 8            ; their undo pointer and length at the last run
 dm_on:      db 0            ; the window being drawn is in diff mode
 dm_side:    db 0            ;   its side (window 0 / 1)
 dm_tf:      db 0            ;   filler rows above its top line
@@ -180,7 +177,6 @@ cmd_active: db 0
 cmd_prompt: db 0
 cmd_len:    db 0
 cmd_buf:    ds COLS+2
-ex_word:    ds 11
 ex_bang:    db 0
 ex_arg:     dw 0
 argname:    ds 64
@@ -256,4 +252,8 @@ seg_x2:     db 0            ; the second X segment
 nfold:      db 0            ; folds (all buffers)            ; diff + sort code (0: none)
 sub_pe:     dw 0xFFFF       ; :s///g: no empty match here (after a match)
 sub_pat:    ds 64           ; (after linebuf: room before the stack)
+ex_word:    ds 11
+dot_num:    ds 8            ; (page 0: replayed from here)
+dg_sig:     ds 8            ; diff: undo pointer and length at the last run
+vsegs:      ds 4            ; big buffer: the text segments
 vars_end:

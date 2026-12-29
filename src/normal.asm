@@ -981,6 +981,9 @@ insert_mode2:
         ld ix,rs_init           ; (Replace: no old characters kept yet)
         call far3
 .mv:    call x_ins_mark         ; where the new text starts (Ctrl-U)
+        jr .lp
+.alt:   ld ix,xi_acc
+        call x1c
 .lp:    call get_key
         call clear_msg
         cp K_ESC
@@ -1005,8 +1008,10 @@ insert_mode2:
         jr z,.tab
         cp ' '
         jr c,.ctl
-        cp 0xA0
+        cp 0x80
         jr c,.ins
+        cp 0xA0
+        jr c,.alt               ; ALT + a key: accented letters
         cp 0xC0
         jr c,.lp                ; editing / cursor keys
 .ins:   ld b,a
