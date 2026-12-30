@@ -257,14 +257,17 @@ figure{margin:3mm 0;text-align:center;break-inside:avoid}
 figure img{width:118mm;border:1px solid #333}
 figcaption{font-size:8.5pt;color:#444;margin-top:1mm}
 @page :first{margin:0;@bottom-center{content:none}}
-.cover{position:relative;height:297mm;overflow:hidden;box-sizing:border-box;padding:34mm 22mm 0;background:#0d1a3a;color:#e9eefb}
-.cover::before{content:"";display:block;height:5mm;width:100%;margin-bottom:14mm;background:linear-gradient(90deg,#e33 0 20%,#f80 20% 40%,#fd0 40% 60%,#2b5 60% 80%,#28f 80%)}
-.cover h1{font-size:46pt;margin:0;color:#fff}
-.cover .ver{font-size:15pt;color:#ffd84a;margin:1mm 0 10mm}
-.cover .sub{font-size:10.5pt;line-height:1.45;margin:0 0 8mm}
-.cover .shot{text-align:center}
-.cover .shot img{width:98mm;border:1.2mm solid #2b3f78}
-.cover img.logo{position:absolute;left:60mm;bottom:18mm;width:90mm}
+.cover{position:relative;height:297mm;box-sizing:border-box;padding:34mm 22mm 0;background:#0d1a3a;color:#e9eefb;display:grid;grid-template-columns:1fr auto;align-content:start}
+.cover>*{grid-column:1/3}
+.cover::before{content:"";grid-column:1/3;height:5mm;margin-bottom:14mm;background:linear-gradient(90deg,#e33 0 20%,#f80 20% 40%,#fd0 40% 60%,#2b5 60% 80%,#28f 80%)}
+.cover h1{grid-column:1;align-self:baseline;font-size:46pt;line-height:1.2;margin:0;padding:0;border:0;color:#fff}
+.cover h1+p{grid-column:2;align-self:baseline;font-size:15pt;line-height:1.2;color:#ffd84a;margin:0}
+.cover p{font-size:10.5pt;line-height:1.45;margin:3mm 0 0}
+.cover .figs{display:flex;justify-content:center;margin:14mm 0 0}
+.cover figure{margin:0;flex:0 0 98mm}
+.cover img{box-sizing:border-box;width:100%;border:1.2mm solid #2b3f78}
+.cover .logo{grid-column:auto;position:absolute;left:60mm;width:90mm;bottom:18mm}
+.cover .logo img{display:block;width:90mm;height:auto;border:0}
 .toc{break-before:page}
 .toc div{margin:.8mm 0}
 .toc .l2{font-weight:bold;margin-top:2.5mm}
@@ -338,12 +341,12 @@ def main():
 
     # the cover (Balazs 2026-12-30, the same in every manual of the suite):
     # name, version, one sentence, a screenshot, the logo at the foot
-    cover = ('<div class="cover"><h1>EPVI</h1><div class="ver">%s</div>'
-             '<div class="sub">Vim-szerű szövegszerkesztő osztott ablakokkal, fájlfa panellel, '
+    cover = ('<div class="cover"><h1>EPVI</h1><p>%s</p>'
+             '<p>Vim-szerű szövegszerkesztő osztott ablakokkal, fájlfa panellel, '
              'két fájl összevetésével, reguláris kifejezésekkel, szintaxiskiemeléssel, '
              'ékezetes betűkkel, valamint BASIC- és Z80-programok futtatásával, fordításával '
-             'és debuggerrel.</div><div class="shot"><img src="kepek/cimlap.png"></div>'
-             '<img class="logo" src="kepek/logo_sotet.svg"></div>' % ver)
+             'és debuggerrel.</p><div class="figs"><figure><img src="kepek/cimlap.png"></figure></div>'
+             '<div class="logo"><img src="kepek/logo_sotet.svg"></div></div>' % ver)
     page = ('<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><title>EPVI kézikönyv</title>'
             '<style>%s</style></head><body>%s%s%s</body></html>' % (CSS, cover, '\n'.join(toc), '\n'.join(d.out)))
     open(out_path, 'w', encoding='utf-8').write(page)
