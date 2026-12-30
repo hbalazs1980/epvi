@@ -257,7 +257,7 @@ figure{margin:3mm 0;text-align:center;break-inside:avoid}
 figure img{width:118mm;border:1px solid #333}
 figcaption{font-size:8.5pt;color:#444;margin-top:1mm}
 @page :first{margin:0;@bottom-center{content:none}}
-.cover{position:relative;height:296mm;overflow:hidden;box-sizing:border-box;padding:34mm 22mm 0;background:#0d1a3a;color:#e9eefb}
+.cover{position:relative;height:297mm;overflow:hidden;box-sizing:border-box;padding:34mm 22mm 0;background:#0d1a3a;color:#e9eefb}
 .cover::before{content:"";display:block;height:5mm;width:100%;margin-bottom:14mm;background:linear-gradient(90deg,#e33 0 20%,#f80 20% 40%,#fd0 40% 60%,#2b5 60% 80%,#28f 80%)}
 .cover h1{font-size:46pt;margin:0;color:#fff}
 .cover .ver{font-size:15pt;color:#ffd84a;margin:1mm 0 10mm}
