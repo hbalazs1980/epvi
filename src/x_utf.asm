@@ -6,8 +6,10 @@
 ;  the normal colour).
 ;  A file with control bytes or other bytes from 80h up is kept as it is
 ;  (ut_raw of its buffer): nothing is changed when it is written.
+;  Here also the fast loops of loading and writing (X3, help segment)
 ; =====================================================================
 UT_N    equ 18
+IO_END  equ iobuf+IOBUF_N
 ; the codes in the buffer: aeiooouuu, then the capitals (acute, acute,
 ; acute, acute, umlaut, double acute, acute, umlaut, double acute)
 ut_cod: db 0xFB,0xFC,0xFD,0xFE,0xE0,0xDE,0xDC,0xDB,0xDD
@@ -15,13 +17,42 @@ ut_cod: db 0xFB,0xFC,0xFD,0xFE,0xE0,0xDE,0xDC,0xDB,0xDD
 ; their second UTF-8 byte (the first is C3, for o" u" C5)
 ut_2nd: db 0xA1,0xA9,0xAD,0xB3,0xB6,0x91,0xBA,0xBC,0xB1
         db 0x81,0x89,0x8D,0x93,0x96,0x90,0x9A,0x9C,0xB0
+; the tables: (first byte & 4) * 16 + second byte - 80h -> the code
+; (0: none), and code - 80h -> the second byte (C5 ones: (b & DE) = 90)
+        ALIGN 128
+ut_dt:
+        db 0x00,0xC0,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xAB,0x00,0x00,0x00,0xA6,0x00,0x00
+        db 0x00,0x00,0x00,0xBC,0x00,0x00,0xBE,0x00,0x00,0x00,0xA4,0x00,0xDF,0x00,0x00,0x00
+        db 0x00,0xFB,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xFC,0x00,0x00,0x00,0xFD,0x00,0x00
+        db 0x00,0x00,0x00,0xFE,0x00,0x00,0xE0,0x00,0x00,0x00,0xDC,0x00,0xDB,0x00,0x00,0x00
+        db 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00
+        db 0xA5,0xDE,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00
+        db 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00
+        db 0xBD,0xDD,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00
+        ALIGN 128
+ut_et:
+        db 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00
+        db 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00
+        db 0x00,0x00,0x00,0x00,0x9A,0x90,0x8D,0x00,0x00,0x00,0x00,0x89,0x00,0x00,0x00,0x00
+        db 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x93,0xB0,0x96,0x00
+        db 0x81,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00
+        db 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xBC,0xBA,0xB1,0x91,0x9C
+        db 0xB6,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00
+        db 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xA1,0xA9,0xAD,0xB3,0x00
 ut_raw: ds NBUF                 ; 1: this buffer is kept as it is
 ut_pend: db 0                   ; a first byte from the end of the last block
 ut_bad: db 0
+ut_any: db 0                    ; letters decoded in this load
+xw_n:   dw 0                    ; write: bytes of the piece left
+xw_f:   db 0                    ; bit 0: CR LF, bit 1: kept as it is
+xw_r:   db 0                    ; the run
+xw_s:   dw 0                    ; its start in iobuf
 
 ; file_insert's block read (instead of EXOS 6 into iobuf): A = EXOS
-; status, BC = IOBUF_N - bytes in iobuf.  CF = done here
-xf_rd:  ld a,(fi_opened)
+; status, BC = IOBUF_N - bytes in iobuf.  CF = done here.  Without the
+; undo log and with room in the gap the block goes straight into the
+; text (then BC = IOBUF_N: nothing is left for file_insert)
+x3_rd:  ld a,(fi_opened)
         dec a
         jr nz,.go
         ld a,2                  ; the first block of a load
@@ -29,6 +60,7 @@ xf_rd:  ld a,(fi_opened)
         xor a
         ld (ut_pend),a
         ld (ut_bad),a
+        ld (ut_any),a
         ld hl,(fi_start)        ; the buffer was empty: a new file
         ld a,h
         or l
@@ -48,14 +80,24 @@ xf_rd:  ld a,(fi_opened)
         EXOS 6
         call sys_out
         ld (fi_st),a
-        ; DE = the end of what is in iobuf
-        ld hl,iobuf+IOBUF_N
+        ld hl,IO_END
         or a
         sbc hl,bc
-        ex de,hl                ; DE = end
+        ex de,hl                ; DE = the end of what is in iobuf
         xor a
         ld (ut_pend),a
-        ld hl,iobuf             ; HL = read, IX = write
+        ld a,(log_off)          ; the fast way?
+        or a
+        jr z,.cmp
+        ld hl,(ge)
+        ld bc,(gs)
+        or a
+        sbc hl,bc
+        ld a,h                  ; a whole block fits
+        or a
+        jp nz,xl_fast
+; the slow way: the letters in iobuf itself (HL reads, IX writes)
+.cmp:   ld hl,iobuf
         ld ix,iobuf
 .lp:    call ut_eob
         jr z,.end
@@ -68,25 +110,18 @@ xf_rd:  ld a,(fi_opened)
         ld a,c
         cp 9                    ; below TAB: a binary file
         jr nc,.hi
-.bad:   push hl
-        call ut_slot
-        inc a
-        ld (hl),a
-        ld (ut_bad),a
-        pop hl
+.bad:   call ut_mkbad
         jr .put
 .hi:    cp 0x80
         jr c,.put
-        cp 0xC3
-        jr z,.lead
-        cp 0xC5
-        jr nz,.bad
-.lead:  call ut_eob               ; the second byte: in the next block?
+        call ut_eob             ; the second byte: in the next block?
         jr nz,.two
         ld a,(fi_st)
         or a
-        jr nz,.bad             ; (the end of the file)
+        jr nz,.bad              ; (the end of the file)
         ld a,c
+        call ut_isl
+        jr nz,.bad
         ld (ut_pend),a
         jr .end
 .two:   ld b,(hl)
@@ -94,19 +129,141 @@ xf_rd:  ld a,(fi_opened)
         jr nz,.bad
         inc hl
         ld c,a
-        jr .put
 .put:   ld (ix+0),c
         inc ix
         jr .lp
 .end:   push ix                 ; BC = IOBUF_N - bytes
         pop de
-        ld hl,iobuf+IOBUF_N
+        ld hl,IO_END
         or a
         sbc hl,de
         ld b,h
         ld c,l
         ld a,(fi_st)
         scf
+        ret
+
+; the fast way: iobuf (up to DE) straight into the gap, as file_insert
+; does (CR dropped, LFs counted), the letters decoded on the way
+xl_fast:
+        ex de,hl
+        ld bc,iobuf
+        or a
+        sbc hl,bc               ; HL = bytes (0-256)
+        ld a,h
+        or l
+        jr z,.dn
+        ld b,l                  ; (256: B = 0)
+        ld hl,iobuf
+        ld de,(gs)
+.f:     ld a,(hl)
+        inc hl
+        cp 14
+        jr c,.ctl
+        cp 0x80
+        jr nc,.hi
+.s:     ld (de),a
+        inc de
+.n:     djnz .f
+.e:     ld (gs),de
+.dn:    ld bc,IOBUF_N
+        ld a,(fi_st)
+        scf
+        ret
+.ctl:   cp LF
+        jr z,.lf
+        cp 13
+        jr z,.cr
+        cp 9
+        jr nc,.s
+.bad:   ld c,a                  ; a binary file: from here as it is
+        call ut_mkbad
+        ld a,c
+        jr .s
+.cr:    ld a,1
+        ld (file_crlf),a
+        jr .n
+.lf:    ld (de),a
+        inc de
+        push hl
+        ld hl,(tot_lf)
+        inc hl
+        ld (tot_lf),hl
+        ld hl,(cur_line)
+        inc hl
+        ld (cur_line),hl
+        pop hl
+        jr .n
+.hi:    cp 0xC3
+        jr z,.ld
+        cp 0xC5
+        jr nz,.bad
+.ld:    ld c,a
+        ld a,(ut_bad)
+        or a
+        ld a,c
+        jr nz,.s                ; (kept as it is)
+        dec b                   ; the second byte
+        jr z,.last
+        and 4                   ; C3: 0, C5: 64
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        ld c,a
+        ld a,(hl)
+        sub 0x80
+        cp 0x40
+        jr nc,.nd
+        or c
+        push hl
+        ld hl,ut_dt
+        or l
+        ld l,a
+        ld a,(hl)
+        pop hl
+        or a
+        jr z,.nd
+        ld (ut_any),a
+        inc hl
+        jp .s                   ; (djnz counts the first byte)
+.nd:    inc b
+        dec hl
+        ld a,(hl)
+        inc hl
+        jp .bad
+.last:  ld a,(fi_st)            ; the last byte of the block
+        or a
+        ld a,c
+        jr z,.hold
+        call ut_mkbad           ; (and of the file)
+        ld (de),a
+        inc de
+        jp .e
+.hold:  ld (ut_pend),a          ; the next block decodes it
+        jp .e
+
+; Z = A is a first byte (C3, C5)
+ut_isl: cp 0xC3
+        ret z
+        cp 0xC5
+        ret
+
+; this buffer is kept as it is from now (all registers kept but F).
+; Not after letters were decoded: those must go back as UTF-8, the odd
+; bytes then stay as they are one by one
+ut_mkbad:
+        push af
+        ld a,(ut_any)
+        or a
+        jr nz,.x
+        push hl
+        call ut_slot
+        inc a
+        ld (hl),a
+        ld (ut_bad),a
+        pop hl
+.x:     pop af
         ret
 
 ; Z = HL is at DE
@@ -118,31 +275,36 @@ ut_eob: ld a,l
         ret
 
 ; C = first byte, B = second -> A = its code, Z; NZ = not one of ours
-ut_dec: push hl
-        push de
-        ld hl,ut_2nd
-        ld e,0
-.f:     ld a,(hl)
-        cp b
-        jr nz,.n
-        call ut_lead
-        cp c
-        jr z,.y
-.n:     inc hl
-        inc e
-        ld a,e
-        cp UT_N
-        jr nz,.f
-        or a                    ; (NZ)
-        jr .x
-.y:     ld hl,ut_cod
-        ld d,0
-        add hl,de
+ut_dec: ld a,c
+        call ut_isl
+        ret nz
+        and 4
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        ld (ut_t),a
+        ld a,b
+        sub 0x80
+        cp 0x40
+        jr nc,.no
+        push hl
+        ld hl,ut_t
+        or (hl)
+        ld hl,ut_dt
+        or l
+        ld l,a
         ld a,(hl)
-        cp a                    ; Z
-.x:     pop de
         pop hl
+        or a
+        jr z,.no
+        ld (ut_any),a
+        cp a                    ; Z
         ret
+.no:    or 1                    ; NZ
+        ret
+ut_t:   db 0
+
 ; E = index -> A = its first byte
 ut_lead: ld a,e
         cp 9
@@ -168,36 +330,176 @@ ut_slot: ld hl,cur_buf            ; (an aux variable)
         xor a
         ret
 
-; wr_char for A = 80h and up: the UTF-8 bytes back.  Z = ok
-xw_hi:  push hl                  ; (C = the byte: x2c took A)
+; wr_char for C = 80h and up: the UTF-8 bytes back.  Z = ok
+x3_whi: push hl
         call ut_slot
         or (hl)
         pop hl
         ld a,c
         jp nz,wr_char.put       ; a file kept as it is
-        push hl
-        ld hl,ut_cod
-        ld b,UT_N
-.f:     cp (hl)
-        jr z,.y
-        inc hl
-        djnz .f
-        pop hl
-        jp wr_char.put          ; another byte: as it is
-.y:     ld a,UT_N               ; E = index
-        sub b
+        call ut_enc             ; -> C, B
+        ld a,c
+        jp nz,wr_char.put       ; another byte: as it is
+        push bc
+        call wr_char.put
+        pop bc
+        ret nz
+        ld a,b
+        jp wr_char.put
+; C = a byte -> C = the first UTF-8 byte, B = the second, Z; NZ = not ours
+ut_enc: push hl
         push de
+        ld a,c
+        ld hl,ut_cod
+        ld bc,UT_N
+        cpir
+        jr nz,.no
+        ld a,UT_N-1
+        sub c                   ; (cpir: C = the ones after it)
         ld e,a
         ld d,0
         ld hl,ut_2nd
         add hl,de
         ld b,(hl)
         call ut_lead
-        pop de
+        ld c,a
+        cp a
+        jr .x
+.no:    ld c,a                  ; (NZ)
+.x:     pop de
         pop hl
-.two:   push bc
-        call wr_char.put
-        pop bc
-        ret nz
+        ret
+
+; ---------------------------------------------------------------------
+; the fast write.  x3_wbig: big buffers, the piece fw_n bytes at HL;
+; x3_wsm: a 1-2 segment buffer, all its text.  DE = the place in iobuf.
+; CF; Z = ok, else NZ and A = error
+x3_wsm: ld hl,(gs)
+        ld bc,TB
+        or a
+        sbc hl,bc
+        ld b,h
+        ld c,l
+        ld hl,TB
+        call xw_pc
+        jr nz,.e
+        ld hl,(tend)
+        ld bc,(ge)
+        or a
+        sbc hl,bc
+        ld b,h
+        ld c,l
+        ld hl,(ge)
+        call xw_pc
+.e:     scf
+        ret
+x3_wbig: ld bc,(fw_n)
+        call xw_pc
+        scf
+        ret
+; HL = text, BC = bytes: into iobuf (DE), flushed when full.  Z = ok.
+; A run is at most half the room in iobuf: a byte becomes two at most
+xw_pc:  ld (xw_n),bc
+        push hl
+        call ut_slot
+        or (hl)
+        add a,a                 ; bit 1: kept as it is
+        ld c,a
+        ld a,(file_crlf)
+        or a
+        jr z,.c0
+        set 0,c
+.c0:    ld a,c
+        ld (xw_f),a
+        pop hl
+.ch:    ld bc,(xw_n)
         ld a,b
-        jp wr_char.put
+        or c
+        ret z
+        push hl
+        ld hl,IO_END
+        or a
+        sbc hl,de               ; the room (1-256)
+        srl h
+        rr l
+        ld a,l                  ; half of it (0-128)
+        pop hl
+        or a
+        jr nz,.r0
+        call .fl                ; (one byte of room: write it out)
+        ret nz
+        jr .ch
+.r0:    inc b
+        dec b
+        jr nz,.r2               ; (256 bytes or more left)
+        cp c
+        jr c,.r2
+        ld a,c
+.r2:    ld (xw_r),a
+        ld b,a
+        ld (xw_s),de
+        ld a,(xw_f)
+        ld c,a
+.l:     ld a,(hl)
+        inc hl
+        cp LF
+        jr z,.lf
+        cp 0x80
+        jr nc,.hi
+.s:     ld (de),a
+        inc de
+        djnz .l
+        push hl                 ; the run done: off the count of the
+        ld hl,(xw_n)            ; piece, onto wr_bytes
+        ld a,(xw_r)
+        ld c,a
+        ld b,0
+        or a
+        sbc hl,bc
+        ld (xw_n),hl
+        ld h,d
+        ld l,e
+        ld bc,(xw_s)
+        or a
+        sbc hl,bc
+        ld bc,(wr_bytes)
+        add hl,bc
+        ld (wr_bytes),hl
+        pop hl
+        jr .ch
+.lf:    bit 0,c
+        jr z,.s
+        ld a,13
+        ld (de),a
+        inc de
+        ld a,LF
+        jr .s
+.hi:    bit 1,c
+        jr nz,.s
+        push hl
+        ld hl,ut_et
+        sub 0x80
+        or l
+        ld l,a
+        ld a,(hl)
+        pop hl
+        or a
+        jr z,.raw
+        push af
+        and 0xDE
+        cp 0x90
+        ld a,0xC5
+        jr z,.c5
+        ld a,0xC3
+.c5:    ld (de),a
+        inc de
+        pop af
+        jr .s
+.raw:   dec hl
+        ld a,(hl)
+        inc hl
+        jr .s
+.fl:    push bc
+        call wr_flush
+        pop bc
+        ret

@@ -157,7 +157,7 @@ xl_try: call sys_in
         ld de,iobuf
         EXOS 1
         or a
-        jr nz,.no
+        jp nz,.no
         ld hl,X_OFF             ; the pointer: X_OFF
         ld (iobuf+0x80),hl
         ld hl,0
@@ -195,6 +195,14 @@ xl_try: call sys_in
         ld a,CH_FILE
         ld de,0x4000
         ld bc,X_N
+        EXOS 6
+        or a
+        jr nz,.cl
+        ld a,(seg_yk)           ; the third part: the yank area of the help
+        out (0xB2),a            ; segment (in page 2 now)
+        ld a,CH_FILE
+        ld de,x3_img-0x4000
+        ld bc,X3_N
         EXOS 6
 .cl:
         push af

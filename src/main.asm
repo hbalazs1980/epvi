@@ -119,7 +119,7 @@ init_end:
         INCLUDE "x_ascgl.inc"
         ENT
         ASSERT init_start >= YANK_B
-        ASSERT init_end <= YANK_E
+        ASSERT init_end <= DOT_B        ; (no keys are recorded before it ends)
         ASSERT asc_end <= DOT_B
 com_end     equ a3_load+A3N+asc_end-init_start
 dtx         equ aux3_end                ; NP x (startA, endA, startB, endB)
@@ -148,7 +148,17 @@ x2_img_end:
         ASSERT x2_img_end <= 0x10000
         SAVEBIN "../build/epvi_x2.bin",0xC000,x2_img_end-x2_img
 X_N         equ 0x4000+x2_img_end-x2_img
+; the third part (big machines): code read after the second one into
+; the help segment's yank area (a big machine keeps the registers in a
+; segment of their own), run in page 3 via far3
+        ORG YANK_B
+x3_img:
+        INCLUDE "x3_main.asm"
+x3_img_end:
+        ASSERT x3_img_end <= init_start  ; (read while the init code runs)
+        SAVEBIN "../build/epvi_x3.bin",x3_img,x3_img_end-x3_img
+X3_N        equ x3_img_end-x3_img
 X_OFF       equ com_end-0x00F0          ; its place in the file
         ORG prog_end
         INCLUDE "vars.asm"
-        ASSERT vars_end <= 0x3F60      ; (the stack: 160 bytes, about 60 used)
+        ASSERT vars_end <= 0x3F78      ; (the stack: 136 bytes, about 60 used)

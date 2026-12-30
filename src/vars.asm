@@ -184,21 +184,7 @@ search_pat: ds 64
 pat_len:    db 0
 search_dir: db 0
 s_dir:      db 0
-s_len:      dw 0
-s_start:    dw 0
-s_p:        dw 0
-s_wrap:     db 0
-s_cnt:      dw 0
-sub_g:      db 0
-sub_n:      dw 0
-sub_end:    dw 0
-sub_last:   dw 0
 sub_rep:    ds 64
-rep_len:    db 0
-fi_name:    dw 0
-fi_start:   dw 0
-ld_bytes:   dw 0
-wr_bytes:   dw 0
 iobuf:      ds 256
 g_pat:      ds 64           ; (moved from the aux variables)
 
@@ -256,4 +242,18 @@ ex_word:    ds 11
 dot_num:    ds 8            ; (page 0: replayed from here)
 dg_sig:     ds 8            ; diff: undo pointer and length at the last run
 vsegs:      ds 4            ; big buffer: the text segments
+s_len:      dw 0
+s_start:    dw 0
+s_p:        dw 0
+s_wrap:     db 0
+s_cnt:      dw 0
+sub_g:      db 0
+sub_n:      dw 0
+sub_end:    dw 0
+sub_last:   dw 0
+rep_len:    db 0
+fi_name:    dw 0
+fi_start:   dw 0
+ld_bytes:   dw 0
+wr_bytes:   dw 0
 vars_end:

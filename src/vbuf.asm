@@ -1102,6 +1102,11 @@ fw_big: ld hl,0
         ld (fw_v),hl
         pop hl
         call vm_p1
+        ld ix,xw_t1             ; (X: the whole piece at once)
+        call x2c
+        jr nc,.ch
+        ret nz
+        jr .run
 .ch:    ld a,(hl)
         inc hl
         call wr_char

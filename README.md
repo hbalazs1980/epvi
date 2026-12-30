@@ -1,4 +1,4 @@
-# EPVI 1.21 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.21.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.21.1 | 2026-12-30 | gyorsabb fájlbetöltés és mentés (a mentés kétszer olyan gyors), javítás: egy ékezetes fájl, amelyben később egy szokatlan bájt jön, megtartja az ékezeteit |
 | 1.21 | 2026-12-29 | magyar ékezetes betűk: UTF-8 fájlok olvasása és írása, gépelés ALT + magánhangzóval; a külső joystickok mozgatják a kurzort (mint az EPBASH-ban) |
 | 1.20.5 | 2026-12-29 | a 23h kód ismét a gép saját jelével látszik (angol és magyar gépen `£`), mint az Enterprise 128 többi programjában |
 | 1.20.4 | 2026-12-28 | gyorsabb indulás: a betűkészlet beolvasása egyetlen EXOS hívással |
@@ -76,6 +77,36 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Gyorsítás és javítás az 1.21.1-ben
+
+* Kérésre: gyorsabb betöltés és mentés. Az 1.21 ékezetkezelése bájtonként
+  külön lépésben dolgozott, ettől a betöltés majdnem kétszer olyan lassú
+  lett. Most egyetlen ciklus ellenőrzi az ékezeteket és teszi a szöveget a
+  pufferbe, a mentés pedig darabonként, táblázatból alakítja vissza a
+  betűket. Mérés emulátorban, 1 MB-on, egy 60 KB-os fájllal:
+
+  | | 1.20.5 | 1.21 | 1.21.1 |
+  |---|---|---|---|
+  | betöltés, ékezet nélkül | 4,1 s | 7,3 s | 4,1 s |
+  | betöltés, sok ékezettel | 4,0 s | 8,2 s | 4,3 s |
+  | mentés, ékezet nélkül | 5,9 s | 6,2 s | 2,8 s |
+  | mentés, sok ékezettel | 5,8 s | 10 s | 3,1 s |
+
+  A betöltés idejének közel a fele maga az EXOS fájlolvasása, ezen az EPVI
+  nem tud változtatni. Valódi gépen, SD kártyáról az EXOS része más lehet.
+* Javítás: ha egy ékezetes UTF-8 fájlban később egy szokatlan bájt jött
+  (vezérlőkód vagy más kódolású betű), az 1.21 onnan a fájlt bájtonként
+  kezelte, a már beolvasott ékezetes betűk viszont mentéskor egy bájtként
+  kerültek vissza. Most ilyenkor az ékezetes betűk UTF-8 kódolással
+  kerülnek vissza, a szokatlan bájtok pedig változatlanul.
+* A gyors ciklusok és az UTF-8 kód egy harmadik kiegészítő részbe kerültek
+  (az `EPVI.COM` végén, a súgószegmens szabad részébe töltődik), mert a
+  többi helyen már nem volt hely. Ez is 256 KB-tól működik, 128 KB-on
+  minden a régi.
+* Ellenőrzés: 56 különböző fájl (ékezetes, bináris, Latin-2, csak LF
+  sorvégű, ékezet a 256 bájtos blokkok határán, 100 KB-os) betöltve és
+  elmentve bájtra ugyanazt adja, mint az 1.20.5.
 
 ### Újdonságok az 1.21-ben
 
@@ -1609,8 +1640,11 @@ Tudnivalók:
 * Mentéskor az ékezetes betű két bájtként (UTF-8) kerül a fájlba, például
   az á `C3 A1`. Ugyanazt kapod vissza, amit beolvastál.
 * Ha egy fájlban más, nem ASCII bájt is van (például más nyelv betűi vagy
-  egy bináris fájl), az EPVI a teljes fájlt változtatás nélkül, bájtonként
-  tölti be és menti vissza, ékezetek nélkül.
+  egy bináris fájl), és ez az első ékezetes betű előtt jön, az EPVI a
+  teljes fájlt változtatás nélkül, bájtonként tölti be és menti vissza,
+  ékezetek nélkül. Ha csak az ékezetes betűk után jön, az ékezetes betűk
+  UTF-8 kódolással maradnak, a szokatlan bájtok pedig egyenként
+  változatlanul kerülnek vissza.
 * Az ékezetes betű a szövegben egy karakter: az `x` egyben törli, a `l`
   egyben lép át rajta, a sor hossza és az oszlop szerint számol.
 * A parancssorban (`:`, `/`) és a felülíró módban (`R`) nem lehet
@@ -2264,6 +2298,11 @@ Az 1.18-tól egy második kiegészítő szegmens is van (`src/x2_main.asm`:
 `x_tree`, `x_khelp` és a `tools/mkkhelp.py`-vel készülő `src/khelp.inc`),
 `build/epvi_x2.bin`, az első után fűzve; a beolvasás a kettőt egyben,
 az 1. és 2. lapra olvassa. Az első szegmensből a `fx2` hívja.
+Az 1.21.1-től van egy harmadik rész is (`src/x3_main.asm`: az UTF-8 kód
+és a gyors betöltő és mentő ciklus), `build/epvi_x3.bin`, a második után
+fűzve. A súgószegmens regiszterterületére töltődik (`YANK_B`-től), mert
+256 KB felett a regiszterek saját szegmenst kapnak, így ez a rész ott
+szabad. A `far3` hívja, a második szegmens rövid átjáróin keresztül.
 Az 1.19-től itt van a gyors sorkirajzolás is (`src/x_blit.asm`: csak a
 sor megváltozott oszlopai, kibontott ciklussal; a képernyőadat-szegmens
 közben az 1. lapon van), az első szegmensben pedig a gyors sorépítés

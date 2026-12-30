@@ -242,7 +242,12 @@ file_write:
         pop af
         jr nz,.err
         jr .end
-.sm:    ld hl,TB
+.sm:    ld ix,xw_t2             ; (X: all at once)
+        call x2c
+        jr nc,.sm0
+        jr nz,.err
+        jr .end
+.sm0:   ld hl,TB
 .lp:    ; HL = phys pointer
         push de
         ld de,(gs)
