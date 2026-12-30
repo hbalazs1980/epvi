@@ -235,7 +235,7 @@ def split_readme(text):
 CSS = """
 @page{size:A4;margin:15mm 15mm 16mm 15mm;
   @bottom-center{content:counter(page);font:8pt "DejaVu Sans";color:#666}}
-body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:9.6pt;color:#111;line-height:1.38}
+body{margin:0;font-family:"DejaVu Sans",Arial,sans-serif;font-size:9.6pt;color:#111;line-height:1.38}
 h1{font-size:22pt;color:#0a6a3d;margin:0}
 h2{font-size:15pt;color:#0a6a3d;border-bottom:2px solid #0a6a3d;padding-bottom:1mm;margin:0 0 3mm}
 h2.chap{break-before:page}
@@ -256,13 +256,15 @@ li{margin:.6mm 0}
 figure{margin:3mm 0;text-align:center;break-inside:avoid}
 figure img{width:118mm;border:1px solid #333}
 figcaption{font-size:8.5pt;color:#444;margin-top:1mm}
-.cover{height:262mm;display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative}
-.cover h1{font-size:34pt}
-.cover .sub{font-size:14pt;color:#333;margin:3mm 0 0}
-.cover .ver{font-size:14pt;color:#333;margin:2mm 0 8mm}
-.cover img{width:150mm;margin:0 auto;border:1px solid #333}
-.cover .bid{margin-top:4mm;font-size:8.5pt;color:#777}
-.cover img.logo{position:absolute;left:50%;bottom:-2mm;width:90mm;margin-left:-45mm;border:0}
+@page :first{margin:0;@bottom-center{content:none}}
+.cover{position:relative;height:296mm;overflow:hidden;box-sizing:border-box;padding:34mm 22mm 0;background:#0d1a3a;color:#e9eefb}
+.cover::before{content:"";display:block;height:5mm;width:100%;margin-bottom:14mm;background:linear-gradient(90deg,#e33 0 20%,#f80 20% 40%,#fd0 40% 60%,#2b5 60% 80%,#28f 80%)}
+.cover h1{font-size:46pt;margin:0;color:#fff}
+.cover .ver{font-size:15pt;color:#ffd84a;margin:1mm 0 10mm}
+.cover .sub{font-size:10.5pt;line-height:1.45;margin:0 0 5mm}
+.cover .shot{text-align:center}
+.cover .shot img{width:98mm;border:1.2mm solid #2b3f78}
+.cover img.logo{position:absolute;left:60mm;bottom:18mm;width:90mm}
 .toc{break-before:page}
 .toc div{margin:.8mm 0}
 .toc .l2{font-weight:bold;margin-top:2.5mm}
@@ -334,12 +336,14 @@ def main():
                    % (lvl, sid, html.escape(t), pages.get(sid, '')))
     toc.append('</div>')
 
-    # the cover: the version under the subtitle, the Enterprise One Two
-    # Eight logo 18 mm above the foot of the page, as in EPSUITE (2026-12-30)
-    cover = ('<div class="cover"><h1>EPVI</h1><div class="sub">vim-szerű szövegszerkesztő Enterprise 128-ra'
-             '<br>Kézikönyv</div><div class="ver">%s</div><img src="kepek/vsplit.png">%s'
-             '<img class="logo" src="kepek/logo.svg"></div>'
-             % (ver, ('<div class="bid">%s</div>' % html.escape(build)) if build else ''))
+    # the cover (Balazs 2026-12-30, the same in every manual of the suite):
+    # name, version, one sentence, a screenshot, the logo at the foot
+    cover = ('<div class="cover"><h1>EPVI</h1><div class="ver">%s</div>'
+             '<div class="sub">Vim-szerű szövegszerkesztő osztott ablakokkal, fájlfa panellel, '
+             'két fájl összevetésével, reguláris kifejezésekkel, szintaxiskiemeléssel, '
+             'ékezetes betűkkel, valamint BASIC- és Z80-programok futtatásával, fordításával '
+             'és debuggerrel.</div><div class="shot"><img src="kepek/cimlap.png"></div>'
+             '<img class="logo" src="kepek/logo_sotet.svg"></div>' % ver)
     page = ('<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><title>EPVI kézikönyv</title>'
             '<style>%s</style></head><body>%s%s%s</body></html>' % (CSS, cover, '\n'.join(toc), '\n'.join(d.out)))
     open(out_path, 'w', encoding='utf-8').write(page)
