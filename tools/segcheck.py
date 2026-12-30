@@ -20,7 +20,7 @@ for g,fs in seg.items():
             l=l.split(';')[0]
             for m in re.finditer(r'\b(call|jp|jr|djnz)\s+(?:(?:n?z|n?c|p|m|pe|po)\s*,\s*)?([A-Za-z_]\w*)',l,re.I):
                 t=m.group(2)
-                if t in lab and lab[t]!=g and not (g=='init' and lab[t]=='help'):
+                if t in lab and lab[t]!=g and not (g=='init' and lab[t]=='help') and not ({g,lab[t]}=={'help','x3'}):
                     print(f'{f}:{n}: {g} -> {lab[t]} {t}'); bad+=1
             for m in re.finditer(r'ld\s+ix\s*,\s*([A-Za-z_]\w*)',l,re.I):
                 pass

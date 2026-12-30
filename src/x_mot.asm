@@ -819,9 +819,12 @@ h_putc: ld hl,(cur_line)
 ; resident part answers the command string BASHR with B = segment,
 ; DE = address of its store; byte 0 <> 0 = it waits for our exit.  At +4
 ; go: 0, "RUNB", the file name, 0, the keys typed when EPVI comes back, 0.
-h_run:  ld hl,.rb               ; (CF: :debug, the shell starts EPZ80)
-        jr nc,.r
-        ld l,low .db
+h_run:  ld hl,.db               ; (CF: :debug, the shell starts EPZ80)
+        jr c,.r
+        ld l,low .rb
+        ld a,(seg_x)            ; :run! on a .BAS: compiled first
+        or a                    ; (basc; x3_rc in the yank area)
+        call nz,x3_rc
 .r:     ld (.p+1),hl
         ld a,(fname)
         or a
@@ -890,5 +893,6 @@ h_run:  ld hl,.rb               ; (CF: :debug, the shell starts EPZ80)
 .cs:    db 5,'BASHR'
 .rb:    db 0,'RUNB'
 .db:    db 0,'DBUG'
+.rc:    db 0,'RUNC'
         ASSERT high .rb == high .db
 .ms:    db 'E: needs EPBASH',0

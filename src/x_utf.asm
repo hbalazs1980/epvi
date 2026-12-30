@@ -685,3 +685,30 @@ x3_penc:
         jp nz,ut_enc
         inc a                   ; (NZ)
         ret
+
+; :run! (h_run, the same segment): on a .BAS file HL = h_run.rc, the
+; request that the shell compiles it with basc and runs the .COM
+x3_rc:  ld a,(ex_bang)
+        or a
+        ret z
+        push hl
+        ld hl,fname
+        ld e,(hl)
+        ld d,0
+        add hl,de               ; its last letter
+        ld de,.ext+3
+        ld b,4
+.x:     ld a,(hl)
+        or 0x20
+        ex de,hl
+        cp (hl)
+        ex de,hl
+        dec hl
+        dec de
+        jr nz,.nb
+        djnz .x
+.nb:    pop hl
+        ret nz
+        ld hl,h_run.rc
+        ret
+.ext:   db '.bas'

@@ -1,4 +1,4 @@
-# EPVI 1.21.2 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.22 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.22 | 2026-12-30 | `:run!`: a `.bas` fájlt az EPBASH `basc` fordítójával lefordítja és futtatja, a `bash.rc` átírása nélkül |
 | 1.21.2 | 2026-12-30 | javítások a teljes csomag mélytesztje után: a `:%s` nagy fájlon lefagyott (1.21 óta), a 63 KB-nál nagyobb ékezetes fájl részekben is ékezetes; ékezetes betű a `:` `/` `?` sorban, a `~` `gU` `gu` az ékezetes betűket is váltja |
 | 1.21.1 | 2026-12-30 | gyorsabb fájlbetöltés és mentés (a mentés kétszer olyan gyors), javítás: egy ékezetes fájl, amelyben később egy szokatlan bájt jön, megtartja az ékezeteit |
 | 1.21 | 2026-12-29 | magyar ékezetes betűk: UTF-8 fájlok olvasása és írása, gépelés ALT + magánhangzóval; a külső joystickok mozgatják a kurzort (mint az EPBASH-ban) |
@@ -78,6 +79,19 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Újdonság az 1.22-ben
+
+* Kérésre: **fordítás egy paranccsal.** A `:run!` ugyanúgy menti a fájlt
+  és átadja az EPBASH-nak, mint a `:run`, de egy `.bas` programot nem a
+  BASIC-ben indít el, hanem a shell `basc` parancsával gyors `.COM`
+  programmá fordítja (a `.bas` mellé, ugyanazzal a névvel), és rögtön
+  futtatja. Utána egy billentyűre visszajössz az EPVI-be. Fordítási hibánál
+  az EPVI a hibás sorra áll, a hiba a státuszsorban látszik. Eddig ehhez a
+  `bash.rc`-be `BASRUN=basc` kellett, és akkor a `:run` is mindig fordított;
+  most a kettő egymás mellett van: `:run` a BASIC-ben, `:run!` lefordítva.
+* Kell hozzá az EPBASH 1.27 vagy újabb, és legalább 256 KB memória (a
+  fordítónak).
 
 ### Javítások az 1.21.2-ben
 
@@ -1178,6 +1192,7 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | `:wa` | minden módosított puffer mentése |
 | `:qa` / `:qa!` | kilépés (ha valami nincs mentve, nem lép ki) / kilépés mentés nélkül |
 | `:wqa` `:xa` | minden módosított puffer mentése és kilépés |
+| `:run!` | `.bas` fájl: lefordítja az EPBASH `basc` parancsával, és futtatja a kész `.COM`-ot (EPBASH 1.27-től); utána vissza az EPVI-be, fordítási hibánál a hibás sorra |
 | `:run` | program futtatása az EPBASH shell-lel: mentés (ha módosult), kilépés, a shell a kiterjesztés szerint dönt. `.bas`: elindítja az IS-BASIC-et és begépeli a `RUN "fájl"` parancsot; a BASIC-ben az `:epvi` hoz vissza az EPVI-be (ugyanaz a fájl, ugyanaz a sor), a `:bash` a shellbe. `.asm` `.z80` `.s`: a shell `asm` parancsa lefordítja és futtatja, utána vissza az EPVI-be; fordítási hibánál a hibás sorra, a hibaüzenet a státuszsorban. Lásd lent. |
 | `:deb` `:debug` | Z80 assembler forrás betöltése az oktató és debugger programba (EPZ80) az EPBASH shell-lel, léptetve futtatáshoz; kilépéskor vissza az EPVI-be. Lásd lent. |
 | `:ec szöveg` `:echo szöveg` | a szöveg kiírása a státuszsorba (a következő billentyűig marad; a shell így adja át a fordítási hibát) |
