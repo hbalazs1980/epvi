@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.23 | 2026-12-31 | bárhonnan indítható: az `EPVI.RC`-t a program mellől is beolvassa (például `Q:\BIN`); a `/` a fájlnevekben `\` lesz; nem létező mappába mentésnél megkérdezi, létrehozza-e |
 | 1.22 | 2026-12-30 | `:run!`: a `.bas` fájlt az EPBASH `basc` fordítójával lefordítja és futtatja, a `bash.rc` átírása nélkül |
 | 1.21.2 | 2026-12-30 | javítások a teljes csomag mélytesztje után: a `:%s` nagy fájlon lefagyott (1.21 óta), a 63 KB-nál nagyobb ékezetes fájl részekben is ékezetes; ékezetes betű a `:` `/` `?` sorban, a `~` `gU` `gu` az ékezetes betűket is váltja |
 | 1.21.1 | 2026-12-30 | gyorsabb fájlbetöltés és mentés (a mentés kétszer olyan gyors), javítás: egy ékezetes fájl, amelyben később egy szokatlan bájt jön, megtartja az ékezeteit |
@@ -79,6 +80,26 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Újdonságok az 1.23-ban
+
+* Kérésre: **bárhonnan indítható.** Ha az EPVI egy másik partíción van
+  (például `Q:\BIN\EPVI.COM`), és te az `F:`-en állsz, az `epvi` parancs
+  az EPBASH-ból ugyanúgy elindítja, és a beállításaidat is megtalálja: az
+  `EPVI.RC`-t előbb az aktuális mappában keresi (ahogy eddig), és ha ott
+  nincs, akkor az `EPVI.COM` mellett. Így a program minden fájlja
+  maradhat egy helyen, például a `Q:\BIN`-ben. (Az EPVI a saját helyét az
+  EPBASH-tól tudja meg; BASIC-ből indítva csak az aktuális mappát nézi.)
+* A fájlnevek az aktuális mappához képest értendők, mint eddig: az
+  `epvi level.txt` és a `:w uj.txt` oda ír, ahol állsz. Teljes útvonallal
+  (`epvi f:/proba.txt`, `:w f:\munka\level.txt`) a megadott helyre kerül a
+  fájl. A `/` jelet az EPVI `\`-re cseréli, mert az EXDOS csak ezt ismeri;
+  kis- és nagybetű egyaránt jó.
+* **Hiányzó mappa.** Ha a mentés olyan mappába menne, ami nincs, az EPVI
+  megkérdezi: `No such folder: f:\munka. Create it? (y/n)`. Az `y`
+  létrehozza az összes hiányzó szintet, és elmenti a fájlt; minden más
+  billentyűre nem ír semmit, a szöveg megmarad. Ehhez legalább 256 KB
+  memória kell (128 KB-on csak a hibaüzenet jön).
 
 ### Újdonság az 1.22-ben
 
@@ -751,8 +772,8 @@ Fájlnevet indításkor nem lehet megadni, ezért a fájlt a programon belül ny
 
 A név elejét elég beírni, a TAB kiegészíti a lemez fájljaiból (`:e LE` TAB).
 
-**Indítófájl.** Ha az alapértelmezett lemezen (ahonnan a programot töltötted)
-van `EPVI.RC` nevű szövegfájl, a sorai induláskor `:` parancsként lefutnak
+**Indítófájl.** Ha az aktuális mappában vagy az `EPVI.COM` mellett (például
+`Q:\BIN`) van `EPVI.RC` nevű szövegfájl, a sorai induláskor `:` parancsként lefutnak
 (a kettőspont nem kell; a `"`-vel kezdődő sor megjegyzés). Például:
 
     " az én beállításaim

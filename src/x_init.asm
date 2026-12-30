@@ -71,6 +71,22 @@ x_load: in a,(0xB1)
         out (0xB1),a
         pop af
         ret
+.go:    call xl_bp
+        jp c,.cur
+        call xl_try
+        ret nc
+        jp .cur
+; iobuf = the path of EPVI.COM that the shell gave ("#e path" in its
+; store); CF = none
+xl_bp:  in a,(0xB1)
+        push af
+        call .go
+        pop bc
+        push af
+        ld a,b
+        out (0xB1),a
+        pop af
+        ret
 .go:    ld hl,xl_cs             ; the shell's store
         ld de,iobuf
         ld bc,6
@@ -81,7 +97,8 @@ x_load: in a,(0xB1)
         EXOS 26
         call sys_out
         or c
-        jr nz,.cur
+        scf
+        ret nz
         ld a,b
         out (0xB1),a            ; the store in page 1
         ld a,d
@@ -113,7 +130,8 @@ x_load: in a,(0xB1)
         ld a,b
         or c
         jr nz,.f
-        jr .cur
+        scf
+        ret
 .fp:    inc hl
         ld de,iobuf+1
         ld b,0
@@ -134,19 +152,21 @@ x_load: in a,(0xB1)
         jr c,.cp
 .ce:    ld a,b
         ld (iobuf),a
-        call xl_try
-        ret nc
-.cur:   ld bc,0x0003            ; on the default device if it is a
+        or a
+        ret
+x_load.cur:   ld bc,0x0003            ; on the default device if it is a
         call sys_in             ; disk (DEF_TYPE 1; not the tape)
         EXOS 16
         call sys_out
         dec d
-        jr nz,.fio
+        jr nz,x_load.fio
         ld hl,xl_nm
-        call .nm
+        call x_load.nm
         ret nc
-.fio:   ld hl,xl_fio            ; the emulator's FILE: device
-.nm:    ld de,iobuf
+x_load.fio:
+        ld hl,xl_fio            ; the emulator's FILE: device
+x_load.nm:
+        ld de,iobuf
         ld bc,14
         ldir
         jr xl_try
@@ -226,6 +246,53 @@ xl_try: call sys_in
 .no:    call sys_out
         scf
         ret
+; EPVI.RC (rc_load): in the current directory, else beside EPVI.COM
+; (the shell's path), so that EPVI started from anywhere finds it.
+; Z = open on CH_RC
+rc_open:
+        ld bc,0x0003            ; the default device must be a disk
+        call sys_in             ; (DEF_TYPE 1), not the tape
+        EXOS 16
+        call sys_out
+        dec d
+        ret nz
+        ld de,rc_nm
+        call .op
+        ret z
+        call xl_bp
+        jr nc,.p
+        or 1                    ; (NZ: none)
+        ret
+.p:     ld hl,iobuf             ; its directory: up to the last \ or :
+        ld c,(hl)
+        ld b,0
+        add hl,bc
+.bk:    ld a,(hl)
+        cp 0x5C
+        jr z,.e
+        cp ':'
+        jr z,.e
+        dec hl
+        dec c
+        jr nz,.bk
+.e:     inc hl
+        ex de,hl
+        ld a,c
+        add a,7
+        ld (iobuf),a
+        ld hl,rc_nm+1
+        ld bc,7
+        ldir
+        ld de,iobuf
+.op:    call sys_in
+        ld a,CH_RC              ; (a failed open of EXDOS can leave
+        EXOS 3                  ; the channel behind: .CHANX)
+        ld a,CH_RC
+        EXOS 1
+        call sys_out
+        or a
+        ret
+rc_nm:  db 7,'EPVI.RC'
 xl_cs:  db 5,'BASHR'
 xl_fio: db 13,'FILE:EPVI.COM'
 xl_nm:  db 8,'EPVI.COM'

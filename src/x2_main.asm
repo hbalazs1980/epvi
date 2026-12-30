@@ -13,3 +13,5 @@ xw_t1:  ld ix,x3_wbig
         jp far3
 xw_t2:  ld ix,x3_wsm
         jp far3
+xw_mk:  ld ix,x3_mk
+        jp far3

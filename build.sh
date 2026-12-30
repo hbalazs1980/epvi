@@ -10,7 +10,7 @@ python3 tools/segcheck.py || { echo "segcheck: direct call into another page-3 s
 N=$(git rev-list --count HEAD 2>/dev/null || echo 0)
 H=$(git rev-parse --short=7 HEAD 2>/dev/null || echo none)
 git diff --quiet HEAD -- src tools 2>/dev/null || H="$H+"
-V="EPVI 1.22  build $N  git $H"
+V="EPVI 1.23  build $N  git $H"
 printf "m_ver: db '%s',0\n db '   :help for keys',0  ; (the welcome: m_ver + this)\n" "$V" > src/version.inc
 printf " db '%s',0\n" "$V" > src/verstr.inc
 (cd src && ${SJASMPLUS:-sjasmplus} --nologo --msg=war --lst=../build/epvi.lst --sym=../build/epvi.sym main.asm)

@@ -712,3 +712,127 @@ x3_rc:  ld a,(ex_bang)
         ld hl,h_run.rc
         ret
 .ext:   db '.bas'
+
+; :w into a folder that does not exist (w_mk, EXDOS error AAh): DE = the
+; name.  Asks; y makes every missing level (EXDOS MKDIR through EXOS 26,
+; a level that is there already only fails).  C = the error, DE kept.
+; NZ = made: write again
+x3_mk:  ld a,c
+        cp 0xAA
+        jr z,.go
+        xor a
+        ret
+.go:    push bc
+        push de
+        call mk_go
+        pop de
+        pop bc
+        ret
+mk_go:  ld hl,mk_b              ; the name, / -> \\
+        ex de,hl
+        ld c,(hl)
+        ld b,c
+        inc hl
+.cp:    ld a,(hl)
+        cp '/'
+        jr nz,.c1
+        ld a,0x5C
+.c1:    ld (de),a
+        inc hl
+        inc de
+        djnz .cp
+        ld hl,mk_b              ; C = the length of its folder (the last \\)
+        ld b,0
+        add hl,bc
+.bk:    dec hl
+        dec c
+        jp z,.no
+        ld a,(hl)
+        cp 0x5C
+        jr nz,.bk
+        dec hl
+        ld a,(hl)
+        cp ':'                  ; (the root: it is there)
+        jp z,.no
+        ld a,c
+        ld (mk_n),a
+        push bc
+        ld ix,redraw
+        call far_a
+        pop bc
+        ld de,msg_buf           ; "No such folder: F:\\UJ. Create it? (y/n)"
+        ld hl,mk_m1
+        call mk_cpz
+        ld a,c
+        cp 60
+        jr c,.l
+        ld c,60
+.l:     ld hl,mk_b
+        ldir
+        ld hl,mk_m2
+        call mk_cpz
+        xor a
+        ld (de),a
+        ld ix,get_key
+        call far_a
+        push af
+        call clear_msg
+        pop af
+        or 0x20
+        cp 'y'
+        jp nz,.no
+        ld b,0                  ; every \\ up to the folder's end: MKDIR
+.lv:    inc b
+        ld a,(mk_n)
+        cp b
+        jr c,.ok
+        ld hl,mk_b
+        ld e,b
+        ld d,0
+        add hl,de
+        jr z,.md
+        ld a,(hl)
+        cp 0x5C
+        jr nz,.lv
+.md:    dec hl
+        ld a,(hl)
+        cp ':'
+        jr z,.lv
+        push bc
+        ld hl,mk_md+1          ; "MKDIR " + its first B letters
+        ld de,iobuf+1
+        ld bc,6
+        ldir
+        pop bc
+        push bc
+        ld c,b
+        ld b,0
+        ld hl,mk_b
+        ldir
+        pop bc
+        ld a,b
+        add a,6
+        ld (iobuf),a
+        push bc
+        ld de,iobuf
+        call sys_in
+        EXOS 26
+        call sys_out
+        pop bc
+        jr .lv
+.ok:    or 1
+        ret
+.no:    xor a
+        ret
+mk_cpz: ld a,(hl)
+        or a
+        ret z
+        ld (de),a
+        inc hl
+        inc de
+        jr mk_cpz
+mk_m1:  db 'No such folder: ',0
+mk_m2:  db '. Create it? (y/n)',0
+mk_md: db 6,'MKDIR '
+mk_n:   db 0
+mk_b:   ds 128

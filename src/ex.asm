@@ -124,7 +124,10 @@ get_arg_name:
         jr z,.e
         cp ' '
         jr z,.e
-        ld (de),a
+        cp '/'                  ; (EXDOS knows only the backslash)
+        jr nz,.s
+        ld a,0x5C
+.s:     ld (de),a
         inc hl
         inc de
         inc b
@@ -179,6 +182,7 @@ write_to:
         call file_write
         pop de
         or a
+        call nz,w_mk            ; (no such folder: make it?)
         jr nz,show_error
         ; "name" NL written
         ld hl,msg_buf
@@ -209,6 +213,20 @@ write_to:
         xor a
         ld (de),a
         ret                     ; Z = ok
+; A = the error of file_write (NZ).  No such folder (EXDOS AAh):
+; X3 asks, makes it (NZ), and the file is written again
+w_mk:   ld c,a
+        ld ix,xw_mk
+        call x2c
+        jr z,.n
+        push de
+        call file_write
+        pop de
+        or a
+        ret
+.n:     ld a,c
+        or a
+        ret
 no_name:
         ld hl,m_noname_e
         call set_msg

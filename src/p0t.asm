@@ -35,19 +35,10 @@ sp_n:   push bc
         ret
 
 ; run the lines of EPVI.RC as : commands (" = comment)
+; (rc_open, start-up code: the current directory, then beside EPVI.COM)
 rc_load:
-        ld bc,0x0003            ; the default device must be a disk
-        call sys_in             ; (DEF_TYPE 1), not the tape
-        EXOS 16
-        call sys_out
-        dec d
-        ret nz
-        call sys_in
-        ld a,CH_RC
-        ld de,rc_nm
-        EXOS 1
-        call sys_out
-        or a
+        ld ix,rc_open
+        call far3
         ret nz
 .ln:    ld de,cmd_buf
 .ch:    push de
@@ -83,7 +74,6 @@ rc_ex:  xor a
         cp '"'
         ret z
         jp x_ex_go
-rc_nm:  db 7,'EPVI.RC'
 
 ; regex helpers (called from the help segment): C = char, Z = it is one
 is_sp:  ld a,c
