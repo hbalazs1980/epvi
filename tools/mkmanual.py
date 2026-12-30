@@ -261,7 +261,7 @@ figcaption{font-size:8.5pt;color:#444;margin-top:1mm}
 .cover::before{content:"";display:block;height:5mm;width:100%;margin-bottom:14mm;background:linear-gradient(90deg,#e33 0 20%,#f80 20% 40%,#fd0 40% 60%,#2b5 60% 80%,#28f 80%)}
 .cover h1{font-size:46pt;margin:0;color:#fff}
 .cover .ver{font-size:15pt;color:#ffd84a;margin:1mm 0 10mm}
-.cover .sub{font-size:10.5pt;line-height:1.45;margin:0 0 5mm}
+.cover .sub{font-size:10.5pt;line-height:1.45;margin:0 0 8mm}
 .cover .shot{text-align:center}
 .cover .shot img{width:98mm;border:1.2mm solid #2b3f78}
 .cover img.logo{position:absolute;left:60mm;bottom:18mm;width:90mm}
