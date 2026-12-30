@@ -435,6 +435,13 @@ adj_ins:                        ; (moved from aux)
         ld (marks+MK_DOT*2),hl
         ret
 
+x1c:    push hl                 ; IX = a routine of the first X segment,
+        ld hl,seg_x             ; if there is one (A kept; else Z)
+        inc (hl)
+        dec (hl)
+        jp nz,fx
+        pop hl
+        ret
 ; :s from aux: whole lines in the second X segment (x_sfast.asm)
 sf_hook:
         xor a                   ; (the old code: when the text is full,
@@ -442,13 +449,6 @@ sf_hook:
         ld ix,s2_sf
 ; IX = a routine of the second X segment, if there is one (else Z; the
 ; routine returns NZ)
-x1c:    push hl                 ; the same for the first X segment (A kept)
-        ld hl,seg_x
-        inc (hl)
-        dec (hl)
-        jp nz,fx
-        pop hl
-        ret
 x2c:    ld a,(seg_x)
         or a
         ret z

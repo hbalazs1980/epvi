@@ -9,8 +9,6 @@
 ; the UTF-8 code and the fast file loops are in X3 (help segment)
 xf_rd:  ld ix,x3_rd
         jp far3
-xw_hi:  ld ix,x3_whi
-        jp far3
 xw_t1:  ld ix,x3_wbig
         jp far3
 xw_t2:  ld ix,x3_wsm

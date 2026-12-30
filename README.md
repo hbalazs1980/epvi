@@ -1,4 +1,4 @@
-# EPVI 1.21.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.21.2 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.21.2 | 2026-12-30 | javítások a teljes csomag mélytesztje után: a `:%s` nagy fájlon lefagyott (1.21 óta), a 63 KB-nál nagyobb ékezetes fájl részekben is ékezetes; ékezetes betű a `:` `/` `?` sorban, a `~` `gU` `gu` az ékezetes betűket is váltja |
 | 1.21.1 | 2026-12-30 | gyorsabb fájlbetöltés és mentés (a mentés kétszer olyan gyors), javítás: egy ékezetes fájl, amelyben később egy szokatlan bájt jön, megtartja az ékezeteit |
 | 1.21 | 2026-12-29 | magyar ékezetes betűk: UTF-8 fájlok olvasása és írása, gépelés ALT + magánhangzóval; a külső joystickok mozgatják a kurzort (mint az EPBASH-ban) |
 | 1.20.5 | 2026-12-29 | a 23h kód ismét a gép saját jelével látszik (angol és magyar gépen `£`), mint az Enterprise 128 többi programjában |
@@ -77,6 +78,32 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Javítások az 1.21.2-ben
+
+Kérésre mélyteszt a teljes csomagon (EPBASH, EPSUITE, EPZ80, EPBA, EPVI).
+Az EPVI-ben elsősorban az 1.21 és az 1.21.1 új részeit (ékezetek, gyors
+betöltés és mentés, joystick) próbáltam végig, és ez derült ki:
+
+* Javítás (súlyos, az 1.21 óta): 256 KB-tól a `:s` gyors útja egy rossz
+  kiegészítő részt hívott. Kis fájlon ez véletlenül nem okozott gondot,
+  de egy 60 KB-os fájlon a `:%s/e/E/g` lefagyasztotta a programot. Most a
+  helyes részt hívja, így a `:s` újra a gyors úton fut (60 KB-on a
+  `:%s/e/E/g` 14 másodperc, mint az 1.20-ban).
+* Javítás: a 63 KB-nál nagyobb, ékezetes fájl részekben (`:part`) eddig
+  nyers bájtokként jelent meg (az á két furcsa jelként), és az `x` csak az
+  egyik bájtját törölte, ettől a fájl elromlott. Most a részek is
+  ékezetesen töltődnek be, és mentéskor az ékezetes betűk UTF-8 kódolással
+  kerülnek vissza.
+* Új: a parancssorban (`:`, `/`, `?`) is lehet ékezetes betűt gépelni,
+  ugyanúgy ALT + magánhangzóval, mint beszúró módban. Így működik például
+  a `:%s/ő/ö/g` és a `/kör` is.
+* Új: a `~`, `g~`, `gU`, `gu` és vizuális módban a `U`, `u`, `~` az
+  ékezetes betűket is váltja (á ↔ Á, ő ↔ Ő), mint a vim.
+* A 128 KB-os működés nem változott. Ellenőrzés: a 21 tesztsor 128, 256,
+  512 és 1024 KB-on, német gépen is; az 1028 esetes vim-összevetés; 56
+  fájl betöltése és mentése bájtra ugyanaz, mint az 1.20.5-ben; a
+  joystick minden iránya; az ékezetes gépelés SD kártyás gépen.
 
 ### Gyorsítás és javítás az 1.21.1-ben
 
@@ -1647,8 +1674,14 @@ Tudnivalók:
   változatlanul kerülnek vissza.
 * Az ékezetes betű a szövegben egy karakter: az `x` egyben törli, a `l`
   egyben lép át rajta, a sor hossza és az oszlop szerint számol.
-* A parancssorban (`:`, `/`) és a felülíró módban (`R`) nem lehet
-  ékezetes betűt gépelni, csak beszúró módban.
+* Az 1.21.2-től a parancssorban (`:`, `/`, `?`) is lehet ékezetes betűt
+  gépelni, ugyanígy. A felülíró módban (`R`) és az `f` `t` `F` `T` `r`
+  után nem.
+* A `~`, `g~`, `gU`, `gu` és a vizuális `U` `u` `~` az ékezetes betűket
+  is váltja. A `[[:upper:]]` és a `[[:lower:]]` csak az angol betűket
+  ismeri. A `:sort` az ékezetes betűket az angol betűk után rendezi, mint
+  a vim, de egymás közti sorrendjük eltérhet a vimétől.
+* A 63 KB-nál nagyobb fájl részei (`:part`) is ékezetesek (1.21.2-től).
 * 128 KB-on a fájl bájtonként töltődik be: az ékezetes betű két jelként
   látszik, de mentéskor így is változatlanul kerül vissza.
 * A 9 pontsoros betűkben a jel közvetlenül a betű fölött van, az ü és az

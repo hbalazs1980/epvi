@@ -109,7 +109,18 @@ dx_key: cp K_UP
         ld a,0xFF               ; typing: browsing starts again
         ld (hi_i),a
         pop af
+        cp 0x81                 ; ALT + a vowel: an accented letter (X3)
+        jr c,.n
+        cp 0xA0
+        jr nc,.n
+        ld c,a
+        ld a,(seg_x)
         or a
+        ld a,c
+        jr z,.n
+        ld ix,x3_cacc
+        jp far3
+.n:     or a
         ret
 .h:     ld c,a
         call hi_tab

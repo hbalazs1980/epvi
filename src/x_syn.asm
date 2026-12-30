@@ -928,6 +928,41 @@ xi_acc: ld hl,xi_k
         call cur_pos
         ld (xi_lp),hl
         ret
+; the case of an accented letter.  xc_tog: A = a byte -> CF and A = its
+; other case.  xc_op: B = u (lower), U (upper) or ~ (the other one)
+xc_tog: push bc
+        ld b,'~'
+        call xc_op
+        pop bc
+        ret
+xc_op:  push bc
+        ld hl,ut_cd1
+        ld bc,18
+        cpir
+        pop bc
+        jr z,.f
+.no:    or a                            ; (NC)
+        ret
+.f:     ld de,ut_cd1+1
+        or a
+        sbc hl,de
+        ld a,l                          ; its index
+        cp 9
+        ld a,b
+        jr nc,.up
+        cp 'u'                          ; a lower case one
+        jr z,.no
+        jr .c
+.up:    cp 'U'
+        jr z,.no
+.c:     ld a,l
+        sub 9
+        jr nc,.t
+        add a,18
+.t:     ld hl,ut_cd1
+        call xu_t
+        scf
+        ret
 ; HL = table, C = index -> A = (HL+C), HL = its place
 xu_c2:  ld a,c
         add a,l

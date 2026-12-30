@@ -360,7 +360,7 @@ x_case: ld hl,(ra)               ; an empty range (g~h at the line
         cp 'A'
         jr c,.mv
         cp 'Z'+1
-        jr nc,.mv
+        jr nc,.hi
         ld a,(op_key)
         cp 'u'
         ld a,c
@@ -381,6 +381,12 @@ x_case: ld hl,(ra)               ; an empty range (g~h at the line
         pop af
         call ins_char
         jr .lp
+.hi:    ld a,(op_key)           ; (X: the accented letters)
+        ld b,a
+        ld a,c
+        ld ix,xc_op
+        call x1c
+        jr c,.put
 .mv:    call right1
         jr .lp
 .e:     ld a,1                  ; (repeatable with . even unchanged)

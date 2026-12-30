@@ -701,15 +701,23 @@ c_tilde:
         ld d,a
         and 0xDF
         cp 'A'
-        jr c,.mv
+        jr c,.hi
         cp 'Z'+1
-        jr nc,.mv
-        push bc
-        call del_fwd
+        jr nc,.hi
+        ld a,d
         xor 0x20
+.sw:    push bc
+        push af
+        call del_fwd
+        pop af
         call ins_char
         pop bc
         jr .nx
+.hi:    ld a,d                  ; (X: the accented letters)
+        or a
+        ld ix,xc_tog
+        call x1c
+        jr c,.sw
 .mv:    call right1
 .nx:    dec bc
         ld a,b

@@ -285,6 +285,10 @@ pm_chk: ld a,(buf_full)
         ld b,h
         ld c,l
         ld hl,iobuf
+        push ix                 ; (big machines: the accented letters,
+        ld ix,x3_pdec           ; one byte each as in a buffer)
+        call far3
+        pop ix
 .by:    ld a,b
         or c
         jr z,.be
@@ -787,9 +791,10 @@ pm_same2:
         inc de
         djnz .l
         ret
-; A = character to iobuf (DE), LF -> CR LF.  NZ = error
+; A = character to iobuf (DE), LF -> CR LF, an accented letter -> its
+; UTF-8 bytes.  NZ = error
 pm_wc:  cp LF
-        jr nz,.p
+        jr nz,.hc
         push hl
         ld hl,(pm_ln)
         inc hl
@@ -803,6 +808,20 @@ pm_wc:  cp LF
         call .p
         ret nz
         ld a,LF
+        jr .p
+.hc:    cp 0x80
+        jr c,.p
+        push bc
+        ld c,a
+        push ix
+        ld ix,x3_penc
+        call far3
+        pop ix
+        ld a,c
+        jr nz,.one
+        call .p
+        ld a,b
+.one:   pop bc
 .p:     ld (de),a
         inc de
         push hl

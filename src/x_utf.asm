@@ -503,3 +503,185 @@ xw_pc:  ld (xw_n),bc
         call wr_flush
         pop bc
         ret
+
+; ---------------------------------------------------------------------
+; the command line (:, /, ?): A = ALT + a vowel -> an accented letter at
+; its end (cmd_buf).  When the last letter is already one of this vowel's,
+; the next one of them takes its place, after them the capitals.  CF = used
+xc_k:   db 0x81,0x85,0x89,0x8F,0x95     ; ALT + a e i o u
+xc_f:   db 0,1,2,3,6                    ; its first letter in ut_cod
+xc_m:   db 1,1,1,3,3                    ; how many letters it has
+x3_cacc:
+        ld hl,xc_k
+        ld bc,5
+        cpir
+        ret nz                          ; (NC: another key)
+        ld a,4
+        sub c
+        ld c,a                          ; C = the vowel
+        ld hl,xc_f
+        call xc_ix
+        ld d,a                          ; D = its first letter
+        ld a,(cmd_len)
+        or a
+        jr z,.new
+        ld e,a
+        push de
+        ld d,0
+        ld hl,cmd_buf-1
+        add hl,de
+        pop de
+        ld a,(hl)                       ; the last letter
+        push hl
+        ld hl,ut_cod
+        ld b,UT_N
+.f:     cp (hl)
+        jr z,.fo
+        inc hl
+        djnz .f
+        pop hl
+        jr .new
+.fo:    ld a,UT_N
+        sub b                           ; its index
+        ld e,0
+        cp 9
+        jr c,.lo
+        sub 9
+        ld e,9
+.lo:    sub d                           ; its place among the vowel's
+        jr c,.nf
+        ld b,a
+        ld hl,xc_m
+        call xc_ix
+        cp b
+        jr z,.nf
+        jr c,.nf
+        inc b                           ; the next one
+        ld a,b
+        cp (hl)
+        jr c,.nx
+        ld a,e
+        xor 9
+        ld e,a
+        xor a
+.nx:    add a,d
+        add a,e
+        pop hl
+        ld hl,ut_cod
+        call xc_ix2
+        ld b,a
+        ld a,(cmd_len)
+        dec a
+        jr .put
+.nf:    pop hl
+.new:   ld a,d
+        ld hl,ut_cod
+        call xc_ix2
+        ld b,a
+        ld a,(cmd_len)
+        cp COLS-2
+        ccf
+        ret c                           ; (full: the key is used)
+.put:   ld e,a
+        ld d,0
+        ld hl,cmd_buf
+        add hl,de
+        ld (hl),b
+        inc a
+        ld (cmd_len),a
+        scf
+        ret
+; HL = table: A = (HL+C) / (HL+A), HL = its place
+xc_ix:  ld a,c
+xc_ix2: add a,l
+        ld l,a
+        adc a,h
+        sub l
+        ld h,a
+        ld a,(hl)
+        ret
+
+; ---------------------------------------------------------------------
+; a file in parts (x_part.asm) is read into its store a block at a time:
+; the letters there one byte each too, unless its buffer is kept as it
+; is.  HL = iobuf, BC = bytes read (256, less at the end of the file)
+; -> BC = bytes now (HL kept)
+px_pend: db 0                   ; a first byte from the end of the last block
+pm3_utf: db 0                   ; the file in parts has letters decoded
+x3_pdec:
+        push hl
+        push bc
+        call ut_slot
+        or (hl)
+        pop bc
+        pop hl
+        ld a,0
+        jr nz,.r
+        inc a
+.r:     ld (pm3_utf),a
+        or a
+        ret z                   ; (kept as it is)
+        push hl
+        push bc
+        ld d,h
+        ld e,l                  ; DE writes
+.lp:    ld a,b
+        or c
+        jr z,.end
+        ld a,(px_pend)
+        or a
+        jr nz,.sec
+        ld a,(hl)
+        call ut_isl
+        jr nz,.one
+        ld (px_pend),a          ; a first byte: wait for the second
+        jr .nx
+.sec:   push bc
+        ld c,a
+        ld b,(hl)
+        call ut_dec
+        pop bc
+        jr nz,.nd
+        push af
+        xor a
+        ld (px_pend),a
+        pop af
+.one:   ld (de),a
+        inc de
+.nx:    inc hl
+        dec bc
+        jr .lp
+.nd:    ld a,(px_pend)          ; not ours: both bytes as they are
+        ld (de),a
+        inc de
+        xor a
+        ld (px_pend),a
+        jr .lp
+.end:   pop bc
+        ld a,b                  ; the end of the file: a held byte too
+        dec a
+        or c
+        jr z,.x
+        ld a,(px_pend)
+        or a
+        jr z,.x
+        ld (de),a
+        inc de
+        xor a
+        ld (px_pend),a
+.x:     pop hl
+        ex de,hl
+        or a
+        sbc hl,de
+        ld b,h
+        ld c,l
+        ex de,hl
+        ret
+; :w of a file in parts: C = a byte from 80h up -> C, B = its UTF-8
+; bytes, Z; NZ = as it is
+x3_penc:
+        ld a,(pm3_utf)
+        or a
+        jp nz,ut_enc
+        inc a                   ; (NZ)
+        ret

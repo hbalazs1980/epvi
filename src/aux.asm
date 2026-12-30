@@ -24,7 +24,7 @@ m_line:     db 'line ',0
 m_more:     db '-- More --',0
 m_orig:     db 'Back at original',0
 m_mvself:   db 'E134: Cannot move a range of lines into itself',0
-m_e89:      db 'E89: No write since last change for this buffer (add ! to override)',0
+m_e89:      db 'E89: No write since last change (add ! to override)',0
 m_e162:     db 'E162: No write since last change for buffer ',0
 m_maclong:  db 'E: macro too long / registers full',0
 m_nomem:    db 'E: No memory for a new buffer',0
