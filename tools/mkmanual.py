@@ -256,11 +256,14 @@ li{margin:.6mm 0}
 figure{margin:3mm 0;text-align:center;break-inside:avoid}
 figure img{width:118mm;border:1px solid #333}
 figcaption{font-size:8.5pt;color:#444;margin-top:1mm}
-.cover{height:250mm;display:flex;flex-direction:column;justify-content:center;text-align:center}
+@font-face{font-family:Rokkitt;font-weight:700;src:url(../../docs/fonts/rokkitt-latin-700-normal.woff2)}
+.cover{height:262mm;display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative}
 .cover h1{font-size:34pt}
-.cover .sub{font-size:14pt;color:#333;margin:3mm 0 8mm}
+.cover .sub{font-size:14pt;color:#333;margin:3mm 0 0}
+.cover .ver{font-size:14pt;color:#333;margin:2mm 0 8mm}
 .cover img{width:150mm;margin:0 auto;border:1px solid #333}
-.cover .ver{margin-top:8mm;color:#555}
+.cover .bid{margin-top:4mm;font-size:8.5pt;color:#777}
+.cover svg{position:absolute;left:50%;bottom:0;width:90mm;height:28.5mm;margin-left:-45mm}
 .toc{break-before:page}
 .toc div{margin:.8mm 0}
 .toc .l2{font-weight:bold;margin-top:2.5mm}
@@ -332,9 +335,14 @@ def main():
                    % (lvl, sid, html.escape(t), pages.get(sid, '')))
     toc.append('</div>')
 
+    # the cover: the version under the subtitle, the Enterprise One Two
+    # Eight logo at the foot of the page (Balazs 2026-12-30)
+    logo = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'logo.svgfrag'),
+                encoding='utf-8').read()
     cover = ('<div class="cover"><h1>EPVI</h1><div class="sub">vim-szerű szövegszerkesztő Enterprise 128-ra'
-             '<br>Kézikönyv</div><img src="kepek/vsplit.png"><div class="ver">%s verzió%s</div></div>'
-             % (ver, ('<br>' + html.escape(build)) if build else ''))
+             '<br>Kézikönyv</div><div class="ver">%s</div><img src="kepek/vsplit.png">%s'
+             '<svg viewBox="60 0 4464 1415">%s</svg></div>'
+             % (ver, ('<div class="bid">%s</div>' % html.escape(build)) if build else '', logo))
     page = ('<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><title>EPVI kézikönyv</title>'
             '<style>%s</style></head><body>%s%s%s</body></html>' % (CSS, cover, '\n'.join(toc), '\n'.join(d.out)))
     open(out_path, 'w', encoding='utf-8').write(page)
