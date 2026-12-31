@@ -460,8 +460,7 @@ tick_seen:  db 0xFF
 ; ---------------------------------------------------------------------
 ; leave the editor and start IS-BASIC
 quit_editor:
-        ld ix,xx_quit
-        call farDx
+        call EXH_X              ; (EXDOS asks again; then xx_quit)
         call yk_wipe
         ld a,CH_FILE
         EXOS 3

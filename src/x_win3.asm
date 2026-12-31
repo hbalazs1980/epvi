@@ -491,7 +491,10 @@ x3_wrng:
         or a
         sbc hl,de
         ld de,(wr_nm)
-        ret nc
+        jr c,.part
+        xor a                   ; (write_to: not a part)
+        ld (ex_nr),a
+        ret
 .part:  ld hl,fname             ; the file itself: only with !
         or a
         sbc hl,de

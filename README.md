@@ -1,4 +1,4 @@
-# EPVI 1.24.2 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.24.3 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.24.3 | 2027-01-01 | írásvédett lemeznél 128 KB-on is azonnal hibaüzenet, téves „written” nélkül; 128 KB-on a `:2,4w` nem írja ki a teljes fájlt |
 | 1.24.2 | 2026-12-31 | a második tesztkör javításai: írásvédett lemeznél üzenet a megállás helyett; `:2,4w` hibaüzenet, mappa létrehozása és üzenet, mint a `:w`-nél; az `f` `t` újra gyors; 128 KB-on a `:diffsplit` nem oszt |
 | 1.24.1 | 2026-12-31 | a végleges kiadás előtti mélyteszt javításai: `:2,4w név` csak a sorokat írja; ablakonként saját alternatív puffer; messzi ugrásnál középre kerül a sor; ékezetes betű `R` módban és `f` `t` `F` `T` után |
 | 1.24 | 2026-12-31 | ablakok és pufferek úgy, mint a vimben: `:diffsplit` egymás alá, `:vert diffsplit` egymás mellé; `:vertical`, `:sb`, `:sbn`, `:sbp`, `:bfirst`, `:blast`, `:hide`; `Ctrl-W` `h` `j` `k` `l` irány szerint, `t` `b` `x` `r` `H` `J` `K` `L` `^`; a `:bd` bezárja a puffer ablakát; javítva a diff színezése (1.21 óta rossz volt); indítási védelem EXOS 2.0-val is; `:eptest` az EPSUITE-nak |
@@ -84,6 +85,21 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
 
+### Újdonságok az 1.24.3-ban
+
+Javítás, új funkció nincs.
+
+* Írásvédett lemezre (vagy üres meghajtóra) mentéskor most 128 KB-on is
+  rögtön üzenet jön (`E: Write protected disk`), mint 256 KB-tól. Az EPVI
+  nem áll meg, nem ír téves „written” üzenetet, a puffer módosított
+  marad, és a `:wq` nem lép ki. Kilépéskor az EXDOS kérdése visszaáll a
+  BASIC-nek és a többi programnak.
+* 128 KB-on a `:2,4w név` eddig a teljes fájlt írta ki (a sorok kiírása
+  256 KB-tól van). Most `E: needs 256 KB or more` üzenet jön, és a fájl
+  nem változik.
+* A mentés sebessége nem változott (60 KB-os fájl: 128 KB-on 168 helyett
+  165, 1 MB-on 141 kép, mint eddig). Funkció nem került ki.
+
 ### Újdonságok az 1.24.2-ben
 
 A második tesztkör javításai, új funkció nincs.
@@ -102,8 +118,7 @@ A második tesztkör javításai, új funkció nincs.
   írta, hogy a fájl elkészült. Most 256 KB-tól a hiba rögtön üzenetként
   jön (`E: Write protected disk`), a puffer módosított marad, és a `:wq`
   nem lép ki. Kilépéskor az EXDOS kérdése visszaáll a BASIC-nek és a
-  többi programnak. 128 KB-on a régi viselkedés maradt: ha a mentés
-  megáll, nyomd meg az A-t, és ne higgy a „written” üzenetnek.
+  többi programnak. (Az 1.24.3-tól 128 KB-on is.)
 * 128 KB-on a `:diffsplit név` megosztotta az ablakot, pedig ott diff
   nincs. Most csak az `E: needs 256 KB or more` üzenet jön.
 * 128 KB-on az 1.24 új ablak- és pufferparancsai (`:sb`, `:vert`,
@@ -1312,7 +1327,7 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | Parancs | Hatás |
 |---|---|
 | `:w` / `:w név` | mentés. Ha még nincs neve a puffernek, a név megmarad. Más névre mentve a puffer módosított marad. |
-| `:2,4w név` | csak a 2–4. sort írja a `név` fájlba (1.24.1-től, mint a vim). A puffer saját fájljába csak `!`-lel: `:2,4w!`, különben `E140: Use ! to write partial buffer`. |
+| `:2,4w név` | csak a 2–4. sort írja a `név` fájlba (1.24.1-től, mint a vim; 256 KB-tól). A puffer saját fájljába csak `!`-lel: `:2,4w!`, különben `E140: Use ! to write partial buffer`. |
 | `:sav név` | mentés új néven, a puffer neve is ez lesz |
 | `:up` | mentés, ha módosult |
 | `:e név` / `:e!` | fájl megnyitása / a mentett változat visszatöltése |

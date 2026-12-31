@@ -160,7 +160,77 @@ pre_start:
         ld (isr_adr),hl
         ld hl,0
         ld (poll_tj),hl
-.go:    jp start.go
+.go:    ld de,xe_s-0x4000       ; EXDOS asks what to do with a disk error
+        ld bc,0                 ; (write protected, no disk) on its own
+        EXOS 26                 ; screen, unseen behind EPVI's: EPVI would
+        ld hl,EXH_E             ; seem to hang.  DE = its variables
+        or a
+        jr nz,.ne
+        ld a,d
+        cp 0x80
+        jr c,.ne
+        cp 0xBF
+        jr nc,.ne
+        ld hl,-0x3A             ; its flag byte, then the handler's address
+        add hl,de               ; (used once the flag is set: xe_set)
+        ld (xe_fl-0x4000),hl
+        push hl
+        in a,(0xB2)
+        push af
+        ld a,0xFF
+        out (0xB2),a
+        inc hl
+        ld (hl),low EXH
+        inc hl
+        ld (hl),high EXH
+        pop af
+        out (0xB2),a
+        pop hl
+.ne:    ld (xe_rf+1-0x4000),hl  ; (none: the exit writes a harmless byte)
+        ld hl,xe_t-0x4000       ; the handler etc. under the stack
+        ld de,EXH
+        ld bc,xe_n
+        ldir
+        jp start.go
+; copied to EXH (page 0, under the stack)
+xe_t:   ld a,b                  ; EXH: EXDOS's question (B = the error):
+        ld (EXH_E),a            ; give up at once, keep the error
+        ld a,1
+        ret
+        db 0                    ; EXH_E
+        call file_close         ; EXH_C: file_write's end: NZ = a disk
+        ld a,(EXH_E)            ; error at the close (file_write clears it
+        or a                    ; first)
+        ret
+        in a,(0xB2)             ; EXH_X: the exit (quit_editor): EXDOS
+        push af                 ; asks again
+        ld a,0xFF
+        out (0xB2),a
+        xor a
+xe_rf:  ld (EXH_E),a            ; (patched: EXDOS's flag byte)
+        pop af
+        out (0xB2),a
+        ld ix,xx_quit
+        jp farDx
+xe_n    equ $-xe_t
+        ASSERT xe_n == 37
+; from rc_open (help segment in page 3: +0x4000), after the start's
+; error exits: EXDOS's questions come to EXH now
+xe_set: ld hl,(xe_fl+0x4000)
+        ld a,h
+        or a
+        ret z
+        in a,(0xB2)
+        push af
+        ld a,0xFF
+        out (0xB2),a
+        in a,(0xB0)             ; (the handler's segment: page 0's)
+        ld (hl),a
+        pop af
+        out (0xB2),a
+        ret
+xe_fl:  dw 0
+xe_s:   db 6,'EXDOS',0xFD
 com_end:
 dtx         equ aux3_end                ; NP x (startA, endA, startB, endB)
 d_lb        equ iobuf                   ; a B line (256)
@@ -198,8 +268,12 @@ x3_img_end:
         ASSERT x3_img_end <= init_start  ; (read while the init code runs)
         SAVEBIN "../build/epvi_x3.bin",x3_img,x3_img_end-x3_img
 X3_N        equ x3_img_end-x3_img
+EXH         equ 0x3F7C                  ; EXDOS error handler (xe_t)
+EXH_E       equ EXH+7
+EXH_C       equ EXH+8
+EXH_X       equ EXH+16
 GUARD_N     equ 171                     ; tools/guard.bin in front (build.sh)
 X_OFF       equ com_end-0x00F0+GUARD_N  ; its place in the file
         ORG prog_end
         INCLUDE "vars.asm"
-        ASSERT vars_end <= 0x3F78      ; (the stack: 136 bytes, about 60 used)
+        ASSERT vars_end <= EXH         ; (then EXH; the stack: 95 bytes, at most ~72 used)

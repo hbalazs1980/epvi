@@ -178,6 +178,9 @@ write_to:
         ld ix,xx_wr             ; (a file in parts: the X segment writes
         call farDx              ; all of it)
         ret c
+        ld a,(ex_nr)            ; :2,4w needs the X segment (256 KB)
+        or a
+        jp nz,x_dx
         push de
         call file_write
         pop de

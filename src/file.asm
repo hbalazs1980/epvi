@@ -212,6 +212,8 @@ file_close:
 ; A = 0 ok, else the EXOS error
 file_write:
         ld (fi_name),de
+        xor a                   ; (no disk error yet: EXH)
+        ld (EXH_E),a
         ; an old file of that name is deleted first (create may refuse)
         call sys_in
         ld a,CH_FILE
@@ -276,8 +278,8 @@ file_write:
         jr nz,.err
 .fl:    call wr_flush
         jr nz,.err
-        call file_close
-        xor a
+        call EXH_C              ; (close; a disk error EXDOS gave there)
+        ret nz
         ld (modified),a
         ret
 .err:   jp file_close

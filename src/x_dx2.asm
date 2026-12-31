@@ -476,8 +476,8 @@ xx_ai:  ld ix,xa_nw             ; a new line in a BASIC file: its number
         jr dx_x
 xx_idle: ld ix,xi_idle          ; no key for a while: the swap file
         jr dx_x
-xx_quit: ld ix,xw_quit          ; the exit: swap files go, EXDOS asks
-        jp x2c                  ; again
+xx_quit: ld ix,xs_quit          ; the exit: swap files go
+        jr dx_x
 xx_ne:  ld ix,xr_ne
         jr dx_x
 xx_wr:  ld ix,xw_wr             ; :w of a file in parts, :N,Mw

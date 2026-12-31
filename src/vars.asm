@@ -105,7 +105,6 @@ op_end:     dw 0
 ra:         dw 0
 rb:         dw 0
 r_ch:       db 0
-bigword:    db 0
 w_cls:      db 0
 w_line:     dw 0
 last_fcmd:  db 0
@@ -178,13 +177,8 @@ cmd_active: db 0
 cmd_prompt: db 0
 cmd_len:    db 0
 cmd_buf:    ds COLS+2
-ex_bang:    db 0
-ex_arg:     dw 0
 argname:    ds 64
 search_pat: ds 64
-pat_len:    db 0
-search_dir: db 0
-s_dir:      db 0
 sub_rep:    ds 64
 iobuf:      ds 256
 g_pat:      ds 64           ; (moved from the aux variables)
@@ -258,4 +252,10 @@ fi_name:    dw 0
 fi_start:   dw 0
 ld_bytes:   dw 0
 wr_bytes:   dw 0
+ex_bang:    db 0            ; (these six: room for code before the ALIGN)
+ex_arg:     dw 0
+pat_len:    db 0
+search_dir: db 0
+s_dir:      db 0
+bigword:    db 0
 vars_end:
