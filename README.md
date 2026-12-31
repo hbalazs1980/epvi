@@ -774,6 +774,11 @@ Fájlnevet indításkor nem lehet megadni, ezért a fájlt a programon belül ny
 
 A név elejét elég beírni, a TAB kiegészíti a lemez fájljaiból (`:e LE` TAB).
 
+**Verziószám.** Az EPBASH-ból (1.32-től) az `epvi -v` vagy `epvi --version`
+csak kiírja a verziószámot (például `1.23`), és a promptnál maradsz; az
+EPVI el sem indul. A teljes azonosító (build, git) az EPVI státuszsorában
+látszik induláskor.
+
 **Indítófájl.** Ha az aktuális mappában vagy az `EPVI.COM` mellett (például
 `Q:\BIN`) van `EPVI.RC` nevű szövegfájl, a sorai induláskor `:` parancsként lefutnak
 (a kettőspont nem kell; a `"`-vel kezdődő sor megjegyzés). Például:

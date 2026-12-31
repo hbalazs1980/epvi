@@ -15,6 +15,10 @@ bármelyik meghajtóról és mappából indíthatod:
     epvi
     epvi level.txt
 
+Hogy melyik verzió van a gépen, azt az `epvi -v` vagy `epvi --version`
+mutatja meg (EPBASH 1.32-től): a shell kiírja a verziószámot, például
+`1.23`, és a promptnál maradsz, az EPVI el sem indul.
+
 Az `EPVI.RC`-t az EPVI először az aktuális mappában keresi, aztán az
 `EPVI.COM` mellett, így a program minden fájlja maradhat a `\BIN`-ben.
 
