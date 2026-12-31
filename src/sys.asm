@@ -2,7 +2,9 @@
 ;  start-up, EXOS helpers, keyboard, exit
 ; =====================================================================
 start:
-        ld sp,0x4000
+        jp pre_start-0x4000     ; (EXOS 2.0: interrupts on again; that
+                                ; part of the file is in page 1 now)
+start.go:
         in a,(0xB1)             ; EXOS leaves the last loaded segment
         ld (seg_yk),a           ; (help + yank) in page 1
         dec a
@@ -327,7 +329,8 @@ poll_keys:
         ld a,(tick)             ; no interrupt since the last look: no new
         ld hl,tick_seen         ; key either (EXOS calls are slow)
         cp (hl)
-        jr z,.dn
+poll_tj:                        ; (EXOS 2.0: no USER_ISR, pre_start makes
+        jr z,.dn                ; this 2 NOPs: the EXOS is asked every time)
         ld (hl),a
 .lp:    ld a,(kq_n)
         cp KQ_SIZE
@@ -442,6 +445,7 @@ isr_set:
         push af
         ld a,0xFF
         out (0xB2),a
+isr_adr equ $+1                 ; (EXOS 2.0: pre_start puts tick here)
         ld (0xBFED),hl
         pop af
         out (0xB2),a

@@ -10,8 +10,17 @@ T :q{ENTER}
 wait 80
 T :e file:d1.txt{ENTER}
 wait 40
-T :diffsplit file:d2.txt{ENTER}
+T :vert diffsplit file:d2.txt{ENTER}
 wait 200
 T ]c
 wait 150
 S diff
+T :only{ENTER}
+wait 60
+T :e file:d1.txt{ENTER}
+wait 60
+T :diffsplit file:d2.txt{ENTER}
+wait 200
+T ]c
+wait 150
+S diffh

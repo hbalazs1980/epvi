@@ -45,9 +45,7 @@ d_this: ld hl,win_n
         cp (hl)
         ld hl,dm_e3
         jp z,set_msg
-        ld a,1
-        ld hl,win_vert
-        call wr_aux
+        ld a,1                  ; (the windows stay as they are, as in vim)
         ld (dg_on),a
         call d_compute
         jr d_redr
@@ -1980,7 +1978,7 @@ dp_del: ld b,h
 dp_ins: ld ix,ins_block
         jp far_a
 
-dm_e1:  db 'E: diff needs two windows (:vs name)',0
+dm_e1:  db 'E: diff needs two windows (:sp name)',0
 dm_e2:  db 'E: diff needs a machine with 256 KB or more',0
 dm_e3:  db 'E: diff needs two different buffers',0
 dm_e4:  db 'E: not enough memory for diff',0

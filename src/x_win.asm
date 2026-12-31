@@ -226,7 +226,7 @@ x_vsplit:
         ld a,1
         jr x_sp1
 x_split:
-        xor a
+        ld a,(vert_f)           ; (:vertical: side by side)
 x_sp1:  ld c,a
         ld a,(win_n)
         dec a
@@ -262,7 +262,7 @@ x_wn1:  ld a,(win_n)
 
 ; :diffsplit name  :diffthis  :diffoff  :diffupdate
 x_dsplit:
-        call x_vsplit
+        call x_split            ; (one above the other, as in vim)
 x_dthis:
         ld ix,d_this
         jp x_dx
@@ -328,6 +328,11 @@ x_only: ld a,1
 
 ; Ctrl-W x
 x_ctlw: call get_key
+        ld c,a
+        ld ix,xw_cw             ; (X3 first: h j k l t b x r H J K L ^ ...)
+        call x2c
+        ret c
+        ld a,c
         ld hl,cw_tab
         call tab_find
         ret c
@@ -336,26 +341,16 @@ cw_tab: db 'w' : dw win_other
         db 0x17 : dw win_other
         db 'W' : dw win_other
         db 'p' : dw win_other
-        db 'j' : dw win_down
-        db 'k' : dw win_up
-        db 'l' : dw win_down
-        db 'h' : dw win_up
-        db K_RIGHT : dw win_down
-        db K_LEFT : dw win_up
         db 'v' : dw x_vsplit0
-        db 0x16 : dw x_vsplit0
-        db K_DOWN : dw win_down
-        db K_UP : dw win_up
         db 's' : dw x_split0
-        db 'S' : dw x_split0
-        db 0x13 : dw x_split0
         db 'n' : dw x_wnew0
-        db 0x0E : dw x_wnew0
         db 'c' : dw x_close
         db 'o' : dw x_only
-        db 0x0F : dw x_only
         db 'q' : dw x_wq0
-        db 0x11 : dw x_wq0
+        db 'j' : dw win_down    ; (no X: as before)
+        db K_DOWN : dw win_down
+        db 'k' : dw win_up
+        db K_UP : dw win_up
         db 0
 x_split0:
         call no_arg
@@ -376,6 +371,12 @@ no_arg: ld hl,no_arg_z
         ret
 no_arg_z: db 0
 
+; :bd / :bw: with two windows a window that shows the buffer closes
+; first (vim; X3), then the old :bd
+x_bdw:  ld ix,xw_bd
+        call x2c
+        ret c
+        jp x_bd
 ; :bd: a window that showed the deleted buffer (A) shows the current one
 win_fixbuf:
         ld c,a

@@ -463,7 +463,13 @@ syn_font:
         ld ix,xsyn_font         ; (at start)
         jr dx_x
 xx_ex:  ld ix,xe_cmd            ; a command that is not in ex_tab
-        jr dx_x
+        call dx_x
+        ret c
+        ld a,(seg_x)            ; the window and buffer commands (X3)
+        or a
+        ret z
+        ld ix,xe2_cmd
+        jp far3
 xx_mg:  ld ix,xm_g              ; g + a key that x_mg does not know
         jr dx_x
 xx_ai:  ld ix,xa_nw             ; a new line in a BASIC file: its number
@@ -480,3 +486,4 @@ xx_rxb: ld ix,xr_brc            ; regex \{n,m}
         jr dx_x
 xx_vx:  ld ix,xv_exit           ; leaving Visual mode: the size for .
         jr dx_x
+

@@ -15,3 +15,7 @@ xw_t2:  ld ix,x3_wsm
         jp far3
 xw_mk:  ld ix,x3_mk
         jp far3
+xw_cw:  ld ix,dw_cw             ; Ctrl-W + a key that aux does not know
+        jp far3
+xw_bd:  ld ix,dw_bd             ; :bd with two windows
+        jp far3

@@ -38,8 +38,8 @@ ex_tab:
         db 'buffer',0 : dw x_b
         db 'bnext',0 : dw x_bn
         db 'bprevious',0 : dw x_bp
-        db 'bdelete',0 : dw x_bd
-        db 'bwipeout',0 : dw x_bd
+        db 'bdelete',0 : dw x_bdw
+        db 'bwipeout',0 : dw x_bdw
         db 'grep',0 : dw ex_grep
         db 'nohlsearch',0 : dw ex_noh
         db 'substitute',0 : dw ex_s

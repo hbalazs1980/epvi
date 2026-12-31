@@ -1,4 +1,4 @@
-# EPVI 1.23 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.24 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.24 | 2026-12-31 | ablakok és pufferek úgy, mint a vimben: `:diffsplit` egymás alá, `:vert diffsplit` egymás mellé; `:vertical`, `:sb`, `:sbn`, `:sbp`, `:bfirst`, `:blast`, `:hide`; `Ctrl-W` `h` `j` `k` `l` irány szerint, `t` `b` `x` `r` `H` `J` `K` `L` `^`; a `:bd` bezárja a puffer ablakát; javítva a diff színezése (1.21 óta rossz volt); indítási védelem EXOS 2.0-val is; `:eptest` az EPSUITE-nak |
 | 1.23 | 2026-12-31 | bárhonnan indítható: az `EPVI.RC`-t a program mellől is beolvassa (például `Q:\BIN`); a `/` a fájlnevekben `\` lesz; nem létező mappába mentésnél megkérdezi, létrehozza-e |
 | 1.22 | 2026-12-30 | `:run!`: a `.bas` fájlt az EPBASH `basc` fordítójával lefordítja és futtatja, a `bash.rc` átírása nélkül |
 | 1.21.2 | 2026-12-30 | javítások a teljes csomag mélytesztje után: a `:%s` nagy fájlon lefagyott (1.21 óta), a 63 KB-nál nagyobb ékezetes fájl részekben is ékezetes; ékezetes betű a `:` `/` `?` sorban, a `~` `gU` `gu` az ékezetes betűket is váltja |
@@ -80,6 +81,50 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Újdonságok az 1.24-ben
+
+* Kérésre: **az ablakok és a pufferek úgy működnek, mint a vimben.**
+  Valódi vim 9.1-gyel vetettem össze minden lépést: melyik ablak hova
+  kerül, hol marad a kurzor, mi történik bezáráskor.
+  * `:diffsplit név` most egymás alá nyitja a fájlt (fent az új), ahogy a
+    vim. Egymás mellé: `:vert diffsplit név`. A `:diffthis` meghagyja az
+    ablakokat úgy, ahogy vannak (egymás alatt vagy mellett).
+  * `:vertical parancs` (`:vert`): a parancs osztása egymás mellé kerül,
+    például `:vert sp név`, `:vert new`, `:vert sb 2`.
+  * Új pufferparancsok: `:sb N` (`:sbuffer`: osztás, fent az N. puffer),
+    `:sbn` / `:sbp` (osztás, a következő / az előző puffer), `:bfirst`
+    (`:br`) és `:blast`: az első / az utolsó puffer, `:hide`: az ablak
+    bezárása, a puffer megmarad.
+  * `Ctrl-W h` `j` `k` `l` (és a nyilak) most irány szerint lép: egymás
+    alatti ablakoknál csak a `j` és a `k`, egymás mellettieknél csak a `h`
+    és az `l` vált ablakot, mint a vimben. Új: `Ctrl-W t` / `b` (a felső
+    vagy bal / az alsó vagy jobb ablak), `Ctrl-W x` (a két ablak tartalmat
+    cserél, a kurzor a helyén marad), `Ctrl-W r` (csere, a kurzor megy az
+    ablakával), `Ctrl-W H` `L` (egymás mellé, az aktív ablak balra /
+    jobbra), `Ctrl-W K` `J` (egymás alá, az aktív fent / lent), `Ctrl-W ^`
+    (osztás a másik, alternatív pufferrel). A `Ctrl` változatok is mennek
+    (`Ctrl-W Ctrl-X` stb.).
+  * `:bd`: ha két ablak van, és az egyik a bezárt puffert mutatja, az az
+    ablak bezárul (mint a vimben), a másik marad.
+* **Javítás:** a `:diffthis` és a `:diffsplit` az 1.21 óta rosszul
+  működött: a bal oldal `@` jeleket és rossz nevet mutatott, és nem volt
+  színezés. Az ok egy változó, ami az 1.21-ben kikerült a pufferenként
+  külön tárolt adatok közül. Visszakerült, a különbségek újra színezve
+  látszanak, egymás alatt és egymás mellett is.
+* **Indítási védelem.** Ritkán, BASIC-ből indítva, az EXOS egy rossz
+  pillanatban jövő megszakítás miatt fekete képernyővel megállhatott. Az
+  `EPVI.COM` elején most egy kis rendszerbővítő ezt megakadályozza
+  (ugyanaz, mint az EPDIAG 1.2.5-ben, EXOS 2.0-tól 2.4-ig). EXOS 2.0
+  alatt az EPVI 256 KB-tól eddig nem kapott billentyűt (ott nincs
+  `USER_ISR`); most ott is működik.
+* `:eptest`: az EPSUITE telepítő ezzel ellenőrzi, hogy az EPVI elindul. A
+  program jelez a telepítőnek, és rögtön kilép; semmit nem ír.
+* Korlát (mint eddig): legfeljebb két ablak lehet (a harmadik osztásra
+  `E36: Not enough room`), és az ablakok magassága nem állítható (egymás
+  alatt 11 és 11 sor). Az új ablak- és pufferparancsok 256 KB-tól
+  működnek; 128 KB-on a régiek maradnak (`:sp`, `:vs`, `Ctrl-W w j k`, `:b`,
+  `:bn`, `:bp`, `:bd`).
 
 ### Újdonságok az 1.23-ban
 
@@ -1340,9 +1385,12 @@ másolni: `yy`, `:b2`, `p`.
 | `:enew` | új, üres puffer |
 | `:ls` `:buffers` `:files` | a pufferek listája: szám, `%` = a mostani, `£` = a másik (alternatív), `+` = módosult, név, sor |
 | `:b N` / `:b név` | átváltás az N. pufferre / a megadott nevűre |
-| `:bn` / `:bp` | a következő / az előző puffer |
+| `:bn` / `:bp` (`:bN`) | a következő / az előző puffer |
+| `:bfirst` (`:br`) / `:blast` | az első / az utolsó puffer |
+| `:sb N` / `:sbn` / `:sbp` | osztás: a felső ablakban az N. / a következő / az előző puffer (`:vert sb N`: egymás mellett) |
+| `:hide` | az aktív ablak bezárása; a puffere megmarad |
 | `:b#` `:e #` `Ctrl-^` | az előzőleg használt puffer |
-| `:bd` / `:bd N` / `:bd!` | a mostani / az N. puffer bezárása (`!`: módosítva is) |
+| `:bd` / `:bd N` / `:bd!` | a mostani / az N. puffer bezárása (`!`: módosítva is). Ha két ablak van, és az egyik ezt a puffert mutatja, az az ablak is bezárul |
 
 ![Pufferlista](kepek/ls.png)
 
@@ -1362,12 +1410,25 @@ a másik ablak is követi a változásokat.
 | `:new` / `Ctrl-W n` | kettéosztás, a felső ablakban új, üres puffer |
 | `:vs` / `:vs név` / `Ctrl-W v` | függőleges osztás: két ablak egymás mellett (a megadott fájl a bal ablakban) |
 | `:vnew` | függőleges osztás, a bal ablakban új, üres puffer |
+| `:vert sp név` / `:vert new` | mint a `:sp` / `:new`, de egymás mellé (a `:vertical` bármelyik osztó parancs elé írható) |
 | `Ctrl-W w` `Ctrl-W W` `Ctrl-W p` | átlépés a másik ablakba |
-| `Ctrl-W j` / `Ctrl-W k` (vagy le / fel nyíl) | az alsó / a felső ablakba |
-| `Ctrl-W h` / `Ctrl-W l` (vagy bal / jobb nyíl) | a bal / a jobb ablakba |
+| `Ctrl-W j` / `Ctrl-W k` (vagy le / fel nyíl) | egymás alatti ablakoknál az alsó / a felső ablakba (egymás mellettieknél nem lép, mint a vimben) |
+| `Ctrl-W h` / `Ctrl-W l` (vagy bal / jobb nyíl) | egymás melletti ablakoknál a bal / a jobb ablakba |
+| `Ctrl-W t` / `Ctrl-W b` | a felső (bal) / az alsó (jobb) ablakba |
+| `Ctrl-W x` | a két ablak tartalmat cserél, a kurzor a helyén marad (most a másik puffert mutatja) |
+| `Ctrl-W r` | a két ablak helyet cserél, a kurzor megy az ablakával |
+| `Ctrl-W H` / `Ctrl-W L` | egymás mellé, az aktív ablak a bal / a jobb oldalra |
+| `Ctrl-W K` / `Ctrl-W J` | egymás alá, az aktív ablak felülre / alulra |
+| `Ctrl-W ^` | osztás, a felső ablakban a másik (alternatív) puffer |
 | `:close` / `Ctrl-W c` | az aktív ablak bezárása |
 | `:only` / `Ctrl-W o` | csak az aktív ablak marad |
-| `:q` `Ctrl-W q` | két ablaknál az aktív ablak bezárása |
+| `:q` `Ctrl-W q` `:hide` | két ablaknál az aktív ablak bezárása |
+
+A `Ctrl-W` utáni betű `Ctrl`-lal is jó (`Ctrl-W Ctrl-X`, `Ctrl-W Ctrl-T`
+stb.). Az irány szerinti lépések, a `t` `b` `x` `r` `H` `J` `K` `L` `^`, a
+`:vertical`, a `:sb`, a `:sbn`, a `:sbp`, a `:bfirst`, a `:blast` és a `:hide` 256 KB-tól
+működnek; 128 KB-on a `Ctrl-W j` és `k` a régi módon vált. Legfeljebb két
+ablak lehet: a harmadik osztásra `E36: Not enough room` a válasz.
 
 ![Két ablak](kepek/split.png)
 
@@ -1422,12 +1483,17 @@ tartalma két szóközzel beljebb kezdődik.
 
 ### Két fájl összevetése (diff)
 
-A vimdiff mintájára két fájl különbségei egymás mellett látszanak.
-Indítás: nyisd meg az egyik fájlt, aztán `:diffsplit másik` (a másik fájl a
-bal ablakba kerül). Ha már két ablak van nyitva két különböző fájllal,
-`:diffthis` kapcsolja be (egymás alatti ablakokat egymás mellé tesz).
+A vimdiff mintájára két fájl különbségei egymás alatt vagy egymás mellett
+látszanak, színezve. Indítás: nyisd meg az egyik fájlt, aztán
+`:diffsplit másik`: a másik fájl a felső ablakba kerül, mint a vimben.
+Egymás mellé: `:vert diffsplit másik` (a másik fájl a bal ablakba kerül).
+Ha már két ablak van nyitva két különböző fájllal, a `:diffthis` kapcsolja
+be, és az ablakok maradnak, ahogy voltak. Utólag a `Ctrl-W H` egymás mellé,
+a `Ctrl-W K` egymás alá teszi őket.
 
-![Diff](kepek/diff.png)
+![Diff egymás mellett: :vert diffsplit](kepek/diff.png)
+
+![Diff egymás alatt: :diffsplit, a két ablak együtt görög](kepek/diffh.png)
 
 Jelölések:
 
@@ -1445,7 +1511,8 @@ a másik ablak a megfelelő sort mutatja. Szerkesztés után a program magától
 
 | Parancs | Hatás |
 |---|---|
-| `:diffsplit név` (`:diffs`) | a fájl megnyitása a bal ablakban és összevetése a jobb oldalival |
+| `:diffsplit név` (`:diffs`) | a fájl megnyitása a felső ablakban és összevetése az alsóval |
+| `:vert diffsplit név` | ugyanez egymás mellett: a fájl a bal ablakban |
 | `:diffthis` (`:difft`) | a két nyitott ablak összevetése |
 | `:diffoff` (`:diffo`) | a jelölés kikapcsolása (a két ablak marad) |
 | `:diffupdate` (`:diffu`) | újra összevetés most |

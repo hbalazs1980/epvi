@@ -18,6 +18,7 @@ seg_t:      ds 2            ; text segments (pages 1, 2; FF = none)
 useg:       db 0            ; the undo log's own segment (0: in the text segments)
 vbig:       db 0            ; big buffer: its text segments (3-4), else 0
 wseg:       db 0            ; big buffer: the window (vsegs[wseg], vsegs[wseg+1])
+vsegs:      ds 4            ; big buffer: the text segments (per buffer)
 tbv:        dw 0            ; CPU address of text position 0 (mod 64K)
 tendv:      dw 0            ; CPU address of the text end (tend: clamped)
 hdr:        dw 0            ; header address (end of the last segment)
@@ -241,7 +242,7 @@ sub_pat:    ds 64           ; (after linebuf: room before the stack)
 ex_word:    ds 11
 dot_num:    ds 8            ; (page 0: replayed from here)
 dg_sig:     ds 8            ; diff: undo pointer and length at the last run
-vsegs:      ds 4            ; big buffer: the text segments
+vert_f:     db 0            ; :vertical: the next split is side by side
 s_len:      dw 0
 s_start:    dw 0
 s_p:        dw 0

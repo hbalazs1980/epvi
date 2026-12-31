@@ -121,7 +121,47 @@ init_end:
         ASSERT init_start >= YANK_B
         ASSERT init_end <= DOT_B        ; (no keys are recorded before it ends)
         ASSERT asc_end <= DOT_B
-com_end     equ a3_load+A3N+asc_end-init_start
+        ; the first code that runs (from start, in page 1: the last loaded
+        ; segment; the memory is reused later): EXOS 2.0 leaves the
+        ; interrupts off after the start guard (EPDIAG 1.2.5: IRQ_ENABLE
+        ; is EXOS variable 0; 0 -> 14h, then the video interrupt again)
+        ORG a3_load+A3N+asc_end-init_start
+pre_start:
+        ld sp,0x4000
+        ld bc,0x0000
+        EXOS 16
+        ld a,d
+        or a
+        jr nz,.ok
+        ld bc,0x0100
+        ld d,0x14
+        EXOS 16
+        ld a,0x3C
+        out (0xB4),a
+        ld a,0x14
+        out (0xB4),a
+.ok:    in a,(0xB3)             ; EXOS 2.0 has no USER_ISR (2.1-2.4 call it
+        ld b,a                  ; at C4CFh of ROM segment 0: ld hl,(BFEDh))
+        xor a
+        out (0xB3),a
+        ld hl,(0xC4CF)
+        ld a,(0xC4D1)
+        ld c,a
+        ld a,b
+        out (0xB3),a
+        ld de,0xED2A
+        or a
+        sbc hl,de
+        jr nz,.x20
+        ld a,c
+        cp 0xBF
+        jr z,.go
+.x20:   ld hl,tick              ; (BFEDh is something else there)
+        ld (isr_adr),hl
+        ld hl,0
+        ld (poll_tj),hl
+.go:    jp start.go
+com_end:
 dtx         equ aux3_end                ; NP x (startA, endA, startB, endB)
 d_lb        equ iobuf                   ; a B line (256)
 d_h         equ dtx+NP*4                ; hunks: a0, an, b0, bn, pair index
@@ -158,7 +198,7 @@ x3_img_end:
         ASSERT x3_img_end <= init_start  ; (read while the init code runs)
         SAVEBIN "../build/epvi_x3.bin",x3_img,x3_img_end-x3_img
 X3_N        equ x3_img_end-x3_img
-GUARD_N     equ 155                     ; tools/guard.bin in front (build.sh)
+GUARD_N     equ 171                     ; tools/guard.bin in front (build.sh)
 X_OFF       equ com_end-0x00F0+GUARD_N  ; its place in the file
         ORG prog_end
         INCLUDE "vars.asm"

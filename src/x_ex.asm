@@ -105,7 +105,26 @@ ex_unknown:
         ld ix,xx_ex             ; (big machines: the commands of the X
         call farDx              ; segment)
         ret c
-        ld hl,m_notcmd
+        ld hl,ex_word           ; :eptest: the start check of the EPSUITE
+        ld de,m_ept+1           ; installer: EXOS 26 "EPTEST", then quit
+.ec:    ld a,(de)
+        xor (hl)
+        and 0xDF
+        jr nz,.no
+        ld a,(de)
+        inc hl
+        inc de
+        or a
+        jr nz,.ec
+        ld hl,m_ept
+        ld de,linebuf           ; (page 0: the EXOS reads it there)
+        push de
+        ld bc,7                 ; (BC = 0 after it, as EXOS 26 wants)
+        ldir
+        pop de
+        EXOS 26
+        jp quit_editor
+.no:    ld hl,m_notcmd
         jp set_msg
 
 ; no range given: the current line
