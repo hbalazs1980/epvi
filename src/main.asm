@@ -158,7 +158,8 @@ x3_img_end:
         ASSERT x3_img_end <= init_start  ; (read while the init code runs)
         SAVEBIN "../build/epvi_x3.bin",x3_img,x3_img_end-x3_img
 X3_N        equ x3_img_end-x3_img
-X_OFF       equ com_end-0x00F0          ; its place in the file
+GUARD_N     equ 155                     ; tools/guard.bin in front (build.sh)
+X_OFF       equ com_end-0x00F0+GUARD_N  ; its place in the file
         ORG prog_end
         INCLUDE "vars.asm"
         ASSERT vars_end <= 0x3F78      ; (the stack: 136 bytes, about 60 used)

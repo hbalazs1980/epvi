@@ -15,4 +15,9 @@ printf "m_ver: db '%s',0\n db '   :help for keys',0  ; (the welcome: m_ver + thi
 printf " db '%s',0\n" "$V" > src/verstr.inc
 (cd src && ${SJASMPLUS:-sjasmplus} --nologo --msg=war --lst=../build/epvi.lst --sym=../build/epvi.sym main.asm)
 cat build/epvi_x.bin build/epvi_x2.bin build/epvi_x3.bin >> build/epvi.com   # the X parts at the end
+# the start guard of EPBA (tools/guard.s, made there; a relocatable EXOS
+# module in front of the program): stops the rare hang when the EXOS starts
+# the program and an interrupt comes at the wrong moment (BASIC LOAD)
+[ $(stat -c %s tools/guard.bin) = 155 ] || { echo "guard.bin: GUARD_N in main.asm"; exit 1; }
+cat tools/guard.bin build/epvi.com > build/epvi.tmp && mv build/epvi.tmp build/epvi.com
 ls -l build/epvi.com
