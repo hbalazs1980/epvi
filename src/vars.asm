@@ -209,6 +209,7 @@ o_vis:      db 0
 o_len:      dw 0
 o_ulp:      dw 0
 w_buf:      ds 2
+w_alt:      ds 2            ; (w_buf+2: the windows' alternate buffers)
 w_top:      ds 4
 w_left:     ds 4
 reg_sel:    db 0            ; "x before the command (0 = none)

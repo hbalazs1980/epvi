@@ -89,7 +89,7 @@ hl_prep2:                       ; (s_ic already set)
         ld b,0
         ld a,'|'
         cpir
-        jp z,.any
+        jr z,.any
         ld hl,search_pat
         ld a,(pat_len)
         ld b,a

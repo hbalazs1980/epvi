@@ -605,6 +605,8 @@ op_fixed:
 c_r:    call get_key
         cp K_ESC
         ret z
+        or a                    ; (no ALT, cursor or function keys)
+        ret m
         cp K_ENTER
         jr nz,.ch
         ld a,LF
@@ -612,6 +614,7 @@ c_r:    call get_key
         call count1
         ld b,h
         ld c,l
+        push bc
         ; enough characters on the line?
         call cur_pos
         push hl
@@ -624,9 +627,7 @@ c_r:    call get_key
         jr nz,.chk
         pop hl
         call goto_pos
-        call count1
-        ld b,h
-        ld c,l
+        pop bc
 .rep:   push bc
         call del_fwd
         ld a,(r_ch)
@@ -638,6 +639,7 @@ c_r:    call get_key
         jr nz,.rep
         jp left1
 .short: pop hl
+        pop bc
         jp goto_pos
 
 c_R:    ld a,2

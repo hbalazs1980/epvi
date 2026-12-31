@@ -919,12 +919,13 @@ xi_acc: ld hl,xi_k
         call far_a
         pop af
         jr .put
-.new:   ld hl,xi_f
+.new:   ld d,0xFF                       ; (a new letter: R overwrites)
+        ld hl,xi_f
         call xu_c2
 .put:   ld hl,ut_cd1
         call xu_t
-        ld ix,ins_char
-        call far_a
+        ld ix,x3_ains                   ; (X3: R mode, then ins_char)
+        call far3
         call cur_pos
         ld (xi_lp),hl
         ret

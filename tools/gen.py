@@ -48,8 +48,8 @@ def typ(t):
         if m.group(1):
             tok = m.group(1)
             mods = []
-            while tok[:2] in ('C-', 'S-'):
-                mods.append(CTRL if tok[0] == 'C' else SHIFT); tok = tok[2:]
+            while tok[:2] in ('C-', 'S-', 'A-'):
+                mods.append({'C': CTRL, 'S': SHIFT, 'A': 0x3F}[tok[0]]); tok = tok[2:]
             if tok in special: key(special[tok], mods)
             elif len(tok) == 1:
                 k = km_uk if CTRL in mods and not tok.isalpha() else km   # (EXOS: Ctrl + a sign key = UK)

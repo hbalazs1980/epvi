@@ -260,6 +260,9 @@ x_cmd_end:
         call jl_add
 .f:     xor a
         ld (cmd_key),a
+        ld (ex_nr),a            ; (no old range for ZZ and the like)
+        call wg_act             ; the view follows the cursor now, also
+        call ensure_visible     ; when keys wait (G Ctrl-B typed fast)
         ld a,(mfail)            ; a failed motion stops macros
         or a
         ret z

@@ -517,11 +517,11 @@ x_edit: call get_arg_name
         ld a,(ex_bang)
         or a
         jp nz,ex_e              ; :e! name: replace this buffer
-        ld a,(argname+1)
+        ld hl,(argname)         ; (L = the length, H = the first sign)
+        ld a,h
         cp '#'
         jr nz,.n
-        ld a,(argname)
-        dec a
+        dec l
         jp z,x_alt
 .n:     call buf_find
         jp nc,buf_switch

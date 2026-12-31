@@ -1,4 +1,4 @@
-# EPVI 1.24 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.24.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.24.1 | 2026-12-31 | a végleges kiadás előtti mélyteszt javításai: `:2,4w név` csak a sorokat írja; ablakonként saját alternatív puffer; messzi ugrásnál középre kerül a sor; ékezetes betű `R` módban és `f` `t` `F` `T` után |
 | 1.24 | 2026-12-31 | ablakok és pufferek úgy, mint a vimben: `:diffsplit` egymás alá, `:vert diffsplit` egymás mellé; `:vertical`, `:sb`, `:sbn`, `:sbp`, `:bfirst`, `:blast`, `:hide`; `Ctrl-W` `h` `j` `k` `l` irány szerint, `t` `b` `x` `r` `H` `J` `K` `L` `^`; a `:bd` bezárja a puffer ablakát; javítva a diff színezése (1.21 óta rossz volt); indítási védelem EXOS 2.0-val is; `:eptest` az EPSUITE-nak |
 | 1.23 | 2026-12-31 | bárhonnan indítható: az `EPVI.RC`-t a program mellől is beolvassa (például `Q:\BIN`); a `/` a fájlnevekben `\` lesz; nem létező mappába mentésnél megkérdezi, létrehozza-e |
 | 1.22 | 2026-12-30 | `:run!`: a `.bas` fájlt az EPBASH `basc` fordítójával lefordítja és futtatja, a `bash.rc` átírása nélkül |
@@ -81,6 +82,35 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Újdonságok az 1.24.1-ben
+
+A végleges kiadás előtti mélyteszt javításai. Új funkció nincs, minden
+pont hiba volt, amit a teszt talált. Az ablakokat, a puffereket és a diffet
+400 véletlen lépéssorral, a többi parancsot 1018 esettel vetettem össze a
+valódi vim 9.1-gyel.
+
+* `:2,4w név` eddig a teljes fájlt írta ki. Most csak a megadott sorokat,
+  ékezetekkel együtt, ahogy a vim. Ha a név a puffer saját fájlja, `!`
+  kell hozzá (`:2,4w!`), különben `E140: Use ! to write partial buffer`.
+* Diff közben az ablakcsere (`Ctrl-W x`, `Ctrl-W r`) után a másik ablak
+  színezése néha a régi maradt. Most újra összeveti a két fájlt.
+* A `:bd` után a megmaradó ablak a saját korábbi pufferére vált, mint a
+  vimben: minden ablak külön jegyzi, melyik volt az előző puffere (`:b#`,
+  `Ctrl-^`).
+* Messzi ugrásnál (`G`, `gg`, keresés, `:123`) a kurzor sora az ablak
+  közepére kerül, ahogy a vim teszi. Eddig a szélén maradt.
+* Gyors gépelésnél (például `G` után azonnal `Ctrl-B`) a lapozás a régi
+  képernyőhelyről indult, ezért rossz helyre vitt. Most mindig az aktuális
+  helyről lapoz.
+* Felülíró módban (`R`) az ALT + magánhangzó eddig beszúrta az ékezetes
+  betűt. Most felülírja a kurzor alattit, a BACKSPACE visszaadja.
+* Az `f` `t` `F` `T` után az ALT + magánhangzó eddig semmit nem talált.
+  Most a magánhangzó bármelyik ékezetes alakjára ugrik (ó, ö, ő, Ó, Ö, Ő).
+* Az `r` után az ALT, a kurzorbillentyűk és a funkcióbillentyűk eddig
+  értelmetlen jelet írtak a szövegbe. Most nem csinálnak semmit.
+* Két üzenet rövidebb lett, hogy elférjen a javítás: `E: too long` (túl
+  hosszú makró) és `E: No memory` (nincs hely új puffernek).
 
 ### Újdonságok az 1.24-ben
 
@@ -1255,6 +1285,7 @@ együtt mozognak. A vimtől eltérően a lista nem visz át másik pufferbe.
 | Parancs | Hatás |
 |---|---|
 | `:w` / `:w név` | mentés. Ha még nincs neve a puffernek, a név megmarad. Más névre mentve a puffer módosított marad. |
+| `:2,4w név` | csak a 2–4. sort írja a `név` fájlba (1.24.1-től, mint a vim). A puffer saját fájljába csak `!`-lel: `:2,4w!`, különben `E140: Use ! to write partial buffer`. |
 | `:sav név` | mentés új néven, a puffer neve is ez lesz |
 | `:up` | mentés, ha módosult |
 | `:e név` / `:e!` | fájl megnyitása / a mentett változat visszatöltése |
@@ -1785,8 +1816,14 @@ Tudnivalók:
 * Az ékezetes betű a szövegben egy karakter: az `x` egyben törli, a `l`
   egyben lép át rajta, a sor hossza és az oszlop szerint számol.
 * Az 1.21.2-től a parancssorban (`:`, `/`, `?`) is lehet ékezetes betűt
-  gépelni, ugyanígy. A felülíró módban (`R`) és az `f` `t` `F` `T` `r`
-  után nem.
+  gépelni, ugyanígy. Az 1.24.1-től a felülíró módban (`R`) is: az új betű
+  a kurzor alattit írja felül, a BACKSPACE visszaadja.
+* Az `f` `t` `F` `T` után (1.24.1-től) az ALT + magánhangzó a magánhangzó
+  bármelyik ékezetes alakját megtalálja, kicsit és nagyot is: az
+  `f` ALT+o a következő ó, ö, ő, Ó, Ö vagy Ő betűre ugrik, a `;` és a `,`
+  ugyanígy ismétli. Az `r` után az ALT nem ad ékezetes betűt (a billentyű
+  ott nem csinál semmit, mint az ESC); ékezetes betűre cseréléshez:
+  `s`, majd ALT + a magánhangzó, végül ESC.
 * A `~`, `g~`, `gU`, `gu` és a vizuális `U` `u` `~` az ékezetes betűket
   is váltja. A `[[:upper:]]` és a `[[:lower:]]` csak az angol betűket
   ismeri. A `:sort` az ékezetes betűket az angol betűk után rendezi, mint
@@ -2271,6 +2308,13 @@ debuggert írja le részletesen; mindkettő erre a fejezetre hivatkozik.
 * Blokkos módban a `$` csak az `A`-nál számít (minden sor végéhez fűz). A
   kiemelés és a többi blokkművelet oszlopai a két sarokból jönnek.
 * Legfeljebb 2 ablak lehet (egymás alatt vagy egymás mellett).
+* A lapozás (`Ctrl-F`, `Ctrl-B`, `Ctrl-D`, `Ctrl-U`) megtartja a kurzor
+  oszlopát, mint a Neovim. A vim alapbeállítással a sor első nem üres
+  karakterére ugrik.
+* A `:bd` és a `:e! név` a régi puffert felszabadítja, hogy a memóriája
+  az új fájlé legyen. A vim ilyenkor a listában hagyja (a `:b1` vagy a
+  `Ctrl-^` újra megnyitja): az EPVI-ben ehhez újra meg kell nyitni a fájlt
+  (`:e név`).
 * A fájlfa panel (`:tree`) csak lemezen működik, egy könyvtárból legfeljebb
   200 nevet, összesen legfeljebb 250 sort mutat, és a fájlokat csak
   megnyitja (átnevezni, törölni nem tud: ehhez ott az EPBASH `mc`).

@@ -480,8 +480,8 @@ xx_quit: ld ix,xs_quit          ; the exit: swap files go
         jr dx_x
 xx_ne:  ld ix,xr_ne
         jr dx_x
-xx_wr:  ld ix,pm_wr             ; :w of a file in parts
-        jr dx_x
+xx_wr:  ld ix,xw_wr             ; :w of a file in parts, :N,Mw
+        jp x2c
 xx_rxb: ld ix,xr_brc            ; regex \{n,m}
         jr dx_x
 xx_vx:  ld ix,xv_exit           ; leaving Visual mode: the size for .

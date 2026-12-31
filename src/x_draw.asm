@@ -14,6 +14,8 @@ ensure_visible:
         ld a,(ev_lock)          ; (the diff partner: its view is set)
         or a
         jr nz,.lk
+        ld ix,xw_ev             ; (X: a far jump puts the line in the
+        call x2c                ; middle, as in vim)
         ld hl,(cur_line)
         ld de,(top_line)
         or a

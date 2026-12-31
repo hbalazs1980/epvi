@@ -5,6 +5,7 @@
 ; t / T skip a match right next to the cursor (as vim)
 h_find:
         ld (fc_cmd),a
+        push af
         sbc a,a
         ld (fc_rep),a
         call cur_pos
@@ -12,7 +13,7 @@ h_find:
         call count1
         ld b,h
         ld c,l
-        ld a,(fc_cmd)
+        pop af
         cp 'f'
         jr z,.fwd
         cp 't'
@@ -25,9 +26,8 @@ h_find:
         jr z,.fail
         call left1
         call cur_char
-        ld hl,last_fch
-        cp (hl)
-        jr nz,.bl
+        call .eq
+        jr nc,.bl
         pop bc
         dec bc
         ld a,b
@@ -44,9 +44,8 @@ h_find:
         jr c,.fail
         call cur_char
         jr z,.fail
-        ld hl,last_fch
-        cp (hl)
-        jr nz,.fl
+        call .eq
+        jr nc,.fl
         pop bc
         dec bc
         ld a,b
@@ -58,21 +57,25 @@ h_find:
         cp 't'
         ret nz
         jp left1
+.eq:    ld hl,last_fch          ; CF = the letter looked for (ALT + a
+        cp (hl)                 ; vowel: any accented one of it, X3)
+        scf
+        ret z
+        ld ix,xw_feq
+        jp x2c
 .rpf:   ld a,(fc_rep)           ; t repeated: one step first
         or a
         ret z
         call right1
-        jr c,.rpx
+        jr c,.fail
         call cur_char
         ret nz
-        jr .rpx
+        jr .fail
 .rpb:   ld a,(fc_rep)
         or a
         ret z
         call at_bol
-        jp nz,left1
-.rpx:   pop af
-        jr .fail0
+        jp nz,left1             ; (else: as .fail, the return address)
 .fail:  pop bc
 .fail0: ld hl,(fc_start)
         call goto_pos
@@ -121,7 +124,7 @@ h_perc:                         ; N%: line N percent down (as vim)
         call cur_pos
         ld (fc_start),hl
 .find:  call cur_char           ; find a bracket on the line
-        jp z,.fail
+        jr z,.fail
         ld hl,br_tab
         ld b,6
 .tb:    cp (hl)

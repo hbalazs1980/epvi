@@ -19,3 +19,14 @@ xw_cw:  ld ix,dw_cw             ; Ctrl-W + a key that aux does not know
         jp far3
 xw_bd:  ld ix,dw_bd             ; :bd with two windows
         jp far3
+xw_wr:  push de                  ; write_to (DE = name): a file in parts,
+        ld ix,pm_wr             ; then a range of lines
+        call x1c
+        pop de
+        ret c
+        ld ix,x3_wrng
+        jp far3
+xw_feq: ld ix,x3_feq            ; f t F T: an accented letter for ALT
+        jp far3
+xw_ev:  ld ix,x3_ev             ; ensure_visible: a far jump
+        jp far3

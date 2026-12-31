@@ -111,10 +111,9 @@ ex_unknown:
         xor (hl)
         and 0xDF
         jr nz,.no
-        ld a,(de)
+        or (hl)                 ; (A = 0: Z at the end of both)
         inc hl
         inc de
-        or a
         jr nz,.ec
         ld hl,m_ept
         ld de,linebuf           ; (page 0: the EXOS reads it there)
@@ -898,7 +897,7 @@ subst_again:
         ld a,b
         or c
         call nz,move_right_n
-        jp .idone
+        jr .idone
 .rp2:
         ; replace: the new text first (& and \1 read the match, which is
         ; just after it), then the match goes

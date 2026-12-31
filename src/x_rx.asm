@@ -188,7 +188,7 @@ rx_m:   ex de,hl
         cp LF
         jp nz,.fail
 .eol:   inc de
-        jp rx_m
+        jr rx_m
 .bol:   push hl                 ; ^ first (or after \( \|): line start
         ld hl,search_pat
         or a

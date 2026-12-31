@@ -101,6 +101,10 @@ win_save:
         call w_ptrs
         ld a,(cur_buf)
         ld (hl),a
+        inc hl                  ; (w_alt: each window has its own
+        inc hl                  ; alternate buffer, as in vim)
+        ld a,(alt_buf)
+        ld (hl),a
         ld hl,(top_line)
         ex de,hl
         ld (hl),e
@@ -123,6 +127,12 @@ win_take:
         call w_ptrs
         push de
         push bc
+        inc hl
+        inc hl
+        ld a,(hl)
+        ld (alt_buf),a
+        dec hl
+        dec hl
         ld a,(hl)
         call buf_visit
         pop bc
@@ -332,9 +342,8 @@ x_ctlw: call get_key
         ld ix,xw_cw             ; (X3 first: h j k l t b x r H J K L ^ ...)
         call x2c
         ret c
-        ld a,c
         ld hl,cw_tab
-        call tab_find
+        call tab_find+1         ; (C = the key)
         ret c
         jp (hl)
 cw_tab: db 'w' : dw win_other

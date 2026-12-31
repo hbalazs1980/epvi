@@ -292,11 +292,17 @@ w_swap: push bc
         ld ix,win_take
         call far_a
         call set_want
-        ld a,(dg_on)            ; diff: the sides changed
-        or a
-        ld ix,x_dthis
-        call nz,far_a
-        ld ix,force_redraw
+        ld a,(dg_on)            ; diff: the sides changed; it runs again
+        or a                    ; before the next redraw (d_check)
+        jr z,.nd
+        ld hl,(w_buf)
+        ld (dg_buf),hl
+        ld hl,dg_sig
+        ld b,8
+.ff:    ld (hl),0xFF
+        inc hl
+        djnz .ff
+.nd:    ld ix,force_redraw
         jp far_a
 ws_buf: db 0
 ws_top: dw 0
@@ -378,3 +384,250 @@ dw_bd:  ld hl,win_n
         ld (ex_arg),hl
 .no:    or a
         ret
+
+; ensure_visible (X): the cursor line is far outside the window: it goes
+; to the middle, as in vim (measured with vim 9.1, heights 12, 23, 24):
+; below by more than (h+1)/2 lines: h/2 lines above it (more than h
+; below: (h-1)/2); above by h/2-1 or more: (h-1)/2 above it.  The last
+; line stays at the bottom.  Near jumps: the old way (edge of the window)
+x3_ev:  ld a,(set_wrap)         ; (wrapped lines: rows are not lines)
+        or a
+        ret nz
+        ld hl,wrows
+        call rd_aux
+        ld c,a                  ; C = h
+        ld e,a
+        ld d,0
+        ld hl,(cur_line)
+        ld a,(top_line)
+        ld b,a
+        ld a,l
+        sub b
+        ld l,a
+        ld a,(top_line+1)
+        ld b,a
+        ld a,h
+        sbc a,b
+        ld h,a                  ; HL = cur - top
+        jr c,.up
+        or a
+        sbc hl,de               ; HL = cur - top - h
+        ret c                   ; (visible)
+        inc hl                  ; lines below the window
+        ld a,c
+        inc a
+        srl a                   ; (h+1)/2
+        ld e,a
+        push hl
+        or a
+        sbc hl,de
+        pop hl
+        ret c
+        ret z                   ; near: the old way
+        ld e,c
+        or a
+        sbc hl,de
+        ld a,c
+        jr c,.h2                ; at most h lines below: h/2
+        jr z,.h2
+        dec a
+.h2:    srl a
+        jr .set
+.up:    ex de,hl                ; DE = cur - top (negative)
+        ld hl,0
+        or a
+        sbc hl,de               ; HL = lines above the window
+        ld a,c
+        srl a
+        dec a                   ; h/2 - 1
+        ld e,a
+        ld d,0
+        or a
+        sbc hl,de
+        ret c                   ; near: the old way
+        ld a,c
+        dec a
+        srl a                   ; (h-1)/2
+.set:   ld e,a
+        ld d,0
+        ld hl,(cur_line)
+        or a
+        sbc hl,de
+        jr nc,.t0
+        ld hl,0
+.t0:    push hl                 ; the last line at the bottom at most
+        ld hl,(tot_lf)
+        ld e,c
+        dec e
+        or a
+        sbc hl,de               ; max top = last - (h-1)
+        jr nc,.mx
+        ld hl,0
+.mx:    ex de,hl
+        pop hl
+        push hl
+        or a
+        sbc hl,de
+        pop hl
+        jr c,.ok
+        ex de,hl
+.ok:    ld (top_line),hl
+        ret
+
+; :N,Mw name (and :N,Mwq ...): only those lines (vim).  DE = the name
+; (length byte first).  NC = not a range (the whole file as before);
+; CF: Z = written (message), NZ = error (message)
+x3_wrng:
+        ld a,(ex_nr)
+        or a
+        ret z
+        ld (wr_nm),de
+        ld hl,(ex_l1)           ; 1,$ : the whole file
+        ld a,h
+        or l
+        jr nz,.part
+        ld hl,(ex_l2)
+        ld de,(tot_lf)
+        or a
+        sbc hl,de
+        ld de,(wr_nm)
+        ret nc
+.part:  ld hl,fname             ; the file itself: only with !
+        or a
+        sbc hl,de
+        jr nz,.go
+        ld a,(ex_bang)
+        or a
+        jr nz,.go
+        ld hl,m_e140
+        call set_msg
+        or 1
+        scf
+        ret
+.go:    call cur_pos
+        push hl
+        ld hl,(ex_l1)
+        call goto_line
+        call cur_pos
+        ld (wr_p),hl
+        ld hl,(ex_l2)
+        call goto_line
+        call line_end
+        call cur_pos
+        ld (wr_e),hl
+        pop hl
+        call goto_pos
+        call sys_in             ; an old file of that name goes first
+        ld a,CH_FILE
+        ld de,(wr_nm)
+        EXOS 1
+        or a
+        jr nz,.cl
+        ld a,CH_FILE
+        EXOS 4
+        or a
+        jr z,.cr
+.cl:    ld a,CH_FILE
+        EXOS 3
+.cr:    ld a,CH_FILE
+        ld de,(wr_nm)
+        EXOS 2
+        call sys_out
+        or a
+        jr nz,.er2
+        ld hl,0
+        ld (wr_bytes),hl
+        ld de,iobuf
+.lp:    ld hl,(wr_p)
+        ld bc,(wr_e)
+        or a
+        sbc hl,bc
+        jr z,.end
+        add hl,bc
+        push hl
+        inc hl
+        ld (wr_p),hl
+        pop hl
+        call char_at
+        cp 0x80
+        jr nc,.hi
+        call wr_char
+        jr nz,.err
+        jr .lp
+.hi:    ld c,a
+        call x3_whi
+        jr nz,.err
+        jr .lp
+.end:   ld a,LF                 ; (the last line's LF)
+        call wr_char
+        jr nz,.err
+        call wr_flush
+        jr nz,.err
+        call file_close
+        ld hl,msg_buf           ; "name" written
+        ld (hl),'"'
+        inc hl
+        ex de,hl
+        ld hl,(wr_nm)
+        ld c,(hl)
+        ld b,0
+        inc hl
+        ldir
+        ld hl,m_wrt
+        ld bc,10
+        ldir
+        ld hl,msg_buf
+        call set_msg
+        xor a
+        scf
+        ret
+.err:   push af
+        call file_close
+        pop af
+.er2:   call show_error
+        or 1
+        scf
+        ret
+wr_nm:  dw 0
+wr_p:   dw 0
+wr_e:   dw 0
+m_wrt:  db '" written',0
+m_e140: db 'E140: Use ! to write partial buffer',0
+
+; f t F T ; , with ALT + a vowel: the letter under the cursor is one of
+; that vowel's accented letters (small or capital) -> CF
+x3_feq: call cur_char
+        or a
+        ld hl,ut_cod
+        ld bc,18
+        cpir
+        ret nz
+        ld a,17
+        sub c
+        cp 9
+        jr c,.l
+        sub 9
+.l:     ld e,a
+        ld d,b
+        ld hl,fq_t
+        add hl,de
+        ld a,(last_fch)
+        cp (hl)
+        scf
+        ret z
+        or a
+        ret
+fq_t:   db 0x81,0x85,0x89,0x8F,0x8F,0x8F,0x95,0x95,0x95
+
+; ALT letters (xi_acc, X1): A = the letter.  In R mode a new one (D = FF)
+; overwrites the character under the cursor (BS gives it back)
+x3_ains:
+        ld b,a
+        ld a,(mode)
+        cp 2
+        jr nz,.i
+        inc d
+        call z,rs_ovr
+.i:     ld a,b
+        ld ix,ins_char
+        jp far_a
