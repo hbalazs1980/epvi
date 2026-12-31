@@ -534,8 +534,15 @@ x3_wrng:
         EXOS 2
         call sys_out
         or a
-        jr nz,.er2
-        ld hl,0
+        jr z,.op
+        ld c,a                  ; no such folder: make it? (as :w)
+        ld de,(wr_nm)
+        call x3_mk
+        ld a,c
+        jr z,.er2
+        call sys_in
+        jr .cl
+.op:    ld hl,0
         ld (wr_bytes),hl
         ld de,iobuf
 .lp:    ld hl,(wr_p)
@@ -564,34 +571,35 @@ x3_wrng:
         call wr_flush
         jr nz,.err
         call file_close
-        ld hl,msg_buf           ; "name" written
-        ld (hl),'"'
-        inc hl
-        ex de,hl
-        ld hl,(wr_nm)
-        ld c,(hl)
-        ld b,0
-        inc hl
-        ldir
-        ld hl,m_wrt
-        ld bc,10
-        ldir
-        ld hl,msg_buf
-        call set_msg
+        ld a,(EXH_E)            ; (a disk error EXDOS gave at the close)
+        or a
+        jr nz,.er2
+        ld hl,(tot_lf)          ; "name" NL, NB written: write_to's
+        push hl                 ; message, with the range's lines
+        ld hl,(ex_l2)
+        ld de,(ex_l1)
+        or a
+        sbc hl,de
+        ld (tot_lf),hl
+        ld de,(wr_nm)
+        ld ix,wt_msg
+        call far_a
+        pop hl
+        ld (tot_lf),hl
         xor a
         scf
         ret
 .err:   push af
         call file_close
         pop af
-.er2:   call show_error
+.er2:   ld ix,show_error        ; (as pm_wr: run as aux)
+        call far_a
         or 1
         scf
         ret
 wr_nm:  dw 0
 wr_p:   dw 0
 wr_e:   dw 0
-m_wrt:  db '" written',0
 m_e140: db 'E140: Use ! to write partial buffer',0
 
 ; f t F T ; , with ALT + a vowel: the letter under the cursor is one of

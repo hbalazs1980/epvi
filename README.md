@@ -1,4 +1,4 @@
-# EPVI 1.24.1 – vim-szerű szövegszerkesztő Enterprise 128-ra
+# EPVI 1.24.2 – vim-szerű szövegszerkesztő Enterprise 128-ra
 
 Az EPVI egy kicsi és gyors szövegszerkesztő az Enterprise 128-hoz, a vi/vim
 mintájára. 80 oszlopos szöveges képernyőn fut. Z80 assemblyben készült, és
@@ -39,6 +39,7 @@ tábla után jönnek, a legújabbal kezdve.
 
 | Verzió | Dátum | Új funkciók |
 |---|---|---|
+| 1.24.2 | 2026-12-31 | a második tesztkör javításai: írásvédett lemeznél üzenet a megállás helyett; `:2,4w` hibaüzenet, mappa létrehozása és üzenet, mint a `:w`-nél; az `f` `t` újra gyors; 128 KB-on a `:diffsplit` nem oszt |
 | 1.24.1 | 2026-12-31 | a végleges kiadás előtti mélyteszt javításai: `:2,4w név` csak a sorokat írja; ablakonként saját alternatív puffer; messzi ugrásnál középre kerül a sor; ékezetes betű `R` módban és `f` `t` `F` `T` után |
 | 1.24 | 2026-12-31 | ablakok és pufferek úgy, mint a vimben: `:diffsplit` egymás alá, `:vert diffsplit` egymás mellé; `:vertical`, `:sb`, `:sbn`, `:sbp`, `:bfirst`, `:blast`, `:hide`; `Ctrl-W` `h` `j` `k` `l` irány szerint, `t` `b` `x` `r` `H` `J` `K` `L` `^`; a `:bd` bezárja a puffer ablakát; javítva a diff színezése (1.21 óta rossz volt); indítási védelem EXOS 2.0-val is; `:eptest` az EPSUITE-nak |
 | 1.23 | 2026-12-31 | bárhonnan indítható: az `EPVI.RC`-t a program mellől is beolvassa (például `Q:\BIN`); a `/` a fájlnevekben `\` lesz; nem létező mappába mentésnél megkérdezi, létrehozza-e |
@@ -82,6 +83,32 @@ tábla után jönnek, a legújabbal kezdve.
 | 1.2 | 2026-12-18 | több puffer (`:e` `:ls` `:b` `:bn` `:bp` `:bd` `:wa` `:qa`), két ablak (`:sp` `:new` `:close` `:only` `Ctrl-W`) |
 | 1.1 | 2026-12-18 | `.` ismétlés, makrók, jelek, vizuális mód, szövegobjektumok, `g` parancsok, `Ctrl-A`/`Ctrl-X`, ex tartományok (`:d` `:y` `:m` `:t` `:j` `:g` `:v`), `:set ic scs ai`, build azonosító a státuszsorban |
 | 1.0 | 2026-12-18 | az első működő változat: normál, beszúró és parancssori mód, mozgások, operátorok (`d` `c` `y`), `u` visszavonás, `:w` `:q` `:e`, keresés, gyors görgetés |
+
+### Újdonságok az 1.24.2-ben
+
+A második tesztkör javításai, új funkció nincs.
+
+* `:2,4w név`: ha a fájl nem írható (például rossz név), a hibaüzenet
+  eddig nem jelent meg. Most megjelenik.
+* `:2,4w név` nem létező mappába: most ugyanúgy megkérdezi, létrehozza-e
+  a mappát, mint a `:w`.
+* `:2,4w név` után most ugyanaz az üzenet jön, mint a `:w` után:
+  `"név" 3L, 42B written`.
+* Az 1.24.1-ben az `f` `t` `F` `T` hosszú soron kb. 16%-kal lassabb lett
+  (az ékezetes keresés miatt). Most újra olyan gyors, mint az 1.24-ben.
+* Írásvédett lemezre (vagy üres meghajtóra) mentéskor az EXDOS a saját,
+  az EPVI mögött nem látható képernyőjén kérdezett (Retry or abort), ezért
+  az EPVI megállni látszott. Ha ilyenkor A-t nyomtál, az EPVI tévesen azt
+  írta, hogy a fájl elkészült. Most 256 KB-tól a hiba rögtön üzenetként
+  jön (`E: Write protected disk`), a puffer módosított marad, és a `:wq`
+  nem lép ki. Kilépéskor az EXDOS kérdése visszaáll a BASIC-nek és a
+  többi programnak. 128 KB-on a régi viselkedés maradt: ha a mentés
+  megáll, nyomd meg az A-t, és ne higgy a „written” üzenetnek.
+* 128 KB-on a `:diffsplit név` megosztotta az ablakot, pedig ott diff
+  nincs. Most csak az `E: needs 256 KB or more` üzenet jön.
+* 128 KB-on az 1.24 új ablak- és pufferparancsai (`:sb`, `:vert`,
+  `:bfirst` stb.) `E492: Not an editor command` üzenetet adnak, mert ott
+  nem léteznek.
 
 ### Újdonságok az 1.24.1-ben
 
@@ -2308,6 +2335,8 @@ debuggert írja le részletesen; mindkettő erre a fejezetre hivatkozik.
 * Blokkos módban a `$` csak az `A`-nál számít (minden sor végéhez fűz). A
   kiemelés és a többi blokkművelet oszlopai a két sarokból jönnek.
 * Legfeljebb 2 ablak lehet (egymás alatt vagy egymás mellett).
+* A `:w név` kérdés nélkül felülírja a meglévő fájlt (a vim ilyenkor `E13`
+  üzenettel megáll, és `!`-t kér). A `:w >> név` (hozzáfűzés) nincs benne.
 * A lapozás (`Ctrl-F`, `Ctrl-B`, `Ctrl-D`, `Ctrl-U`) megtartja a kurzor
   oszlopát, mint a Neovim. A vim alapbeállítással a sor első nem üres
   karakterére ugrik.

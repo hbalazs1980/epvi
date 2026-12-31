@@ -272,14 +272,16 @@ x_wn1:  ld a,(win_n)
 
 ; :diffsplit name  :diffthis  :diffoff  :diffupdate
 x_dsplit:
-        call x_split            ; (one above the other, as in vim)
+        ld a,(seg_dx)           ; (128 KB: no diff, so no split either)
+        or a
+        call nz,x_split         ; (one above the other, as in vim)
 x_dthis:
         ld ix,d_this
-        jp x_dx
+.j:     jp x_dx
 x_doff: ld ix,d_off
-        jp x_dx
+        jr x_dthis.j
 x_dupd: ld ix,d_upd
-        jp x_dx
+        jr x_dthis.j
 ; ]c  [c : the next / previous change
 x_rbr:  xor a
         jr x_brk
@@ -291,7 +293,7 @@ x_brk:  push af
         ret nz
         ld a,b
         ld ix,d_jump
-        jp x_dx
+        jr x_dthis.j
 
 ; Ctrl-W w / W / p / j / k: the other window
 win_other:

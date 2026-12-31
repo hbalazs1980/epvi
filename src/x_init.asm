@@ -250,6 +250,8 @@ xl_try: call sys_in
 ; (the shell's path), so that EPVI started from anywhere finds it.
 ; Z = open on CH_RC
 rc_open:
+        ld ix,xw_exi            ; (EXDOS: disk errors without its question)
+        call x2c
         ld bc,0x0003            ; the default device must be a disk
         call sys_in             ; (DEF_TYPE 1), not the tape
         EXOS 16

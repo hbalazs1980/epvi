@@ -61,6 +61,9 @@ h_find:
         cp (hl)                 ; vowel: any accented one of it, X3)
         scf
         ret z
+        ld a,(hl)               ; (only for an ALT key: the far call is
+        rla                     ; slow)
+        ret nc
         ld ix,xw_feq
         jp x2c
 .rpf:   ld a,(fc_rep)           ; t repeated: one step first
@@ -247,7 +250,6 @@ rs_bs:  ld hl,rs_n
         ret z                   ; it was added: deleted
         ld ix,ins_char           ; (edits call aux code: run as aux)
         call far_a
-        jp left1
 .l:     jp left1                ; (over a line break too, as vim)
 rs_at:  ld e,a
         ld d,0
@@ -388,7 +390,7 @@ h_csend:
         ld hl,(ra)
         ld a,(mtype)
         cp MT_LINE
-        jp nz,goto_pos
+        jr nz,.g
         ld a,(op_mode)
         or a
         jr z,.v
@@ -404,17 +406,17 @@ h_csend:
         or a
         sbc hl,de
         add hl,de
-        jp c,goto_pos
+        jr c,.g
         ex de,hl
-        jp goto_pos
+.g:     jp goto_pos
 .v:     ld hl,(op_start)        ; Visual: selected upwards: the cursor
         ld de,(vstart)          ; stays, else the start of the lines
         or a
         sbc hl,de
         ld hl,(ra)
-        jp z,goto_pos
+        jr z,.g
         ld hl,(op_start)
-        jp goto_pos
+        jr .g
 
 ; ---------------------------------------------------------------------
 ; a text object with a count (A = i / a, C = its key): 3aw 2ip are the

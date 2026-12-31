@@ -185,7 +185,7 @@ write_to:
         call nz,w_mk            ; (no such folder: make it?)
         jr nz,show_error
         ; "name" NL written
-        ld hl,msg_buf
+wt_msg: ld hl,msg_buf
         ld (hl),'"'
         inc hl
         ex de,hl

@@ -177,7 +177,7 @@ x_rg_begin:
 .dflt:  ld c,0
         ld a,(op_key)
         cp 'y'
-        ld a,0                  ; "0 yank
+        ld a,c                  ; "0 yank (C = 0)
         jr z,.got
         ld a,R_DT               ; a delete: "1 or "- (x_rg_end)
 .got:   ld (rg_tgt),a
