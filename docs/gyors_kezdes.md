@@ -1,4 +1,4 @@
-## 1. Gyors kezdés
+## 2. Gyors kezdés
 
 Ez a fejezet nyolc lépésben végigvezet az EPVI legfontosabb funkcióin: egy
 rövid bevásárlólistát írunk, javítunk, keresünk és cserélünk benne,
@@ -97,6 +97,6 @@ A program, BASIC és C forrás színesen jelenik meg (256 KB-tól).
 Kilépés: `:q` (ha minden mentve van), `:wq` (mentés és kilépés) vagy `:q!`
 (kilépés mentés nélkül). Kilépés után a BASIC-ben vagy.
 
-**Hogyan tovább?** A `:help` két oldalon összefoglalja a billentyűket. A 2.
-fejezet a módokat és az alapokat, a 6. fejezet minden funkciót leír, az
+**Hogyan tovább?** A `:help` két oldalon összefoglalja a billentyűket. A 3.
+fejezet a módokat és az alapokat, a 7. fejezet minden funkciót leír, az
 `epvi_gyorstalpalo.pdf` pedig egy lapon foglalja össze a leggyakoribbakat.

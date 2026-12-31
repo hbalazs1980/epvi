@@ -100,6 +100,8 @@ tábla után jönnek, a legújabbal kezdve.
   létrehozza az összes hiányzó szintet, és elmenti a fájlt; minden más
   billentyűre nem ír semmit, a szöveg megmarad. Ehhez legalább 256 KB
   memória kell (128 KB-on csak a hibaüzenet jön).
+* A kézikönyv első fejezete most a telepítés (az EPSUITE telepítővel, kézzel,
+  emulátorban), utána jön a gyors kezdés.
 
 ### Újdonság az 1.22-ben
 

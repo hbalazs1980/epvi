@@ -1,4 +1,4 @@
-## 2. Első lépések
+## 3. Első lépések
 
 Az EPVI szövegszerkesztő az Enterprise 128-hoz. A vi és a vim mintájára
 működik: aki ismeri a vimet, azonnal tudja használni, aki nem, az ebből a
@@ -7,15 +7,16 @@ kézikönyv magyar. A program 80 oszlopos szöveges képernyőn fut, egy
 megnyitott fájl legfeljebb kb. 63 KB lehet (128 KB-os gépen kb. 25 KB), és
 egyszerre több fájl is nyitva lehet, akár két ablakban egymás mellett.
 
-A kézikönyv felépítése: az 1. fejezet nyolc lépésben, képekkel végigvezet a
-legfontosabb funkciókon (gyors kezdés), ez a 2. fejezet az alapokat foglalja
-össze táblázatokban. A 3–5. fejezet az indítást, a képernyőt és a módokat
-írja le, a 6. fejezet a teljes funkciólista, a 7. a programírás az EPVI, az
-EPBASH shell és az EPZ80 debugger együttes használatával, a 8. a többfájlos
-projektek létrehozása és használata lépésenként, a 9. a BASIC és a gépi
-kód együttes hibakeresése (EPVI, EPBA, EPZ80), a 10. a tudnivalók és
-korlátok, a 11. a német Enterprise 128, a 12. a fordítás és a tesztek
-(fejlesztőknek). A függelék verziónként sorolja fel a funkciókat: előbb egy
+A kézikönyv felépítése: az 1. fejezet a telepítés, a 2. fejezet nyolc
+lépésben, képekkel végigvezet a legfontosabb funkciókon (gyors kezdés), ez
+a 3. fejezet az alapokat foglalja össze táblázatokban. A 4–6. fejezet az
+indítást, a képernyőt és a módokat írja le, a 7. fejezet a teljes
+funkciólista, a 8. a programírás az EPVI, az EPBASH shell és az EPZ80
+debugger együttes használatával, a 9. a többfájlos projektek létrehozása és
+használata lépésenként, a 10. a BASIC és a gépi kód együttes hibakeresése
+(EPVI, EPBA, EPZ80), a 11. a tudnivalók és korlátok, a 12. a német
+Enterprise 128, a 13. a fordítás és a tesztek (fejlesztőknek). A függelék
+verziónként sorolja fel a funkciókat: előbb egy
 rövid táblázat, utána a részletes változások.
 
 ### Az első indítás
@@ -26,7 +27,7 @@ indítsd el:
     LOAD "EPVI.COM"
 
 Emulátorban (ep128emu, `FILE:` eszköz) a parancs `LOAD "FILE:EPVI.COM"`.
-A részleteket a 3. fejezet írja le. Indulás után üres puffert látsz, a
+A részleteket a 4. fejezet írja le. Indulás után üres puffert látsz, a
 státuszsorban a verzióval:
 
 ![Indulás](kepek/welcome.png)
@@ -95,7 +96,7 @@ Egy szám a parancs előtt ismétlést jelent: `5j` öt sorral lejjebb visz.
 A vim „nyelve” az **operátor + mozgás**: a `d` (törlés), a `c` (átírás) és
 az `y` (másolás) után egy mozgás mondja meg, mire vonatkozik. A `dw` egy
 szót töröl, a `d$` a sor végéig, a `dG` a fájl végéig, a `y3j` a mostani és
-a következő három sort másolja. A 6. fejezet az összes lehetőséget sorolja
+a következő három sort másolja. A 7. fejezet az összes lehetőséget sorolja
 fel.
 
 ### Egy rövid példa

@@ -288,15 +288,19 @@ def main():
     build = os.environ.get('EPVI_ID', '')
     eleje = open(os.path.join(ROOT, 'docs', 'kezikonyv_eleje.md'), encoding='utf-8').read().split('\n')
 
+    telep = open(os.path.join(ROOT, 'docs', 'telepites.md'), encoding='utf-8').read().split('\n')
     gyors = open(os.path.join(ROOT, 'docs', 'gyors_kezdes.md'), encoding='utf-8').read().split('\n')
     d = Doc()
+    d.convert(telep)
     d.convert(gyors)
     d.convert(eleje)
-    # the README chapters move two numbers up (1 = quick start, 2 = first
-    # steps); after the feature list comes the common chapter (docs/kozos.md,
-    # the same in the EPVI, EPBASH and EPZ80 manuals): README 5- move three up
+    # the README chapters move three numbers up (1 = installation, 2 = quick
+    # start, 3 = first steps; Balazs 2026-12-31: quick start always right
+    # after the installation); after the feature list comes the common
+    # chapter (docs/kozos.md, the same in the EPVI, EPBASH and EPZ80
+    # manuals): README 5- move four up
     def renum(k):
-        return k + 2 if k <= 4 else k + 3
+        return k + 3 if k <= 4 else k + 4
     def refs(ln):
         return re.sub(r'\b(\d)\. fejezet', lambda m: '%d. fejezet' % renum(int(m.group(1))), ln)
     kozos = open(os.path.join(ROOT, 'docs', 'kozos.md'), encoding='utf-8').read().split('\n')
@@ -317,7 +321,7 @@ def main():
     kz = []
     for ln in kozos:
         if ln.startswith('# '):
-            ln = '## 7. ' + ln[2:]
+            ln = '## 8. ' + ln[2:]
         elif ln.startswith('## '):
             ln = '#' + ln
         kz.append(ln)
